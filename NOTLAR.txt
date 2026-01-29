@@ -1,0 +1,13 @@
+SAATLİK İŞ PROJESİ - GELİŞTİRME NOTLARI
+
+- Hero section tasarımı Starbucks konseptine geri çekildi, müşteri bunu daha çok sevdi.
+- Admin panelindeki Hero Editörü artık text ve image tiplerini tam destekliyor.
+- İlan detay sayfası (Jobs/Show.jsx) markanın yeni turuncu temasına göre güncellendi.
+- Gereksiz match score ve progress bar eklentileri temizlendi, sayfa daha sade.
+- Hero görselleri public klasörüne taşındı (SVG 404 hataları çözüldü).
+
+TODO LİSTESİ:
+- [ ] Mobil uyumluluk testleri yapılacak (Hero banner x-y kaymaları kontrol edilmeli).
+- [ ] İlan başvuru formuna validation eklenecek.
+- [ ] Şirket logoları için default placeholder ayarlanacak.
+- [ ] SEO meta tagleri her sayfa için dinamik hale getirilecek.

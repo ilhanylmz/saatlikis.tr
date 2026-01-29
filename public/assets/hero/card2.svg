@@ -1,0 +1,43 @@
+<svg width="245" height="189" viewBox="0 0 245 189" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Card" filter="url(#filter0_d_118053_13708)">
+<rect x="9.35541" y="37.5811" width="202.81" height="180.86" rx="10.7449" transform="rotate(-8 9.35541 37.5811)" fill="white" shape-rendering="crispEdges"/>
+<text id="Text" transform="translate(27.559 51.2988) rotate(-8)" fill="#202020" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="10.7449" font-weight="600" letter-spacing="0em"><tspan x="8.67252" y="11.9659">En Y&#xfc;ksek Maa&#x15f;l&#x131; Pozisyonlar</tspan></text>
+<g id="Content" clip-path="url(#clip0_118053_13708)">
+<path id="Vector" d="M37.3997 121.319C37.3997 121.319 55.612 107.679 69.6789 103.666C78.6543 101.105 84.6784 103.48 93.4248 100.328C104.046 96.5012 105.59 87.1946 116.558 84.2968C127.547 81.3937 134.602 90.0928 145.398 86.6338C154.41 83.7463 155.497 75.1248 166.802 72.1907C178.106 69.2567 201.089 54.9281 201.089 54.9281" stroke="#202020" stroke-width="1.34311"/>
+<path id="Vector_2" d="M69.6824 103.691C55.6158 107.706 37.4048 121.355 37.4048 121.355L38.1007 126.306L207.769 102.461L201.089 54.9281C201.089 54.9281 178.108 69.266 166.803 72.2011C155.499 75.1363 154.413 83.7649 145.401 86.6538C134.605 90.1145 127.549 81.4072 116.56 84.3115C105.592 87.2104 104.05 96.5246 93.4283 100.354C84.6822 103.507 78.6577 101.129 69.6824 103.691Z" fill="url(#paint0_linear_118053_13708)"/>
+</g>
+<g id="Content_2">
+<g id="Content_3">
+<text id="Text_2" transform="translate(39.5836 136.857) rotate(-8)" fill="#202020" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="9.40179" font-weight="500" letter-spacing="0em"><tspan x="0" y="11.4775">Kahve Uzman</tspan></text>
+<text id="Text_3" transform="translate(125.371 124.801) rotate(-8)" fill="#202020" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="8.05868" letter-spacing="0em"><tspan x="1.92548" y="10.9891">28.000&#x2013;45.000 TL/Ay</tspan></text>
+</g>
+<g id="Content_4">
+<text id="Text_4" transform="translate(42.2006 155.478) rotate(-8)" fill="#202020" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="9.40179" font-weight="500" letter-spacing="0em"><tspan x="0" y="11.4775">Pastane &#x15e;efi</tspan></text>
+<text id="Text_5" transform="translate(127.988 143.421) rotate(-8)" fill="#202020" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="8.05868" letter-spacing="0em"><tspan x="1.92548" y="10.9891">28.000&#x2013;45.000 TL/Ay</tspan></text>
+</g>
+</g>
+<g id="Content_5">
+<text id="Text_6" transform="translate(45.9391 182.079) rotate(-8)" fill="#32C82A" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="9.40179" font-weight="500" letter-spacing="0em"><tspan x="0" y="11.4775">+12%</tspan></text>
+<text id="Text_7" transform="translate(73.3559 178.227) rotate(-8)" fill="#202020" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="8.05868" letter-spacing="0em"><tspan x="0" y="10.9891">&#x130;&#x15f; &#x130;lan&#x131; Art&#x131;&#x15f;&#x131; Bu Ay, Pastane &#x15e;efi.</tspan></text>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_118053_13708" x="-1.38949" y="-1.38943" width="247.497" height="228.815" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="5.37245"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.12549 0 0 0 0 0.12549 0 0 0 0 0.12549 0 0 0 0.24 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_118053_13708"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_118053_13708" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_118053_13708" x1="112.497" y1="40.1135" x2="123.863" y2="120.985" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF4F35"/>
+<stop offset="1" stop-color="#F6E4E1"/>
+</linearGradient>
+<clipPath id="clip0_118053_13708">
+<rect width="170.575" height="48.3521" fill="white" transform="translate(31.4203 78.7734) rotate(-8)"/>
+</clipPath>
+</defs>
+</svg>
