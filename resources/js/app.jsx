@@ -1,15 +1,100 @@
 import '../css/app.css';
 import './bootstrap';
 
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 
 import SmoothScroll from './Components/SmoothScroll';
 import ErrorBoundary from './Components/ErrorBoundary';
 import CookieConsent from './Components/CookieConsent';
+import { ToastProvider } from './Components/ToastProvider';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Saatlik İş';
+
+// Google Analytics Advanced Tracking
+router.on('navigate', (event) => {
+    const url = new URL(event.detail.page.url, window.location.origin);
+    const searchParams = Object.fromEntries(url.searchParams);
+
+    // Internal API tracking
+    const trackLocal = (data) => {
+        fetch('/api/track', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+            },
+            body: JSON.stringify({
+                page_url: window.location.href,
+                page_path: window.location.pathname,
+                ...data
+            })
+        }).catch(() => { });
+    };
+
+    // Track Search Queries
+    if (searchParams.search || searchParams.q) {
+        if (window.gtag) {
+            window.gtag('event', 'search', {
+                search_term: searchParams.search || searchParams.q,
+                city_filter: searchParams.city || searchParams.loc || 'all'
+            });
+        }
+        trackLocal({
+            event_type: 'search',
+            search_term: searchParams.search || searchParams.q
+        });
+    }
+
+    if (window.gtag) {
+        window.gtag('config', 'G-5MQ7H6H3T5', {
+            page_path: event.detail.page.url,
+            page_location: window.location.href,
+            send_page_view: true
+        });
+    }
+
+    trackLocal({ event_type: 'page_view' });
+});
+
+// Global Event Tracker for Buttons and CTAs
+if (typeof window !== 'undefined') {
+    window.addEventListener('click', (e) => {
+        const target = e.target.closest('button, a');
+        if (!target) return;
+
+        const text = target.innerText?.trim() || target.getAttribute('aria-label');
+        const href = target.getAttribute('href');
+
+        if (text || href) {
+            // GA Tracking
+            if (window.gtag) {
+                window.gtag('event', 'click_interaction', {
+                    element_text: text,
+                    element_url: href,
+                    page_path: window.location.pathname
+                });
+            }
+
+            // Local Tracking
+            fetch('/api/track', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+                },
+                body: JSON.stringify({
+                    event_type: 'click',
+                    page_url: window.location.href,
+                    page_path: window.location.pathname,
+                    element_text: text,
+                    element_url: href
+                })
+            }).catch(() => { });
+        }
+    }, true);
+}
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
@@ -23,10 +108,12 @@ createInertiaApp({
 
         root.render(
             <ErrorBoundary>
-                <SmoothScroll>
-                    <App {...props} />
-                    <CookieConsent />
-                </SmoothScroll>
+                <ToastProvider>
+                    <SmoothScroll>
+                        <App {...props} />
+                        <CookieConsent />
+                    </SmoothScroll>
+                </ToastProvider>
             </ErrorBoundary>
         );
     },

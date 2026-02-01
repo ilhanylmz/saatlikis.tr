@@ -1,0 +1,41 @@
+openapi: 3.0.0
+info:
+  title: Saatlikİş API
+  description: Türkiye'nin Saatlik İş Platformu API dökümantasyonu.
+  version: 1.0.0
+servers:
+  - url: https://heyorbis.com/api
+paths:
+  /jobs:
+    get:
+      summary: İlanları listele
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+  /blog:
+    get:
+      summary: Blog yazılarını listele
+      responses:
+        '200':
+          description: Başarılı
+components:
+  schemas:
+    Job:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+        salary:
+          type: string

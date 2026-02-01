@@ -4,11 +4,10 @@ import {
     X, Sparkles, Loader2, Search, CheckCircle, Globe, Database,
     ArrowRight, ImageIcon, Cpu, Terminal, LayoutDashboard,
     Edit3, Settings, Eye, AlertTriangle, ExternalLink,
-    Search as SearchIcon
+    Search as SearchIcon, Trash2, Check, Star, Send
 } from 'lucide-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
 
 const PROMPT_TEMPLATES = [
     { title: 'Kapsamlı Rehber', prompt: 'Detaylı, adım adım anlatan, bilgi verici bir makale.', icon: <LayoutDashboard size={18} /> },
@@ -46,6 +45,8 @@ export default function Index({ posts }) {
     const [generationStep, setGenerationStep] = useState(0);
     const [logs, setLogs] = useState([]);
     const [errorMessage, setErrorMessage] = useState(null);
+    const [selectedPosts, setSelectedPosts] = useState([]);
+    const [isDeleting, setIsDeleting] = useState(false);
     const [cursors, setCursors] = useState([
         { id: 1, name: 'SEO Botanist', color: '#f59e0b', x: 200, y: 300 },
         { id: 2, name: 'Visual AI', color: '#10b981', x: 500, y: 100 },
@@ -99,6 +100,7 @@ export default function Index({ posts }) {
         setLogs([{ id: Date.now(), text: steps[0], time: 'Başlatıldı' }]);
 
         try {
+            const axios = (await import('axios')).default;
             const response = await axios.post(route('admin.ai.generate-post'), {
                 topic: aiTopic,
                 style: selectedStyle.title,
@@ -110,6 +112,50 @@ export default function Index({ posts }) {
         } catch (error) {
             setErrorMessage(error.response?.data?.error || 'Bir hata oluştu.');
             setIsGenerating(false);
+        }
+    };
+
+    const togglePostSelection = (postId) => {
+        setSelectedPosts(prev => 
+            prev.includes(postId) 
+                ? prev.filter(id => id !== postId)
+                : [...prev, postId]
+        );
+    };
+
+    const toggleSelectAll = () => {
+        if (selectedPosts.length === blogPosts.length) {
+            setSelectedPosts([]);
+        } else {
+            setSelectedPosts(blogPosts.map(post => post.id));
+        }
+    };
+
+    const handleBulkDelete = async () => {
+        if (selectedPosts.length === 0) return;
+        
+        if (!confirm(`${selectedPosts.length} blog yazısını silmek istediğinizden emin misiniz?`)) {
+            return;
+        }
+
+        setIsDeleting(true);
+        
+        try {
+            await router.post(route('admin.blog.bulk-delete'), {
+                ids: selectedPosts
+            }, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setSelectedPosts([]);
+                    setIsDeleting(false);
+                },
+                onError: () => {
+                    setIsDeleting(false);
+                }
+            });
+        } catch (error) {
+            console.error('Bulk delete error:', error);
+            setIsDeleting(false);
         }
     };
 
@@ -131,6 +177,28 @@ export default function Index({ posts }) {
                         <p className="text-slate-500 font-medium">İçeriklerinizi yönetin ve AI ile yeni yazılar oluşturun.</p>
                     </div>
                     <div className="flex gap-4">
+                        {selectedPosts.length > 0 && (
+                            <motion.button
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.9 }}
+                                onClick={handleBulkDelete}
+                                disabled={isDeleting}
+                                className="flex items-center gap-2 px-6 py-3 bg-red-600 text-white rounded-2xl font-black shadow-xl shadow-red-600/20 hover:bg-red-700 transition-all"
+                            >
+                                {isDeleting ? (
+                                    <>
+                                        <Loader2 className="animate-spin" size={20} />
+                                        SİLİNİYOR...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Trash2 size={20} />
+                                        {selectedPosts.length} YAZIYI SİL
+                                    </>
+                                )}
+                            </motion.button>
+                        )}
                         <button
                             onClick={() => setIsAIModalOpen(true)}
                             className="flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-2xl font-black shadow-xl shadow-slate-900/20 hover:bg-orange-600 transition-all group scale-105"
@@ -147,24 +215,67 @@ export default function Index({ posts }) {
                     </div>
                 </div>
 
-                {/* Blog Table Placeholder */}
+                {/* Selection Info */}
+                {selectedPosts.length > 0 && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex items-center gap-3 px-6 py-4 bg-orange-50 border border-orange-200 rounded-2xl"
+                    >
+                        <div className="w-10 h-10 rounded-xl bg-orange-600 flex items-center justify-center">
+                            <Check className="text-white" size={20} />
+                        </div>
+                        <div>
+                            <p className="text-sm font-black text-orange-900">
+                                {selectedPosts.length} yazı seçildi
+                            </p>
+                            <p className="text-xs text-orange-700">
+                                Toplu işlem yapmak için yukarıdaki butonu kullanın
+                            </p>
+                        </div>
+                    </motion.div>
+                )}
+
+                {/* Blog Table */}
                 <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
                     <table className="w-full text-left">
-                        <thead className="bg-slate-50 border-b border-slate-100 italic">
+                        <thead className="bg-slate-50 border-b border-slate-100">
                             <tr>
+                                <th className="px-8 py-5 w-12">
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedPosts.length === blogPosts.length && blogPosts.length > 0}
+                                        onChange={toggleSelectAll}
+                                        className="w-5 h-5 rounded-lg border-2 border-slate-300 text-orange-600 focus:ring-orange-500 focus:ring-offset-0 cursor-pointer"
+                                    />
+                                </th>
                                 <th className="px-8 py-5 text-[10px] font-black uppercase text-slate-400">Yazı Başlığı</th>
                                 <th className="px-8 py-5 text-[10px] font-black uppercase text-slate-400">Kategori</th>
                                 <th className="px-8 py-5 text-[10px] font-black uppercase text-slate-400">Durum</th>
                                 <th className="px-8 py-5 text-[10px] font-black uppercase text-slate-400">Tarih</th>
+                                <th className="px-8 py-5 text-[10px] font-black uppercase text-slate-400 text-right">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
                             {blogPosts.map(post => (
-                                <tr key={post.id} className="hover:bg-slate-50/50 transition-colors group">
+                                <motion.tr
+                                    key={post.id}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    className={`hover:bg-slate-50/50 transition-all group ${selectedPosts.includes(post.id) ? 'bg-orange-50/30' : ''}`}
+                                >
+                                    <td className="px-8 py-5">
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedPosts.includes(post.id)}
+                                            onChange={() => togglePostSelection(post.id)}
+                                            className="w-5 h-5 rounded-lg border-2 border-slate-300 text-orange-600 focus:ring-orange-500 focus:ring-offset-0 cursor-pointer"
+                                        />
+                                    </td>
                                     <td className="px-8 py-5">
                                         <div className="flex items-center gap-4">
                                             <div className="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden shrink-0">
-                                                <img src={post.image} className="w-full h-full object-cover" />
+                                                <img src={post.image} className="w-full h-full object-cover" alt={post.title} />
                                             </div>
                                             <Link href={`/admin/blog/${post.id}/edit`} className="font-bold text-slate-900 group-hover:text-orange-600 transition-colors">{post.title}</Link>
                                         </div>
@@ -178,7 +289,40 @@ export default function Index({ posts }) {
                                     <td className="px-8 py-5 text-sm text-slate-400 font-medium">
                                         {new Date(post.created_at).toLocaleDateString()}
                                     </td>
-                                </tr>
+                                    <td className="px-8 py-5">
+                                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <button
+                                                onClick={() => router.post(`/admin/blog/${post.id}/toggle-featured`)}
+                                                className={`p-2 rounded-lg transition-all ${post.is_featured ? 'bg-yellow-100 text-yellow-600 hover:bg-yellow-200' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
+                                                title={post.is_featured ? 'Öne Çıkarmadan Kaldır' : 'Öne Çıkar'}
+                                            >
+                                                <Star size={16} className={post.is_featured ? 'fill-current' : ''} />
+                                            </button>
+                                            <button
+                                                onClick={() => router.post(`/admin/blog/${post.id}/toggle-publish`)}
+                                                className={`p-2 rounded-lg transition-all ${post.is_published ? 'bg-emerald-100 text-emerald-600 hover:bg-emerald-200' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
+                                                title={post.is_published ? 'Taslağa Al' : 'Yayınla'}
+                                            >
+                                                <Send size={16} />
+                                            </button>
+                                            <Link
+                                                href={`/admin/blog/${post.id}/edit`}
+                                                className="p-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-orange-100 hover:text-orange-600 transition-all"
+                                                title="Düzenle"
+                                            >
+                                                <Edit3 size={16} />
+                                            </Link>
+                                            <Link
+                                                href={`/blog/${post.slug}`}
+                                                target="_blank"
+                                                className="p-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-600 transition-all"
+                                                title="Önizle"
+                                            >
+                                                <Eye size={16} />
+                                            </Link>
+                                        </div>
+                                    </td>
+                                </motion.tr>
                             ))}
                         </tbody>
                     </table>

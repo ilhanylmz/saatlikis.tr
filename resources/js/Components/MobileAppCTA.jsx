@@ -1,8 +1,12 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { Smartphone, Zap, ShieldCheck, Heart } from 'lucide-react';
+import OptimizedImage from '@/Components/OptimizedImage';
+import { Link, usePage } from '@inertiajs/react';
 
 const MobileAppCTA = () => {
+    const { settings = {} } = usePage().props;
+    const siteName = settings.site_name || 'Saatlik İş';
+
     return (
         <section className="pb-24 pt-28 px-4 md:px-6 bg-[#FCFCFD] overflow-x-hidden">
             <div className="max-w-7xl mx-auto w-full">
@@ -20,7 +24,7 @@ const MobileAppCTA = () => {
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
                             </span>
-                            Saatlik İş Mobil Uygulaması
+                            {siteName} Mobil Uygulaması
                         </motion.div>
 
                         <h2 className="text-4xl md:text-5xl font-black text-slate-900 leading-[1.1] mb-6 tracking-tight">
@@ -42,7 +46,7 @@ const MobileAppCTA = () => {
                                 whileTap={{ scale: 0.98 }}
                                 className="flex items-center gap-3 bg-slate-900 text-white rounded-2xl px-6 py-3 shadow-xl shadow-slate-900/10 hover:bg-[#FF5A3C] transition-all duration-300 group"
                             >
-                                <img src="/assets/footer/appstore.png" alt="App Store" className="h-7 w-auto brightness-0 invert" />
+                                <OptimizedImage src="/assets/footer/appstore.png" alt="App Store" width={28} height={28} className="h-7 w-auto brightness-0 invert" />
                                 <div className="text-left border-l border-white/20 pl-3">
                                     <p className="text-[10px] uppercase font-bold opacity-60 leading-none mb-1">App Store</p>
                                     <p className="text-[15px] font-black leading-none">Şimdi İndirin!</p>
@@ -56,7 +60,7 @@ const MobileAppCTA = () => {
                                 whileTap={{ scale: 0.98 }}
                                 className="flex items-center gap-3 bg-slate-900 text-white rounded-2xl px-6 py-3 shadow-xl shadow-slate-900/10 hover:bg-[#FF5A3C] transition-all duration-300 group"
                             >
-                                <img src="/assets/footer/playstore.png" alt="Play Store" className="h-7 w-auto" />
+                                <OptimizedImage src="/assets/footer/playstore.png" alt="Play Store" width={28} height={28} className="h-7 w-auto" />
                                 <div className="text-left border-l border-white/20 pl-3">
                                     <p className="text-[10px] uppercase font-bold opacity-60 leading-none mb-1">Google Play</p>
                                     <p className="text-[15px] font-black leading-none">Şimdi İndirin!</p>

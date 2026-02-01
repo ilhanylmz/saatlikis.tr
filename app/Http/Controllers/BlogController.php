@@ -60,27 +60,21 @@ class BlogController extends Controller
     {
         $post = BlogPost::published()->where('slug', $slug)->firstOrFail();
         
-        // Get related posts
-        $relatedPosts = BlogPost::published()
-            ->where('slug', '!=', $slug)
-            ->where('category', $post->category)
-            ->latest('published_at')
-            ->take(3)
-            ->get();
+        // Increment view count
+        $post->incrementViews();
         
-        // If not enough related posts, fill with others
-        if ($relatedPosts->count() < 3) {
-            $additional = BlogPost::published()
-                ->where('slug', '!=', $slug)
-                ->whereNotIn('id', $relatedPosts->pluck('id'))
-                ->latest('published_at')
-                ->take(3 - $relatedPosts->count())
-                ->get();
-            $relatedPosts = $relatedPosts->concat($additional);
-        }
+        // Get related posts using the model method
+        $relatedPosts = $post->getRelatedPosts(3);
+        
+        // Format post data for frontend
+        $postData = $post->toArray();
+        $postData['reading_time'] = $post->reading_time;
+        $postData['published_at_formatted'] = $post->published_at ? 
+            $post->published_at->locale('tr')->isoFormat('D MMMM YYYY') : 
+            $post->created_at->locale('tr')->isoFormat('D MMMM YYYY');
         
         return Inertia::render('Blog/Show', [
-            'post' => $post,
+            'post' => $postData,
             'relatedPosts' => $relatedPosts
         ]);
     }

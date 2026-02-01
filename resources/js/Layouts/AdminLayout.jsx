@@ -1,206 +1,177 @@
-import React, { useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import React from 'react';
+import { Head, Link } from '@inertiajs/react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/Components/ui/card";
+import { Badge } from "@/Components/ui/badge";
+import { Button } from "@/Components/ui/button";
 import {
     LayoutDashboard,
-    Settings,
-    LogOut,
-    Menu,
-    Search,
-    Bell,
-    User,
-    BarChart3,
     FileText,
+    Target,
+    Mail,
+    Megaphone,
+    Settings,
+    Bell,
+    TrendingUp,
+    Sparkles,
+    ArrowRight,
+    Activity,
     Briefcase,
-    Shield,
-    Send,
-    Users
+    MessageSquare,
+    HelpCircle
 } from 'lucide-react';
-import { Sheet, SheetContent, SheetTrigger } from "@/Components/ui/sheet";
-import { Button } from "@/Components/ui/button";
-import { Input } from "@/Components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/Components/ui/avatar";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/Components/ui/dropdown-menu";
-import { Separator } from "@/Components/ui/separator";
-import { cn } from "@/lib/utils";
 
-const SidebarContent = ({ activeUrl }) => (
-    <div className="flex flex-col h-full bg-slate-950 text-slate-300">
-        <div className="p-6">
-            <Link href="/admin/dashboard" className="flex items-center gap-3 font-bold text-xl text-white tracking-tight">
-                <div className="w-8 h-8 rounded-lg bg-orange-600 flex items-center justify-center">
-                    <Shield className="w-5 h-5 text-white" />
+const QuickActionCard = ({ icon: Icon, title, description, href, color, gradient }) => (
+    <Link href={href}>
+        <Card className={`group hover:shadow-xl transition-all duration-300 border-none ${gradient} overflow-hidden relative cursor-pointer`}>
+            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
+            <CardHeader className="relative z-10">
+                <div className={`w-12 h-12 rounded-xl ${color} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
+                    <Icon className="w-6 h-6 text-white" />
                 </div>
-                <span>Admin<span className="text-orange-500">Panel</span></span>
-            </Link>
-        </div>
-
-        <div className="flex-1 px-4 space-y-6 overflow-y-auto py-4">
-            <div>
-                <h4 className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Genel Bakış
-                </h4>
-                <div className="space-y-1">
-                    <SidebarItem icon={LayoutDashboard} label="Dashboard" href="/admin/dashboard" active={activeUrl.startsWith('/admin/dashboard')} />
-                    <SidebarItem icon={FileText} label="Blog Yönetimi" href="/admin/blog" active={activeUrl.startsWith('/admin/blog') && !activeUrl.startsWith('/admin/blog-reminder')} />
-                    <SidebarItem icon={Bell} label="Blog Hatırlatıcı" href="/admin/blog-reminder" active={activeUrl.startsWith('/admin/blog-reminder')} />
-                    <SidebarItem icon={Send} label="Kampanyalar" href="/admin/campaigns" active={activeUrl.startsWith('/admin/campaigns')} />
-                    <SidebarItem icon={Users} label="Abone Yönetimi" href="/admin/newsletter" active={activeUrl.startsWith('/admin/newsletter')} />
+                <CardTitle className="text-white text-lg">{title}</CardTitle>
+                <CardDescription className="text-white/80 text-sm">{description}</CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10">
+                <div className="flex items-center text-white/90 text-sm font-medium group-hover:translate-x-2 transition-transform">
+                    Aç <ArrowRight className="w-4 h-4 ml-1" />
                 </div>
-            </div>
-
-            <div>
-                <h4 className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Sistem
-                </h4>
-                <div className="space-y-1">
-                    <SidebarItem icon={Settings} label="Site Ayarları" href="/admin/settings" active={activeUrl.startsWith('/admin/settings')} />
-                    <SidebarItem icon={LogOut} label="Oturumu Kapat" href="/logout" method="post" as="button" />
-                </div>
-            </div>
-
-            <div>
-                <h4 className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Yönetim & AI
-                </h4>
-                <div className="space-y-1">
-                    <SidebarItem icon={BarChart3} label="Rakip Analizi (AI)" href="/admin/analysis" active={activeUrl.startsWith('/admin/analysis')} />
-                </div>
-            </div>
-
-            {/* Future Modules Placeholder */}
-            <div>
-                <h4 className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    İlan Yönetimi
-                </h4>
-                <div className="space-y-1 opacity-50 pointer-events-none">
-                    <SidebarItem icon={Briefcase} label="İlanlar (Yakında)" href="#" />
-                </div>
-            </div>
-        </div>
-
-        <div className="p-4 mt-auto border-t border-slate-800">
-            <Link
-                href="/admin/logout"
-                method="post"
-                as="button"
-                className="flex items-center gap-3 w-full px-4 py-2 text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-950/30 rounded-md transition-colors"
-            >
-                <LogOut size={16} />
-                Çıkış Yap
-            </Link>
-        </div>
-    </div>
-);
-
-const SidebarItem = ({ icon: Icon, label, href, active }) => (
-    <Link
-        href={href}
-        className={cn(
-            "flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-md transition-all",
-            active
-                ? "bg-orange-600 text-white shadow-lg shadow-orange-900/20"
-                : "hover:bg-slate-900 hover:text-white"
-        )}
-    >
-        <Icon size={18} className={active ? "text-white" : "text-slate-500 group-hover:text-white"} />
-        {label}
+            </CardContent>
+        </Card>
     </Link>
 );
 
+const StatCard = ({ label, value, change, icon: Icon, trend }) => (
+    <Card className="border-slate-200 hover:shadow-lg transition-shadow">
+        <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+                <div>
+                    <p className="text-sm font-medium text-slate-600">{label}</p>
+                    <p className="text-3xl font-bold text-slate-900 mt-2">{value}</p>
+                    {change && (
+                        <p className={`text-sm mt-2 flex items-center gap-1 ${trend === 'up' ? 'text-green-600' : 'text-red-600'}`}>
+                            <TrendingUp className={`w-4 h-4 ${trend === 'down' && 'rotate-180'}`} />
+                            {change}
+                        </p>
+                    )}
+                </div>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
+                    <Icon className="w-7 h-7 text-white" />
+                </div>
+            </div>
+        </CardContent>
+    </Card>
+);
 
-export default function AdminLayout({ children, title }) {
-    const { url, props } = usePage();
-    const { auth } = props;
-    const user = auth.user;
+export default function AdminLayout({ user, title, children }) {
+    const navigation = [
+        { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+        { name: 'API Ayarları', href: '/admin/jobs/settings', icon: Briefcase },
+        { name: 'Blog Yönetimi', href: '/admin/blog', icon: FileText },
+        { name: 'FAQ Yönetimi', href: '/admin/faq', icon: HelpCircle },
+        { name: 'AI Rakip Analizi', href: '/admin/analysis', icon: Target },
+        { name: 'Newsletter', href: '/admin/newsletter', icon: Mail },
+        { name: 'Kampanyalar', href: '/admin/campaigns', icon: Megaphone },
+        { name: 'İletişim Mesajları', href: '/admin/contact', icon: MessageSquare },
+        { name: 'Blog Hatırlatıcı', href: '/admin/blog-reminder', icon: Bell },
+        { name: 'Site Ayarları', href: '/admin/settings', icon: Settings },
+    ];
 
     return (
-        <div className="min-h-screen bg-slate-50/50 flex font-sans text-slate-900">
-            {/* Desktop Sidebar */}
-            <aside className="hidden md:block w-72 border-r border-slate-200 bg-slate-950 flex-shrink-0 fixed h-full z-30">
-                <SidebarContent activeUrl={url} />
-            </aside>
+        <>
+            <Head title={title} />
 
-            <div className="flex-1 flex flex-col md:ml-72 min-h-screen transition-all">
-                {/* Navbar */}
-                <header className="sticky top-0 z-20 w-full h-16 bg-white/80 backdrop-blur border-b border-slate-200 px-6 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <Sheet>
-                            <SheetTrigger asChild>
-                                <Button variant="ghost" size="icon" className="md:hidden">
-                                    <Menu className="h-5 w-5" />
-                                </Button>
-                            </SheetTrigger>
-                            <SheetContent side="left" className="p-0 w-72 bg-slate-950 border-r-slate-800 text-slate-300">
-                                <SidebarContent activeUrl={url} />
-                            </SheetContent>
-                        </Sheet>
-
-                        <div className="hidden md:flex items-center relative max-w-sm w-full">
-                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                            <Input
-                                type="search"
-                                placeholder="Ara..."
-                                className="pl-9 w-[300px] bg-slate-100 border-none focus-visible:ring-offset-0 focus-visible:bg-white transition-all"
-                            />
+            <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
+                {/* Premium Navbar */}
+                <nav className="bg-white border-b border-slate-200 sticky top-0 z-50 backdrop-blur-xl bg-white/80">
+                    <div className="px-4 sm:px-6 lg:px-8">
+                        <div className="flex items-center h-16">
+                            <Link href="/admin/dashboard" className="flex items-center gap-3 group">
+                                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <Sparkles className="w-5 h-5 text-white" />
+                                </div>
+                                <div>
+                                    <h1 className="text-xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+                                        Saatlik İş
+                                    </h1>
+                                    <p className="text-xs text-slate-500">Admin Panel</p>
+                                </div>
+                            </Link>
                         </div>
                     </div>
+                </nav>
 
-                    <div className="flex items-center gap-4">
-                        <Button variant="ghost" size="icon" className="relative text-slate-500">
-                            <Bell className="h-5 w-5" />
-                            <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-orange-600 rounded-full border-2 border-white"></span>
-                        </Button>
+                <div className="flex">
+                    {/* Premium Sidebar */}
+                    <aside className="hidden lg:flex lg:flex-col w-72 bg-white border-r border-slate-200 min-h-[calc(100vh-4rem)] sticky top-16">
+                        <div className="flex-1 p-6 space-y-2">
+                            {navigation.map((item) => {
+                                const Icon = item.icon;
+                                const isActive = window.location.pathname === item.href;
 
-                        <div className="h-8 w-px bg-slate-200 mx-2 hidden sm:block"></div>
-
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="relative h-9 w-9 rounded-full">
-                                    <Avatar className="h-9 w-9">
-                                        <AvatarImage src={`https://ui-avatars.com/api/?name=${user?.name}&background=0D8ABC&color=fff`} alt={user?.name} />
-                                        <AvatarFallback>AD</AvatarFallback>
-                                    </Avatar>
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="w-56" align="end" forceMount>
-                                <DropdownMenuLabel className="font-normal">
-                                    <div className="flex flex-col space-y-1">
-                                        <p className="text-sm font-medium leading-none">{user?.name}</p>
-                                        <p className="text-xs leading-none text-muted-foreground">
-                                            {user?.email}
-                                        </p>
-                                    </div>
-                                </DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem asChild>
-                                    <Link href={route('profile.edit')}>Profil</Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                    <Link href={route('admin.settings.index')}>Ayarlar</Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem className="text-red-600 focus:text-red-600 cursor-pointer" asChild>
-                                    <Link href={route('admin.logout')} method="post" as="button" className="w-full text-left">Çıkış Yap</Link>
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </div>
-                </header>
-
-                {/* Main Content */}
-                <main className="flex-1 p-6 md:p-8 overflow-y-auto">
-                    {title && (
-                        <div className="flex items-center justify-between mb-8">
-                            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
-                            {/* Breadcrumbs or Actions could go here */}
+                                return (
+                                    <Link
+                                        key={item.name}
+                                        href={item.href}
+                                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all group ${isActive
+                                            ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/25'
+                                            : 'text-slate-700 hover:bg-slate-100'
+                                            }`}
+                                    >
+                                        <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-orange-600'}`} />
+                                        <span className="font-medium">{item.name}</span>
+                                        {isActive && (
+                                            <div className="ml-auto w-2 h-2 rounded-full bg-white animate-pulse"></div>
+                                        )}
+                                    </Link>
+                                );
+                            })}
                         </div>
-                    )}
 
-                    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-                        {children}
-                    </div>
-                </main>
+                        {/* User Info & Logout at Bottom */}
+                        <div className="p-6 border-t border-slate-200 bg-gradient-to-br from-slate-50 to-white">
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
+                                    <span className="text-white text-sm font-bold">A</span>
+                                </div>
+                                <div className="flex-1">
+                                    <p className="text-sm font-semibold text-slate-900">Admin</p>
+                                    <p className="text-xs text-slate-500">Yönetici</p>
+                                </div>
+                            </div>
+                            <Link
+                                href="/admin/logout"
+                                method="post"
+                                as="button"
+                                className="w-full px-4 py-2.5 text-sm font-medium text-slate-700 hover:text-white bg-slate-100 hover:bg-gradient-to-r hover:from-orange-500 hover:to-orange-600 rounded-lg transition-all"
+                            >
+                                Çıkış Yap
+                            </Link>
+                        </div>
+                    </aside>
+
+                    {/* Main Content */}
+                    <main className="flex-1 p-8">
+                        <div className="max-w-7xl mx-auto">
+                            {/* Page Header */}
+                            <div className="mb-8">
+                                <h1 className="text-3xl font-bold text-slate-900 mb-2">{title}</h1>
+                                <div className="flex items-center gap-2 text-sm text-slate-600">
+                                    <Link href="/admin/dashboard" className="hover:text-orange-600 transition-colors">
+                                        Ana Sayfa
+                                    </Link>
+                                    <span>/</span>
+                                    <span className="text-slate-900 font-medium">{title}</span>
+                                </div>
+                            </div>
+
+                            {/* Page Content */}
+                            {children}
+                        </div>
+                    </main>
+                </div>
             </div>
-        </div>
+        </>
     );
 }
+
+export { QuickActionCard, StatCard };

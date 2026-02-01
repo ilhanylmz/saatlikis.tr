@@ -171,5 +171,10 @@ class DatabaseSeeder extends Seeder
                 'is_urgent' => rand(0, 5) == 1,
             ]);
         }
+
+        // Call other seeders
+        $this->call([
+            JobSettingsSeeder::class,
+        ]);
     }
 }

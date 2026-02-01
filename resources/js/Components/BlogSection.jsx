@@ -48,13 +48,6 @@ const BlogSection = ({ posts = [] }) => {
                         </p>
                     </div>
                     <div className="hidden md:flex items-center gap-6">
-                        <button
-                            onClick={() => setShowModal(true)}
-                            className="flex items-center gap-2 px-6 py-3 bg-[#EA580C] text-white rounded-full font-bold hover:bg-orange-700 transition-all shadow-lg shadow-orange-200"
-                        >
-                            <Mail size={18} />
-                            Abone Ol
-                        </button>
                         <Link
                             href="/blog"
                             className="flex items-center gap-2 text-[#0F172A] font-extrabold group hover:text-[#EA580C] transition-colors border-b-2 border-slate-200 hover:border-[#EA580C] pb-1"
@@ -125,13 +118,6 @@ const BlogSection = ({ posts = [] }) => {
                 </div>
 
                 <div className="mt-12 md:hidden flex flex-col items-center gap-4 text-center">
-                    <button
-                        onClick={() => setShowModal(true)}
-                        className="flex items-center gap-2 px-6 py-3 bg-[#EA580C] text-white rounded-full font-bold hover:bg-orange-700 transition-all shadow-lg w-full justify-center"
-                    >
-                        <Mail size={18} />
-                        Abone Ol
-                    </button>
                     <Link href="/blog" className="inline-flex items-center gap-2 text-[#EA580C] font-black text-sm uppercase tracking-widest">
                         Tüm Yazıları Gör <ArrowRight size={18} />
                     </Link>

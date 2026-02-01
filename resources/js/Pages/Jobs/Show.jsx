@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
+import SEOHead from '@/Components/SEOHead';
 import { MapPin, Clock, DollarSign, Briefcase, Zap, CheckCircle, ArrowLeft, Bookmark, MessageSquare, ChevronRight, Globe, Share2, BriefcaseBusiness, UserCheck, Heart, Navigation as LucideNavigation } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -37,10 +38,31 @@ export default function Show({ job, similarJobs = [] }) {
 
     return (
         <div className="min-h-screen bg-[#FDFDFD] font-jakarta text-[#0F172A] antialiased">
-            <Head>
-                <title>{`${job.title} - ${job.company.name}`}</title>
-                <meta name="description" content={job.seo_description} />
-            </Head>
+            <SEOHead
+                title={`${job.title} - ${job.company.name}`}
+                description={job.seo_description || `${job.title} pozisyonu için ${job.company.name} şirketi ${job.location_city}, ${job.location_district} lokasyonunda çalışacak personel arıyor. Saatlik ücret: ${job.hourly_wage}₺`}
+                canonical={`/ilan/${job.slug}`}
+                ogType="article"
+                ogImage={job.company.logo_path || '/images/og-default.jpg'}
+                keywords={`${job.title}, ${job.work_type}, ${job.location_city} iş ilanları, ${job.category || 'part time iş'}, saatlik iş, ${job.company.name}`}
+                jobPosting={{
+                    title: job.title,
+                    description: job.description,
+                    created_at: job.created_at,
+                    valid_through: job.valid_through,
+                    company: job.company,
+                    location_city: job.location_city,
+                    location_district: job.location_district,
+                    hourly_wage: job.hourly_wage,
+                    start_time: job.start_time,
+                    end_time: job.end_time
+                }}
+                breadcrumbs={[
+                    { name: 'Ana Sayfa', url: '/' },
+                    { name: 'İş İlanları', url: '/ilanlar' },
+                    { name: job.title, url: `/ilan/${job.slug}` }
+                ]}
+            />
             <PremiumNavbar />
 
             <main className="pt-44 pb-24 px-6 max-w-7xl mx-auto">
@@ -290,4 +312,3 @@ export default function Show({ job, similarJobs = [] }) {
         </div>
     );
 }
-

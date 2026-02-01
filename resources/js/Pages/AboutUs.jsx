@@ -1,7 +1,8 @@
 import React, { useRef, useEffect } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
+import SEOHead from '@/Components/SEOHead';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { Target, TrendingUp, Award, Compass, ArrowRight, Zap, CheckCircle, Star, Rocket, Sparkles, BookOpen, User, Briefcase, Map, Users, LayoutGrid, Heart, ShieldCheck, ZapIcon, Smile, Trophy, Target as TargetIcon, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 
@@ -49,6 +50,8 @@ const TeamCard = ({ name, role, avatar }) => (
 );
 
 export default function AboutUs() {
+    const { settings = {} } = usePage().props;
+    const siteName = settings.site_name || 'Saatlikİş';
     const scrollRef = useRef(null);
     const { scrollYProgress } = useScroll();
     const scaleX = useSpring(scrollYProgress, {
@@ -89,7 +92,16 @@ export default function AboutUs() {
 
     return (
         <div className="bg-[#FAFAFA] font-jakarta text-[#0F172A] antialiased min-h-screen">
-            <Head title="Hakkımızda - Saatlikİş" />
+            <SEOHead
+                title="Hakkımızda"
+                description="Saatlik İş, Türkiye'nin en dinamik part-time ve saatlik iş platformu. Yetenekli profesyonelleri en iyi kariyer fırsatlarıyla buluşturuyoruz. Misyonumuz, vizyonumuz ve ekibimiz hakkında bilgi edinin."
+                canonical="/hakkimizda"
+                keywords="hakkımızda, saatlik iş platformu, part time iş, kariyer fırsatları, iş bulma, işe alım, ekibimiz, misyonumuz"
+                breadcrumbs={[
+                    { name: 'Ana Sayfa', url: '/' },
+                    { name: 'Hakkımızda', url: '/hakkimizda' }
+                ]}
+            />
             <PremiumNavbar />
 
             {/* Reading Progress Bar */}
@@ -112,14 +124,14 @@ export default function AboutUs() {
                     <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
                         <div className="space-y-10">
                             <div className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-orange-50 text-[#EA580C] text-[11px] font-black uppercase tracking-widest border border-orange-100/50">
-                                <Sparkles size={16} /> Saatlikİş Yolculuğu
+                                <Sparkles size={16} /> {siteName} Yolculuğu
                             </div>
                             <h2 className="text-7xl md:text-9xl font-[1000] tracking-tighter leading-[0.85]">
                                 Hakkımız <br />
                                 <span className="text-[#EA580C]">da.</span>
                             </h2>
                             <p className="text-2xl text-slate-500 font-bold leading-relaxed italic opacity-80 border-l-4 border-orange-100 pl-8">
-                                Saatlikİş'te yetenekli profesyonelleri en iyi kariyer fırsatlarıyla buluşturuyoruz. 2025'ten beri misyonumuz, işverenlerin ve adayların benzersiz ihtiyaçlarına uygun özel işe alım çözümleri sunmaktır.
+                                {siteName}'te yetenekli profesyonelleri en iyi kariyer fırsatlarıyla buluşturuyoruz. 2025'ten beri misyonumuz, işverenlerin ve adayların benzersiz ihtiyaçlarına uygun özel işe alım çözümleri sunmaktır.
                             </p>
                         </div>
                         <div className="relative group">
@@ -256,7 +268,7 @@ export default function AboutUs() {
                                         {[1, 2, 3, 4, 5].map(i => <Star key={i} size={24} fill="currentColor" />)}
                                     </div>
                                     <p className="text-2xl text-slate-600 font-bold leading-relaxed italic border-l-8 border-[#EA580C] pl-10">
-                                        "Saatlikİş sayesinde aradığım esnek işi sadece birkaç gün içinde buldum. Süreç çok hızlı ve güven vericiydi. Teknoloji ve insan odaklı yaklaşımları harika!"
+                                        "{siteName} sayesinde aradığım esnek işi sadece birkaç gün içinde buldum. Süreç çok hızlı ve güven vericiydi. Teknoloji ve insan odaklı yaklaşımları harika!"
                                     </p>
                                     <div className="flex items-center gap-6 pt-4">
                                         <div className="w-16 h-16 rounded-2xl bg-orange-100 flex items-center justify-center text-[#EA580C] font-black text-2xl shadow-sm">

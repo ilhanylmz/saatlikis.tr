@@ -36,20 +36,26 @@ class AdminController extends Controller
             ]);
         }
 
-        // Check credentials against environment variables
-        // In production, these should be in database with hashed passwords
-        $adminUsername = env('ADMIN_USERNAME', 'admin@saatlikis.tr');
-        $adminPasswordHash = env('ADMIN_PASSWORD_HASH');
+        // Check credentials against database
+        $admin = \App\Models\AdminUser::where('email', $credentials['username'])
+            ->where('is_active', true)
+            ->first();
         
-        if ($credentials['username'] === $adminUsername && 
-            Hash::check($credentials['password'], $adminPasswordHash)) {
-            
+        if ($admin && Hash::check($credentials['password'], $admin->password)) {
             // Clear rate limiter on successful login
             RateLimiter::clear($key);
             
+            // Update last login
+            $admin->update(['last_login_at' => now()]);
+            
             // Regenerate session to prevent fixation
             $request->session()->regenerate();
-            session(['is_admin' => true, 'admin_username' => $adminUsername]);
+            session([
+                'is_admin' => true, 
+                'admin_id' => $admin->id,
+                'admin_name' => $admin->name,
+                'admin_email' => $admin->email
+            ]);
             
             return Redirect::route('admin.dashboard');
         }
@@ -67,49 +73,155 @@ class AdminController extends Controller
         if (!session('is_admin')) {
             return Redirect::route('admin.login');
         }
-        return Inertia::render('Admin/Dashboard');
-    }
 
-    public function editHero()
-    {
-        if (!session('is_admin')) {
-            return Redirect::route('admin.login');
-        }
-
-        $path = resource_path('content/hero.json');
-        if (!file_exists($path)) {
-            $elements = []; 
-        } else {
-            $elements = json_decode(file_get_contents($path), true);
-        }
-
-        return Inertia::render('Admin/HeroEditor', [
-            'heroElements' => $elements
-        ]);
-    }
-
-    public function updateHero(Request $request)
-    {
-        if (!session('is_admin')) {
-            return Redirect::route('admin.login');
-        }
-
-        $validated = $request->validate([
-            'elements' => 'required|array',
-            'elements.*.type' => 'required|string',
-            'elements.*.content' => 'required|string|max:5000',
-        ]);
-
-        $elements = $validated['elements'];
-        $path = resource_path('content/hero.json');
+        // --- Dashboard Stats ---
         
-        if (!file_exists(dirname($path))) {
-            mkdir(dirname($path), 0755, true);
+        // 1. Blog Stats
+        $totalPosts = \App\Models\BlogPost::count();
+        $publishedPosts = \App\Models\BlogPost::where('is_published', true)->count();
+        $draftPosts = $totalPosts - $publishedPosts;
+
+        // 2. Jobs & Employers (Fully Local)
+        $totalJobs = \Illuminate\Support\Facades\Cache::remember('dashboard_total_jobs', 300, function () {
+            try { return \App\Models\JobListing::count(); } catch (\Exception $e) { return 0; }
+        });
+        $totalEmployers = \Illuminate\Support\Facades\Cache::remember('dashboard_total_companies', 300, function () {
+            try { return \App\Models\Company::count(); } catch (\Exception $e) { return 0; }
+        });
+
+        // 3. Analytics Stats
+        // Exclude admin pages from stats
+        $analyticsQuery = \App\Models\AnalyticsEvent::where('page_path', 'not like', '/admin%');
+
+        // Total Page Views (excluding admin)
+        $totalPageViews = (clone $analyticsQuery)->where('event_type', 'page_view')->count();
+        
+        // Top 5 Pages (excluding admin)
+        $topPages = (clone $analyticsQuery)->where('event_type', 'page_view')
+            ->select('page_path', \Illuminate\Support\Facades\DB::raw('count(*) as count'))
+            ->whereNotNull('page_path')
+            ->where('page_path', '!=', '')
+            ->groupBy('page_path')
+            ->orderByDesc('count')
+            ->limit(5)
+            ->get();
+
+        // Recent Activity (excluding admin)
+        $latestEvents = (clone $analyticsQuery)->latest()
+            ->take(10)
+            ->get();
+
+        // Popular Searches (excluding admin)
+        $popularSearches = (clone $analyticsQuery)->where('event_type', 'search')
+            ->select('search_term', \Illuminate\Support\Facades\DB::raw('count(*) as count'))
+            ->whereNotNull('search_term')
+            ->where('search_term', '!=', '')
+            ->groupBy('search_term')
+            ->orderByDesc('count')
+            ->limit(5)
+            ->get();
+
+        // Simple Device/Browser Stats (from User Agent) - Excluding admin
+        $mobileVisits = (clone $analyticsQuery)->where('event_type', 'page_view')
+            ->where(function ($query) {
+                $query->where('user_agent', 'like', '%Mobile%')
+                      ->orWhere('user_agent', 'like', '%Android%')
+                      ->orWhere('user_agent', 'like', '%iPhone%');
+            })->count();
+            
+        $desktopVisits = $totalPageViews > 0 ? ($totalPageViews - $mobileVisits) : 0;
+
+        return Inertia::render('Admin/Dashboard', [
+            'stats' => [
+                'total_posts' => $totalPosts,
+                'published_posts' => $publishedPosts,
+                'draft_posts' => $draftPosts,
+                'total_jobs' => $totalJobs,
+                'total_employers' => $totalEmployers,
+                'analytics' => [
+                    'total_pageviews' => $totalPageViews,
+                    'active_users' => 0, 
+                    'latest_events' => $latestEvents,
+                    'popular_searches' => $popularSearches,
+                    'top_pages' => $topPages,
+                    'device_stats' => [
+                        'mobile' => $mobileVisits,
+                        'desktop' => $desktopVisits
+                    ]
+                ]
+            ]
+        ]);
+    }
+
+    public function trackEvent(Request $request)
+    {
+        $data = $request->validate([
+            'event_type' => 'required|string',
+            'page_url' => 'required|string',
+            'page_path' => 'required|string',
+            'element_text' => 'nullable|string',
+            'element_url' => 'nullable|string',
+            'search_term' => 'nullable|string',
+            'session_id' => 'nullable|string',
+        ]);
+
+        \App\Models\AnalyticsEvent::create(array_merge($data, [
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->header('User-Agent'),
+        ]));
+
+        return response()->json(['success' => true]);
+    }
+
+    public function analytics(Request $request)
+    {
+        if (!session('is_admin')) {
+            return Redirect::route('admin.login');
         }
 
-        file_put_contents($path, json_encode($elements, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $query = \App\Models\AnalyticsEvent::query()
+            ->where('page_path', 'not like', '/admin%')
+            ->orderBy('created_at', 'desc');
 
-        return back()->with('success', 'Hero alanı güncellendi.');
+        // Apply filters
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('page_path', 'like', "%{$search}%")
+                  ->orWhere('ip_address', 'like', "%{$search}%")
+                  ->orWhere('element_text', 'like', "%{$search}%")
+                  ->orWhere('search_term', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->has('type') && $request->type !== 'all') {
+            $query->where('event_type', $request->type);
+        }
+
+        if ($request->has('date') && $request->date !== 'all') {
+            switch ($request->date) {
+                case 'today':
+                    $query->whereDate('created_at', \Carbon\Carbon::today());
+                    break;
+                case 'week':
+                    $query->whereBetween('created_at', [\Carbon\Carbon::now()->startOfWeek(), \Carbon\Carbon::now()->endOfWeek()]);
+                    break;
+                case 'month':
+                    $query->whereMonth('created_at', \Carbon\Carbon::now()->month);
+                    break;
+            }
+        }
+
+        $events = $query->paginate(50)->withQueryString();
+
+        return Inertia::render('Admin/Analytics', [
+            'events' => $events,
+            'filters' => [
+                'search' => $request->search,
+                'type' => $request->type ?? 'all',
+                'date' => $request->date ?? 'all',
+            ]
+        ]);
     }
 
     public function logout()

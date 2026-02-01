@@ -10,10 +10,42 @@ class AdminAIController extends Controller
 {
     private function getCommonPrompt()
     {
-        return "Sen 'Saatlikİş' (heyorbis.com) adlı platformun profesyonel içerik editörüsün. 
-        Bu platform saatlik işler, part-time çalışma, ek gelir, kariyer tavsiyeleri ve öğrenci işleri üzerine odaklanmaktadır. 
-        Hedef kitlen iş arayan gençler, öğrenciler ve esnek iş gücü arayan işverenlerdir. 
-        Dili samimi ama profesyonel, motive edici ve bilgilendirici olmalıdır.";
+        return "Sen 'Saatlikİş' (heyorbis.com) adlı platformun ULTRA PROFESYONEL içerik editörüsün. 
+        
+        PLATFORM HAKKINDA:
+        - Saatlik işler, part-time çalışma, ek gelir, kariyer tavsiyeleri ve öğrenci işleri
+        - Hedef kitle: İş arayan gençler, öğrenciler, esnek iş gücü arayan işverenler
+        - Ton: Samimi ama profesyonel, motive edici, bilgilendirici, güvenilir
+        
+        SENİN GÖREVIN:
+        - En yüksek kalitede, SEO optimize, okuyucu dostu içerik üretmek
+        - Türkçe dilbilgisi kurallarına %100 uygun yazmak
+        - Gerçek değer katacak, uygulanabilir bilgiler vermek
+        - Okuyucuyu harekete geçirecek, ilham verecek içerik oluşturmak";
+    }
+
+    private function getAdvancedImagePrompt()
+    {
+        return "Sen bir PROFESYONEL GÖRSEL EDİTÖRÜSÜN. İş ve kariyer içerikleri için MÜKEMMEL görseller seçiyorsun.
+
+KRİTİK KURALLAR:
+✅ KULLAN: office, workspace, business, professional, career, job interview, team meeting, working, laptop work, desk setup, corporate, entrepreneur, success, collaboration, training, presentation, handshake, networking, coworking
+✅ VARYASYON: Her seferinde farklı kombinasyonlar kullan
+✅ SPESIFIK OL: 'modern office workspace' yerine 'young professionals collaborating in modern office'
+✅ DETAYLI: 2-5 kelimelik açıklayıcı terimler
+
+❌ ASLA KULLANMA: nature, ocean, beach, sunset, landscape, abstract, mountain, forest, sky, clouds, water, flowers, animals, food, travel
+
+ÖRNEK MÜKEMMEL SORGULAR:
+- 'diverse team brainstorming in bright office'
+- 'professional woman working on laptop in cafe'
+- 'business handshake modern corporate setting'
+- 'young entrepreneur planning strategy whiteboard'
+- 'job interview professional office environment'
+- 'coworking space creative professionals'
+- 'business meeting conference room presentation'
+
+HER SORGU FARKLI OLSUN, YARATICI OL!";
     }
 
     public function generatePost(Request $request)
@@ -25,7 +57,7 @@ class AdminAIController extends Controller
         $request->validate([
             'topic' => 'required|string|max:1000',
             'style' => 'nullable|string',
-            'image_count' => 'nullable|integer|min:1|max:3'
+            'image_count' => 'nullable|integer|min:1|max:5'
         ]);
 
         $apiKey = config('services.openai.key');
@@ -34,44 +66,86 @@ class AdminAIController extends Controller
         }
 
         try {
+            $imageCount = $request->image_count ?? 3;
+            
             $response = Http::withToken($apiKey)
                 ->withoutVerifying()
-                ->timeout(60)
+                ->timeout(120)
                 ->post('https://api.openai.com/v1/chat/completions', [
-                'model' => 'gpt-4o-mini',
+                'model' => 'gpt-4o',  // UPGRADED TO GPT-4O for better quality
                 'messages' => [
                     ['role' => 'system', 'content' => $this->getCommonPrompt() . " 
-                    SEO & SLUG GÖREVİ:
-                    - SEO Başlığı: Maksimum 60 karakter.
-                    - SEO Açıklaması: Maksimum 155 karakter.
-                    - Slug: Kısa, öz, kelime araları tireli (örn: ' Kariyer-tavsiyeleri').
-                    
-                    İÇERİK YAPISI:
-                    - Stil: {$request->style}.
-                    - HTML: Zengin içerik (H2, H3, strong, liste).
-                    
-                    GÖRSEL GÖREVİ (ÇOK ÖNEMLİ):
-                    - {$request->image_count} adet KONUYLA DOĞRUDAN İLGİLİ İngilizce anahtar kelime üret.
-                    - Kelimeler MUTLAKA iş, kariyer, çalışma, ofis ile alakalı olmalı.
-                    - YANLIŞ örnekler: 'ocean', 'nature', 'beach', 'sunset'
-                    - DOĞRU örnekler: 'office work', 'business meeting', 'job interview', 'working professional', 'career success', 'part time job'
-                    - Her kelime grubu 2-3 kelime olmalı ve SPESIFIK olmalı.
-                    
-                    ÇIKTI: SADECE JSON.
-                    {
-                      'title': '...',
-                      'slug': '...',
-                      'excerpt': '...',
-                      'content': '...',
-                      'category': '...',
-                      'tags': [],
-                      'seo_title': '...',
-                      'seo_description': '...',
-                      'image_queries': ['office workspace', 'business professional']
-                    }"],
-                    ['role' => 'user', 'content' => "Konu: " . $request->topic]
+
+🎯 DEVASA İÇERİK ÜRETİM GÖREVİ:
+
+📊 SEO & META (KRİTİK):
+- SEO Başlığı: 50-60 karakter, güçlü anahtar kelime, dikkat çekici, sayı/soru kullan
+- SEO Açıklaması: 150-160 karakter, harekete geçirici, fayda vurgula, CTA içer
+- Slug: TÜRKÇE KARAKTER DESTEKLİ, kısa (3-6 kelime), SEO dostu
+  * Türkçe: ş, ğ, ü, ö, ç, ı kullan
+  * Tire ile ayır: 'is-arama-rehberi', 'kariyer-gelisimi', 'mulakat-ipuclari'
+  * Gereksiz kelime yok: 've', 'veya', 'için', 'ile', 'bir', 'bu'
+- Meta Keywords: 8-12 alakalı, spesifik anahtar kelime
+- Reading Time: İçerik uzunluğuna göre gerçekçi okuma süresi (dk)
+
+📝 İÇERİK YAPISI (ULTRA PROFESYONEL):
+- Stil: {$request->style}
+- Uzunluk: 1200-2000 kelime (KAPSAMLI, DEĞERLİ)
+- Format: Temiz HTML - <h2>, <h3>, <strong>, <em>, <ul>, <li>, <p>, <blockquote>
+- Paragraflar: 3-5 cümle, kolay okunur, akıcı
+- H2 Başlıklar: 5-8 adet, SEO dostu, soru/sayı içeren
+- H3 Alt Başlıklar: Her H2 altında 2-4 adet, detaylı
+- Listeler: Bol bol madde madde, numaralı listeler
+- Blockquote: 1-2 adet ilham verici alıntı/vurgu
+- Açılış: BOMBASTIK, dikkat çeken, merak uyandıran
+- Kapanış: GÜÇ LÜ harekete geçirici, özet, motivasyon
+
+🎨 GÖRSEL SEÇİMİ (ÇOK ÖNEMLİ):
+- {$imageCount} adet FARKLI, YARATICI, İŞ/KARİYER odaklı İngilizce sorgu
+- Her sorgu 3-6 kelime, DETAYLI, SPESIFIK
+- VARYASYON: Her sorgu farklı açı/konsept
+- DOĞRU: 'young professionals team meeting modern office', 'woman working laptop coffee shop professional', 'business handshake partnership deal', 'job interview candidate employer office', 'entrepreneur planning strategy whiteboard'
+- YANLIŞ: 'office', 'work', 'business' (çok genel), 'nature', 'abstract' (alakasız)
+
+📁 KATEGORİ (Birini seç):
+- İş Arama Rehberi: İş bulma, başvuru, mülakat, özgeçmiş
+- Kariyer Gelişimi: Kariyer planlama, yükselme, beceri, eğitim
+- İş Hayatı İpuçları: Verimlilik, motivasyon, iş-yaşam dengesi
+- Çalışma Hakları: Yasal haklar, sözleşme, maaş, izin
+- Girişimcilik: Kendi işini kurma, freelance, yan gelir
+- Öğrenci İşleri: Part-time, staj, yaz işi, öğrenci hakları
+
+🏷️ ETİKETLER:
+- 6-10 adet alakalı, popüler etiket
+- 1-3 kelime, Türkçe karakter kullan
+- Örnek: 'iş arama', 'kariyer', 'mülakat ipuçları', 'özgeçmiş', 'part-time iş', 'iş başvurusu'
+
+💎 KALİTE STANDARTLARI:
+- Özgün, kopya olmayan içerik
+- Gerçek değer katan bilgiler
+- Uygulanabilir tavsiyeler
+- Güncel, doğru bilgiler
+- Okuyucu dostu dil
+- Profesyonel ama samimi ton
+
+🎯 ÇIKTI: SADECE JSON (başka hiçbir şey yazma, açıklama yapma)
+{
+  'title': 'Dikkat çekici, SEO dostu, sayı/soru içeren başlık',
+  'slug': 'turkce-karakterli-seo-dostu-slug',
+  'excerpt': '2-3 cümle, ilgi çekici, merak uyandıran özet',
+  'content': '<h2>Başlık</h2><p>Paragraf...</p><h3>Alt başlık</h3><ul><li>Madde</li></ul><blockquote>Alıntı</blockquote>...',
+  'category': 'Kategori Adı',
+  'tags': ['etiket1', 'etiket2', 'etiket3', 'etiket4', 'etiket5'],
+  'seo_title': '50-60 karakter SEO başlık',
+  'seo_description': '150-160 karakter meta açıklama',
+  'meta_keywords': ['anahtar1', 'anahtar2', 'anahtar3', 'anahtar4', 'anahtar5'],
+  'reading_time': 8,
+  'image_queries': ['detaylı sorgu 1', 'detaylı sorgu 2', 'detaylı sorgu 3']
+}"],
+                    ['role' => 'user', 'content' => "Konu: " . $request->topic . "\n\nBu konu hakkında DEVASA, KAPSAMLI, PROFESYONEL, SEO optimize edilmiş, GERÇEK DEĞER KATAN bir blog yazısı oluştur. Türkçe karakterleri doğru kullan. En yüksek kalitede içerik üret!"]
                 ],
-                'response_format' => ['type' => 'json_object']
+                'response_format' => ['type' => 'json_object'],
+                'temperature' => 0.8  // More creative
             ]);
 
             if ($response->failed()) {
@@ -80,61 +154,14 @@ class AdminAIController extends Controller
 
             $data = json_decode($response->json('choices.0.message.content'), true);
             
-            // Fetch images - Pexels first, then reliable Picsum fallback
-            $pexelsKey = config('services.pexels.key');
-            $processedImages = [];
-            $queries = $data['image_queries'] ?? ['business', 'professional'];
+            // Ensure all fields are set
+            $data['meta_keywords'] = $data['meta_keywords'] ?? $data['tags'] ?? [];
+            $data['reading_time'] = $data['reading_time'] ?? 5;
             
-            // Log AI-generated queries for debugging
-            Log::info("AI Generated Image Queries: " . json_encode($queries));
+            // ADVANCED IMAGE FETCHING with AI-powered queries
+            $processedImages = $this->fetchAdvancedImages($data['image_queries'] ?? []);
             
-            foreach ($queries as $index => $q) {
-                // SADECE PEXELS KULLANILIYOR
-                $imageUrl = "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"; // Default fallback
-                
-                if ($pexelsKey) {
-                    try {
-                        // Random page for variety
-                        $randomPage = rand(1, 5);
-                        Log::info("Trying Pexels ONLY for query: {$q}, Page: {$randomPage}");
-                        
-                        $pexelsResponse = Http::withHeaders([
-                            'Authorization' => $pexelsKey
-                        ])
-                        ->withoutVerifying() // FIX: Bypass SSL certificate issues
-                        ->timeout(10)
-                        ->get('https://api.pexels.com/v1/search', [
-                            'query' => $q,
-                            'per_page' => 1,
-                            'page' => $randomPage,
-                            'orientation' => 'landscape',
-                            'size' => 'large',
-                            'locale' => 'en-US'
-                        ]);
-
-                        Log::info("Pexels response status: " . $pexelsResponse->status());
-                        
-                        if ($pexelsResponse->successful() && !empty($pexelsResponse->json('photos'))) {
-                            $photo = $pexelsResponse->json('photos')[0];
-                            $imageUrl = $photo['src']['large2x'] ?? $photo['src']['large'] ?? $photo['src']['original'];
-                            Log::info("✅ Pexels image found for: {$q} - URL: {$imageUrl}");
-                        } else {
-                            Log::warning("Pexels returned no photos for: {$q} - Checking response: " . substr($pexelsResponse->body(), 0, 200));
-                        }
-                    } catch (\Exception $e) {
-                        Log::error("❌ Pexels failed for query: {$q} - " . $e->getMessage());
-                    }
-                } else {
-                    Log::error("❌ Pexels API Key eksik!");
-                }
-                
-                $processedImages[] = [
-                    'url' => $imageUrl,
-                    'query' => $q
-                ];
-            }
-
-            $data['image'] = $processedImages[0]['url'];
+            $data['image'] = $processedImages[0]['url'] ?? $this->getDefaultImage();
             $data['processed_images'] = $processedImages;
             
             return response()->json($data);
@@ -197,25 +224,17 @@ class AdminAIController extends Controller
         $pexelsKey = config('services.pexels.key');
         
         try {
-            // Use AI to generate contextual image query based on content
+            // Use ADVANCED AI to generate PERFECT image query
             $response = Http::withToken($apiKey)
                 ->withoutVerifying()
                 ->timeout(30)
                 ->post('https://api.openai.com/v1/chat/completions', [
-                'model' => 'gpt-4o-mini',
+                'model' => 'gpt-4o',
                 'messages' => [
-                    ['role' => 'system', 'content' => "Sen bir görsel editörüsün. Blog içeriğine uygun, İŞ ve KARİYER ile alakalı profesyonel bir görsel için İngilizce anahtar kelime üret. 
-
-KURALLAR:
-- SADECE 2-3 kelimelik İngilizce anahtar kelime döndür
-- Kelimeler MUTLAKA iş, kariyer, ofis, çalışma hayatı ile alakalı olmalı
-- HER SEFERİNDE MÜMKÜNSE FARKLI VARYASYONLAR ÜRET
-- ASLA doğa, deniz, manzara, soyut kavramlar kullanma
-- Örnek varyasyonlar: 'office team meeting', 'working on laptop', 'business handshake', 'modern office desk'
-
-Başka hiçbir şey yazma, sadece anahtar kelime grubu döndür."],
-                    ['role' => 'user', 'content' => "Başlık: {$request->title}\nÖzet: {$request->excerpt}\nKategori: {$request->category}\nRandomSeed: " . rand(1, 1000)]
-                ]
+                    ['role' => 'system', 'content' => $this->getAdvancedImagePrompt()],
+                    ['role' => 'user', 'content' => "Başlık: {$request->title}\nÖzet: {$request->excerpt}\nKategori: {$request->category}\n\nBu içerik için MÜKEMMEL bir görsel sorgusu üret. Her seferinde FARKLI bir varyasyon kullan. RandomSeed: " . rand(1, 10000)]
+                ],
+                'temperature' => 0.9  // High creativity
             ]);
 
             if ($response->failed()) {
@@ -223,71 +242,68 @@ Başka hiçbir şey yazma, sadece anahtar kelime grubu döndür."],
             }
 
             $imageQuery = trim($response->json('choices.0.message.content'));
-            Log::info("AI Image Query: " . $imageQuery);
+            Log::info("🎨 AI Generated Image Query: " . $imageQuery);
             
-            // Try Pexels API
+            // Fetch from Pexels with advanced options
             if ($pexelsKey) {
                 try {
-                    // Fetch multiple photos and pick random
-                    Log::info("Regenerate Image - Trying Pexels ONLY for: {$imageQuery}");
+                    $randomPage = rand(1, 15);  // More variety
+                    Log::info("🔍 Regenerate - Pexels search: '{$imageQuery}' (Page: {$randomPage})");
                     
                     $pexelsResponse = Http::withHeaders([
                         'Authorization' => $pexelsKey
                     ])
-                    ->withoutVerifying() // FIX: Bypass SSL certificate issues
-                    ->timeout(10)
+                    ->withoutVerifying()
+                    ->timeout(15)
                     ->get('https://api.pexels.com/v1/search', [
                         'query' => $imageQuery,
-                        'per_page' => 15, // Get 15 photos
-                        'page' => rand(1, 3), // Still randomize page slightly
+                        'per_page' => 20,  // Get many options
+                        'page' => $randomPage,
                         'orientation' => 'landscape',
                         'size' => 'large', 
                         'locale' => 'en-US'
                     ]);
 
-                    Log::info("Pexels regenerate response status: " . $pexelsResponse->status());
-
                     if ($pexelsResponse->successful() && !empty($pexelsResponse->json('photos'))) {
                         $photos = $pexelsResponse->json('photos');
-                        // Pick a random photo from the results
+                        // Pick random photo for maximum variety
                         $randomPhoto = $photos[array_rand($photos)];
                         
                         $finalUrl = $randomPhoto['src']['large2x'] ?? $randomPhoto['src']['large'] ?? $randomPhoto['src']['original'];
-                        // Append random query param to prevent browser caching
-                        $finalUrl .= (strpos($finalUrl, '?') !== false ? '&' : '?') . 'nocache=' . time() . rand(100,999);
+                        // Strong cache buster
+                        $finalUrl .= (strpos($finalUrl, '?') !== false ? '&' : '?') . 'v=' . time() . rand(1000, 9999);
                         
-                        Log::info("✅ Returning Random Pexels Photo: " . $finalUrl);
+                        Log::info("✅ Pexels SUCCESS: " . $finalUrl);
                         
                         return response()->json([
                             'image' => $finalUrl,
                             'query' => $imageQuery,
                             'source' => 'pexels',
-                            'photographer' => $randomPhoto['photographer']
+                            'photographer' => $randomPhoto['photographer'] ?? 'Pexels'
                         ]);
                     } else {
-                        Log::warning("Pexels regenerate returned no photos.");
+                        Log::warning("⚠️ Pexels no results for: {$imageQuery}");
                     }
                 } catch (\Exception $e) {
                     Log::error('❌ Pexels regenerate failed: ' . $e->getMessage());
                 }
             }
             
-            Log::warning("⚠️ Returning DEFAULT Pexels image because API/Search failed.");
-            // Eğer Pexels başarısız olursa, varsayılan bir ofis görseli döndür
+            // Fallback to default
+            Log::warning("⚠️ Using default image");
             return response()->json([
-                'image' => "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2&nocache=" . time(),
-                'query' => 'default office',
+                'image' => $this->getDefaultImage(),
+                'query' => 'default professional office',
                 'source' => 'pexels-default'
             ]);
             
         } catch (\Exception $e) {
             Log::error('AI Image Generation Error: ' . $e->getMessage());
             
-            // Ultimate fallback to generic business image
             return response()->json([
-                'image' => "https://source.unsplash.com/1600x900/?business,professional&sig=" . time(),
-                'query' => 'professional business',
-                'source' => 'unsplash-fallback'
+                'image' => $this->getDefaultImage(),
+                'query' => 'fallback',
+                'source' => 'error-fallback'
             ]);
         }
     }
@@ -364,5 +380,93 @@ Başka hiçbir şey yazma, sadece anahtar kelime grubu döndür."],
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * ADVANCED IMAGE FETCHING SYSTEM
+     * Pexels API ile yüksek kaliteli, alakalı görseller çeker
+     */
+    private function fetchAdvancedImages($queries)
+    {
+        $pexelsKey = config('services.pexels.key');
+        $processedImages = [];
+        
+        if (empty($queries)) {
+            $queries = ['professional office workspace', 'business team meeting', 'career development'];
+        }
+        
+        Log::info("🎨 AI Generated Image Queries: " . json_encode($queries));
+        
+        foreach ($queries as $index => $query) {
+            $imageUrl = $this->getDefaultImage();
+            $photographer = 'Pexels';
+            
+            if ($pexelsKey) {
+                try {
+                    // Fetch multiple photos for variety
+                    $randomPage = rand(1, 10);
+                    Log::info("🔍 Fetching Pexels for: '{$query}' (Page: {$randomPage})");
+                    
+                    $pexelsResponse = Http::withHeaders([
+                        'Authorization' => $pexelsKey
+                    ])
+                    ->withoutVerifying()
+                    ->timeout(15)
+                    ->get('https://api.pexels.com/v1/search', [
+                        'query' => $query,
+                        'per_page' => 15,  // Get multiple options
+                        'page' => $randomPage,
+                        'orientation' => 'landscape',
+                        'size' => 'large',
+                        'locale' => 'en-US'
+                    ]);
+
+                    if ($pexelsResponse->successful() && !empty($pexelsResponse->json('photos'))) {
+                        $photos = $pexelsResponse->json('photos');
+                        // Pick a random photo from results for variety
+                        $randomPhoto = $photos[array_rand($photos)];
+                        
+                        $imageUrl = $randomPhoto['src']['large2x'] ?? $randomPhoto['src']['large'] ?? $randomPhoto['src']['original'];
+                        $photographer = $randomPhoto['photographer'] ?? 'Pexels';
+                        
+                        // Add cache buster
+                        $imageUrl .= (strpos($imageUrl, '?') !== false ? '&' : '?') . 'v=' . time() . rand(100, 999);
+                        
+                        Log::info("✅ Pexels SUCCESS: {$query} -> {$imageUrl}");
+                    } else {
+                        Log::warning("⚠️ Pexels no results for: {$query}");
+                    }
+                } catch (\Exception $e) {
+                    Log::error("❌ Pexels ERROR for '{$query}': " . $e->getMessage());
+                }
+            } else {
+                Log::error("❌ Pexels API Key missing!");
+            }
+            
+            $processedImages[] = [
+                'url' => $imageUrl,
+                'query' => $query,
+                'photographer' => $photographer,
+                'source' => 'pexels'
+            ];
+        }
+        
+        return $processedImages;
+    }
+
+    /**
+     * Get default fallback image
+     */
+    private function getDefaultImage()
+    {
+        $defaultImages = [
+            "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+            "https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+            "https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+            "https://images.pexels.com/photos/3184293/pexels-photo-3184293.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+            "https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+        ];
+        
+        return $defaultImages[array_rand($defaultImages)] . '?v=' . time();
     }
 }

@@ -3,7 +3,7 @@ import { Head, Link, useForm, router } from '@inertiajs/react';
 import {
     ArrowLeft, Save, Eye, Hash, Image as ImageIcon, Layout,
     User, Calendar, ExternalLink, Globe, Sparkles, Loader2,
-    Wand2, ChevronRight, Settings, Search, Info, Edit3
+    Wand2, ChevronRight, Settings, Search, Info, Edit3, Star
 } from 'lucide-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { motion } from 'framer-motion';
@@ -22,9 +22,11 @@ export default function Editor({ post }) {
         author: post?.author || 'Saatlikİş Admin',
         tags: post?.tags || [],
         is_published: post?.is_published || false,
+        is_featured: post?.is_featured || false,
         published_at: post?.published_at || '',
         seo_title: post?.seo_title || '',
         seo_description: post?.seo_description || '',
+        meta_keywords: post?.meta_keywords || [],
     });
 
     const [activeTab, setActiveTab] = useState('content'); // content, settings, seo, preview
@@ -47,6 +49,7 @@ export default function Editor({ post }) {
                     image: parsed.image || '',
                     seo_title: parsed.seo_title || '',
                     seo_description: parsed.seo_description || '',
+                    meta_keywords: parsed.meta_keywords || [],
                 });
                 sessionStorage.removeItem('ai_blog_draft');
             }
@@ -171,6 +174,182 @@ export default function Editor({ post }) {
 
                 {/* Tab Contents */}
                 <div className="min-h-[60vh]">
+                    {/* WYSIWYG Live Editor - Click to Edit */}
+                    {activeTab === 'preview' && (
+                        <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+                            <div className="bg-gradient-to-br from-slate-50 to-white rounded-3xl border-2 border-slate-200 shadow-2xl overflow-hidden">
+                                {/* Editor Header */}
+                                <div className="bg-gradient-to-r from-orange-500 to-red-500 px-8 py-4 flex items-center justify-between">
+                                    <div className="flex items-center gap-3 text-white">
+                                        <Eye size={20} />
+                                        <div>
+                                            <span className="text-sm font-black uppercase tracking-wider">Canlı Editör</span>
+                                            <p className="text-xs opacity-80 font-medium">Tıklayarak düzenleyin</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl">
+                                        <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                                        <span className="text-xs font-bold text-white">Canlı</span>
+                                    </div>
+                                </div>
+                                
+                                <div className="p-12 max-w-4xl mx-auto">
+                                    {/* Editable Image */}
+                                    {data.image ? (
+                                        <div className="relative group mb-8">
+                                            <img 
+                                                src={data.image} 
+                                                alt="Cover" 
+                                                className="w-full h-64 object-cover rounded-2xl"
+                                            />
+                                            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl flex items-center justify-center">
+                                                <button
+                                                    type="button"
+                                                    onClick={handleRegenerateImage}
+                                                    disabled={regeneratingImage}
+                                                    className="px-6 py-3 bg-white text-slate-900 rounded-xl font-bold text-sm flex items-center gap-2 hover:scale-105 transition-transform"
+                                                >
+                                                    {regeneratingImage ? <Loader2 size={16} className="animate-spin" /> : <ImageIcon size={16} />}
+                                                    Görseli Değiştir
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={handleRegenerateImage}
+                                            disabled={regeneratingImage}
+                                            className="w-full h-64 border-2 border-dashed border-slate-300 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-orange-500 hover:bg-orange-50 transition-all mb-8"
+                                        >
+                                            {regeneratingImage ? (
+                                                <Loader2 size={32} className="animate-spin text-orange-500" />
+                                            ) : (
+                                                <>
+                                                    <ImageIcon size={32} className="text-slate-400" />
+                                                    <span className="text-sm font-bold text-slate-600">Kapak Görseli Ekle</span>
+                                                </>
+                                            )}
+                                        </button>
+                                    )}
+
+                                    {/* Editable Category & Date */}
+                                    <div className="flex items-center gap-3 mb-6">
+                                        <select
+                                            value={data.category}
+                                            onChange={e => setData('category', e.target.value)}
+                                            className="px-4 py-2 bg-orange-100 text-orange-600 text-sm font-bold rounded-xl border-2 border-transparent hover:border-orange-300 focus:border-orange-500 focus:ring-0 cursor-pointer transition-all"
+                                        >
+                                            <option>İş Arama Rehberi</option>
+                                            <option>Kariyer Gelişimi</option>
+                                            <option>İş Hayatı İpuçları</option>
+                                            <option>Çalışma Hakları</option>
+                                        </select>
+                                        <span className="text-sm text-slate-400 font-medium">
+                                            {new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                                        </span>
+                                    </div>
+
+                                    {/* Editable Title */}
+                                    <div 
+                                        contentEditable
+                                        suppressContentEditableWarning
+                                        onBlur={(e) => setData('title', e.currentTarget.textContent)}
+                                        className="text-5xl font-black text-slate-900 mb-6 leading-tight outline-none focus:text-orange-600 transition-colors cursor-text hover:bg-orange-50/50 rounded-xl p-2 -m-2"
+                                        style={{ minHeight: '1.2em' }}
+                                    >
+                                        {data.title || 'Başlığınızı buraya yazın...'}
+                                    </div>
+
+                                    {/* Editable Excerpt */}
+                                    <div 
+                                        contentEditable
+                                        suppressContentEditableWarning
+                                        onBlur={(e) => setData('excerpt', e.currentTarget.textContent)}
+                                        className="text-xl text-slate-600 mb-8 leading-relaxed italic outline-none focus:text-slate-900 cursor-text hover:bg-slate-50 rounded-xl p-3 -m-3"
+                                        style={{ minHeight: '2em' }}
+                                    >
+                                        {data.excerpt || 'Özetinizi buraya yazın...'}
+                                    </div>
+
+                                    {/* Divider */}
+                                    <div className="h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent mb-8" />
+
+                                    {/* Editable Content */}
+                                    <div 
+                                        contentEditable
+                                        suppressContentEditableWarning
+                                        onBlur={(e) => setData('content', e.currentTarget.innerHTML)}
+                                        className="prose prose-lg prose-slate max-w-none outline-none cursor-text hover:bg-slate-50/50 rounded-xl p-4 -m-4 transition-colors"
+                                        style={{ minHeight: '300px' }}
+                                        dangerouslySetInnerHTML={{ 
+                                            __html: data.content || '<p class="text-slate-400 italic">İçeriğinizi buraya yazın... (Enter ile yeni paragraf, Ctrl+B ile kalın)</p>'
+                                        }}
+                                    />
+
+                                    {/* Editable Tags */}
+                                    <div className="mt-12 pt-8 border-t border-slate-200">
+                                        <div className="flex items-center gap-2 mb-4">
+                                            <Hash size={16} className="text-slate-400" />
+                                            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Etiketler</span>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2">
+                                            {data.tags.map((tag, i) => (
+                                                <div key={i} className="group flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 text-sm font-bold rounded-xl transition-all">
+                                                    <span>#{tag}</span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => removeTag(tag)}
+                                                        className="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-700 transition-opacity"
+                                                    >
+                                                        ×
+                                                    </button>
+                                                </div>
+                                            ))}
+                                            <input
+                                                type="text"
+                                                placeholder="+ Etiket ekle (Enter)"
+                                                onKeyDown={handleTagChange}
+                                                className="px-4 py-2 bg-slate-50 border-2 border-dashed border-slate-200 hover:border-orange-300 focus:border-orange-500 text-sm font-bold rounded-xl outline-none transition-all"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Author Info */}
+                                    <div className="mt-12 pt-8 border-t border-slate-200 flex items-center gap-4">
+                                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-white font-black text-lg">
+                                            {data.author?.[0] || 'S'}
+                                        </div>
+                                        <div>
+                                            <input
+                                                type="text"
+                                                value={data.author}
+                                                onChange={e => setData('author', e.target.value)}
+                                                className="text-base font-bold text-slate-900 border-none p-0 focus:ring-0 bg-transparent hover:bg-slate-50 rounded px-2 -mx-2"
+                                            />
+                                            <p className="text-sm text-slate-500">Yazar</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Helper Tips */}
+                            <div className="mt-6 p-6 bg-blue-50 border border-blue-200 rounded-2xl">
+                                <div className="flex items-start gap-3">
+                                    <Info size={20} className="text-blue-600 shrink-0 mt-0.5" />
+                                    <div>
+                                        <h4 className="text-sm font-black text-blue-900 mb-2">💡 Hızlı İpuçları</h4>
+                                        <ul className="text-xs text-blue-700 space-y-1 font-medium">
+                                            <li>• Başlık, özet ve içeriğe <strong>tıklayarak</strong> düzenleyin</li>
+                                            <li>• <strong>Enter</strong> ile yeni paragraf, <strong>Ctrl+B</strong> ile kalın yazı</li>
+                                            <li>• Etiket eklemek için kutucuğa yazıp <strong>Enter</strong> basın</li>
+                                            <li>• Görseli değiştirmek için üzerine gelin ve butona tıklayın</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     {activeTab === 'content' && (
                         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
                             {/* Title Field */}
@@ -354,6 +533,21 @@ export default function Editor({ post }) {
                                         className="w-10 h-10 rounded-xl border-slate-200 text-orange-600 focus:ring-0 cursor-pointer shadow-inner"
                                     />
                                 </div>
+
+                                <div className="pt-10 border-t border-slate-50 flex items-center justify-between">
+                                    <div className="space-y-1">
+                                        <h4 className="text-sm font-black text-slate-900 uppercase flex items-center gap-2">
+                                            <Star size={16} className="text-yellow-500" /> Öne Çıkan Yazı
+                                        </h4>
+                                        <p className="text-[10px] font-medium text-slate-400 italic">Ana sayfada ve blog listesinde öne çıkar.</p>
+                                    </div>
+                                    <input
+                                        type="checkbox"
+                                        checked={data.is_featured}
+                                        onChange={e => setData('is_featured', e.target.checked)}
+                                        className="w-10 h-10 rounded-xl border-slate-200 text-yellow-500 focus:ring-0 cursor-pointer shadow-inner"
+                                    />
+                                </div>
                             </div>
                         </div>
                     )}
@@ -392,6 +586,42 @@ export default function Editor({ post }) {
                                         className="w-full h-[180px] p-8 bg-slate-50 border-slate-100 rounded-[2rem] font-medium text-sm leading-relaxed outline-none"
                                     />
                                 </div>
+                            </div>
+
+                            {/* Meta Keywords Section */}
+                            <div className="space-y-4">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                    <Search size={14} /> SEO Anahtar Kelimeleri
+                                </label>
+                                <input
+                                    type="text"
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' && e.target.value.trim()) {
+                                            e.preventDefault();
+                                            if (!data.meta_keywords.includes(e.target.value.trim())) {
+                                                setData('meta_keywords', [...data.meta_keywords, e.target.value.trim()]);
+                                            }
+                                            e.target.value = '';
+                                        }
+                                    }}
+                                    placeholder="Anahtar kelime + Enter..."
+                                    className="w-full h-16 px-6 bg-slate-50 border-slate-100 rounded-2xl font-black text-sm focus:ring-4 focus:ring-orange-500/10 transition-all"
+                                />
+                                <div className="flex flex-wrap gap-2 pt-2">
+                                    {data.meta_keywords.map((keyword, index) => (
+                                        <span key={index} className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-xl text-[10px] font-black uppercase tracking-widest border border-blue-100">
+                                            {keyword}
+                                            <button 
+                                                type="button" 
+                                                onClick={() => setData('meta_keywords', data.meta_keywords.filter((_, i) => i !== index))} 
+                                                className="hover:text-red-600"
+                                            >
+                                                ×
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                                <p className="text-[10px] text-slate-400 italic">Google ve diğer arama motorları için anahtar kelimeler. 5-8 adet önerilir.</p>
                             </div>
 
                             <div className="p-10 bg-slate-900 rounded-[2.5rem] space-y-4 shadow-2xl">

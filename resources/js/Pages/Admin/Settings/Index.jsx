@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Head, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/Components/ui/card";
@@ -12,13 +13,24 @@ import { Check, Save } from 'lucide-react';
 export default function SettingsIndex({ auth, settings }) {
     const { data, setData, post, processing, recentlySuccessful } = useForm({
         settings: [
-            { key: 'footer_copyright', value: settings['general']?.find(i => i.key === 'footer_copyright')?.value || '© 2026 Saatlikİş. Tüm hakları saklıdır.', group: 'general' },
-            { key: 'footer_description', value: settings['general']?.find(i => i.key === 'footer_description')?.value || 'Türkiye\'nin en büyük saatlik iş platformu.', group: 'general' },
-            { key: 'contact_email', value: settings['contact']?.find(i => i.key === 'contact_email')?.value || 'info@saatlikis.tr', group: 'contact' },
-            { key: 'contact_phone', value: settings['contact']?.find(i => i.key === 'contact_phone')?.value || '+90 850 123 45 67', group: 'contact' },
-            { key: 'social_instagram', value: settings['social']?.find(i => i.key === 'social_instagram')?.value || '#', group: 'social' },
-            { key: 'social_twitter', value: settings['social']?.find(i => i.key === 'social_twitter')?.value || '#', group: 'social' },
-            { key: 'navbar_title', value: settings['navbar']?.find(i => i.key === 'navbar_title')?.value || 'Saatlikİş', group: 'navbar' },
+            // General
+            { key: 'site_name', value: settings['general']?.find(i => i.key === 'site_name')?.value || 'Saatlikİş', group: 'general' },
+            { key: 'site_title', value: settings['general']?.find(i => i.key === 'site_title')?.value || '', group: 'general' },
+            { key: 'site_description', value: settings['general']?.find(i => i.key === 'site_description')?.value || '', group: 'general' },
+            { key: 'footer_description', value: settings['general']?.find(i => i.key === 'footer_description')?.value || '', group: 'general' },
+
+            // Contact
+            { key: 'contact_email', value: settings['contact']?.find(i => i.key === 'contact_email')?.value || '', group: 'contact' },
+            { key: 'contact_phone', value: settings['contact']?.find(i => i.key === 'contact_phone')?.value || '', group: 'contact' },
+            { key: 'contact_address', value: settings['contact']?.find(i => i.key === 'contact_address')?.value || '', group: 'contact' },
+
+            // Social
+            { key: 'social_facebook', value: settings['social']?.find(i => i.key === 'social_facebook')?.value || '', group: 'social' },
+            { key: 'social_instagram', value: settings['social']?.find(i => i.key === 'social_instagram')?.value || '', group: 'social' },
+            { key: 'social_twitter', value: settings['social']?.find(i => i.key === 'social_twitter')?.value || '', group: 'social' },
+
+            // SEO
+            { key: 'google_analytics_id', value: settings['seo']?.find(i => i.key === 'google_analytics_id')?.value || '', group: 'seo' },
         ]
     });
 
@@ -35,100 +47,192 @@ export default function SettingsIndex({ auth, settings }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('admin.settings.update'));
+        post(route('admin.settings.update'), {
+            preserveScroll: true
+        });
     };
 
     return (
         <AdminLayout user={auth.user} title="Site Ayarları">
             <Head title="Site Ayarları" />
 
-            <form onSubmit={submit} className="max-w-4xl space-y-6">
+            <form onSubmit={submit} className="max-w-5xl space-y-8 pb-20">
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Genel Bilgiler</CardTitle>
-                        <CardDescription>
-                            Sitenin alt kısmında görünen genel metinler.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="space-y-1">
-                            <Label htmlFor="footer_description">Footer Açıklama Metni</Label>
-                            <Input
-                                id="footer_description"
-                                value={getValue('footer_description')}
-                                onChange={e => handleChange('footer_description', e.target.value)}
-                            />
-                        </div>
-                        <div className="space-y-1">
-                            <Label htmlFor="footer_copyright">Telif Hakkı (Copyright)</Label>
-                            <Input
-                                id="footer_copyright"
-                                value={getValue('footer_copyright')}
-                                onChange={e => handleChange('footer_copyright', e.target.value)}
-                            />
-                        </div>
-                    </CardContent>
-                </Card>
+                <Tabs defaultValue="general" className="w-full">
+                    <TabsList className="bg-slate-100 p-1 rounded-2xl mb-8">
+                        <TabsTrigger value="general" className="rounded-xl px-8 focus:ring-0">Genel</TabsTrigger>
+                        <TabsTrigger value="contact" className="rounded-xl px-8 focus:ring-0">İletişim</TabsTrigger>
+                        <TabsTrigger value="social" className="rounded-xl px-8 focus:ring-0">Sosyal Medya</TabsTrigger>
+                        <TabsTrigger value="seo" className="rounded-xl px-8 focus:ring-0">SEO & Analitik</TabsTrigger>
+                    </TabsList>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>İletişim & Sosyal Medya</CardTitle>
-                        <CardDescription>
-                            Kullanıcıların size ulaşabileceği kanallar.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-1">
-                                <Label htmlFor="contact_email">E-posta Adresi</Label>
-                                <Input
-                                    id="contact_email"
-                                    type="email"
-                                    value={getValue('contact_email')}
-                                    onChange={e => handleChange('contact_email', e.target.value)}
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <Label htmlFor="contact_phone">Telefon Numarası</Label>
-                                <Input
-                                    id="contact_phone"
-                                    value={getValue('contact_phone')}
-                                    onChange={e => handleChange('contact_phone', e.target.value)}
-                                />
-                            </div>
-                        </div>
-                        <Separator />
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-1">
-                                <Label htmlFor="social_instagram">Instagram URL</Label>
-                                <Input
-                                    id="social_instagram"
-                                    value={getValue('social_instagram')}
-                                    onChange={e => handleChange('social_instagram', e.target.value)}
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <Label htmlFor="social_twitter">Twitter URL</Label>
-                                <Input
-                                    id="social_twitter"
-                                    value={getValue('social_twitter')}
-                                    onChange={e => handleChange('social_twitter', e.target.value)}
-                                />
-                            </div>
-                        </div>
-                    </CardContent>
-                    <CardFooter className="flex justify-end bg-slate-50 border-t p-4">
-                        <Button type="submit" disabled={processing} className="w-full sm:w-auto">
-                            {processing ? 'Kaydediliyor...' : <><Save className="mr-2 h-4 w-4" /> Değişiklikleri Kaydet</>}
-                        </Button>
-                    </CardFooter>
-                </Card>
+                    <TabsContent value="general" className="space-y-6">
+                        <Card className="rounded-[2.5rem] border-slate-100 shadow-sm overflow-hidden">
+                            <CardHeader className="bg-slate-50/50 border-b border-slate-50 p-8">
+                                <CardTitle className="text-2xl font-[1000] tracking-tight">Genel Yapılandırma</CardTitle>
+                                <CardDescription>Sitenin temel kimlik bilgilerini buradan düzenleyin.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-8 space-y-6">
+                                <div className="grid md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Site Adı</Label>
+                                        <Input
+                                            value={getValue('site_name')}
+                                            onChange={e => handleChange('site_name', e.target.value)}
+                                            className="h-12 rounded-xl focus:ring-orange-500/20"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Meta Başlık (SEO)</Label>
+                                        <Input
+                                            value={getValue('site_title')}
+                                            onChange={e => handleChange('site_title', e.target.value)}
+                                            className="h-12 rounded-xl focus:ring-orange-500/20"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Site Açıklaması</Label>
+                                    <textarea
+                                        rows={4}
+                                        value={getValue('site_description')}
+                                        onChange={e => handleChange('site_description', e.target.value)}
+                                        className="w-full p-4 rounded-2xl bg-white border border-slate-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all text-sm font-medium resize-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Footer Açıklaması</Label>
+                                    <textarea
+                                        rows={3}
+                                        value={getValue('footer_description')}
+                                        onChange={e => handleChange('footer_description', e.target.value)}
+                                        className="w-full p-4 rounded-2xl bg-white border border-slate-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all text-sm font-medium resize-none"
+                                    />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+
+                    <TabsContent value="contact" className="space-y-6">
+                        <Card className="rounded-[2.5rem] border-slate-100 shadow-sm overflow-hidden">
+                            <CardHeader className="bg-slate-50/50 border-b border-slate-50 p-8">
+                                <CardTitle className="text-2xl font-[1000] tracking-tight">İletişim Bilgileri</CardTitle>
+                                <CardDescription>Harita ve iletişim sayfalarında görünecek veriler.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-8 space-y-6">
+                                <div className="grid md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Destek E-postası</Label>
+                                        <Input
+                                            type="email"
+                                            value={getValue('contact_email')}
+                                            onChange={e => handleChange('contact_email', e.target.value)}
+                                            className="h-12 rounded-xl"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Telefon</Label>
+                                        <Input
+                                            value={getValue('contact_phone')}
+                                            onChange={e => handleChange('contact_phone', e.target.value)}
+                                            className="h-12 rounded-xl"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Fiziksel Adres</Label>
+                                    <Input
+                                        value={getValue('contact_address')}
+                                        onChange={e => handleChange('contact_address', e.target.value)}
+                                        className="h-12 rounded-xl"
+                                    />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+
+                    <TabsContent value="social" className="space-y-6">
+                        <Card className="rounded-[2.5rem] border-slate-100 shadow-sm overflow-hidden">
+                            <CardHeader className="bg-slate-50/50 border-b border-slate-50 p-8">
+                                <CardTitle className="text-2xl font-[1000] tracking-tight">Sosyal Medya</CardTitle>
+                                <CardDescription>Footer ve iletişim alanlarındaki linkler.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-8 space-y-6">
+                                <div className="grid md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Instagram</Label>
+                                        <Input
+                                            value={getValue('social_instagram')}
+                                            onChange={e => handleChange('social_instagram', e.target.value)}
+                                            className="h-12 rounded-xl"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Twitter (X)</Label>
+                                        <Input
+                                            value={getValue('social_twitter')}
+                                            onChange={e => handleChange('social_twitter', e.target.value)}
+                                            className="h-12 rounded-xl"
+                                        />
+                                    </div>
+                                    <div className="space-y-2 md:col-span-2">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Facebook</Label>
+                                        <Input
+                                            value={getValue('social_facebook')}
+                                            onChange={e => handleChange('social_facebook', e.target.value)}
+                                            className="h-12 rounded-xl"
+                                        />
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+
+                    <TabsContent value="seo" className="space-y-6">
+                        <Card className="rounded-[2.5rem] border-slate-100 shadow-sm overflow-hidden">
+                            <CardHeader className="bg-slate-50/50 border-b border-slate-50 p-8">
+                                <CardTitle className="text-2xl font-[1000] tracking-tight">Analitik Takip</CardTitle>
+                                <CardDescription>Site trafiğini izlemek için gerekli kodlar.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-8 space-y-6">
+                                <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Google Analytics ID (GA4)</Label>
+                                    <div className="flex gap-4">
+                                        <Input
+                                            placeholder="G-XXXXXXXXXX"
+                                            value={getValue('google_analytics_id')}
+                                            onChange={e => handleChange('google_analytics_id', e.target.value)}
+                                            className="h-12 rounded-xl font-mono uppercase"
+                                        />
+                                        <Button variant="outline" className="h-12 px-6 rounded-xl border-dashed">Doğrula</Button>
+                                    </div>
+                                    <p className="text-[11px] text-slate-400 mt-2 font-medium">Bu ID, Dashboard ekranındaki grafikleri beslemek için kullanılacaktır.</p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
+
+                <div className="fixed bottom-10 right-10 z-50">
+                    <Button
+                        type="submit"
+                        size="lg"
+                        disabled={processing}
+                        className="bg-[#0F172A] text-white hover:bg-orange-600 rounded-full px-12 h-16 shadow-2xl shadow-slate-400/50 flex items-center gap-3 transition-all active:scale-95"
+                    >
+                        {processing ? '...' : <Save size={20} />}
+                        <span className="font-black uppercase tracking-widest text-xs">Ayarları Kaydet</span>
+                    </Button>
+                </div>
 
                 {recentlySuccessful && (
-                    <div className="fixed bottom-6 right-6 bg-green-600 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-in slide-in-from-bottom-5 fade-in">
-                        <Check size={18} /> Ayarlar başarıyla güncellendi.
-                    </div>
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="fixed bottom-32 right-10 bg-green-600 text-white px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 z-50 font-bold"
+                    >
+                        <Check size={20} /> Değişiklikler başarıyla kaydedildi.
+                    </motion.div>
                 )}
             </form>
         </AdminLayout>

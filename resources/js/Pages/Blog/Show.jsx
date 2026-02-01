@@ -3,7 +3,9 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
 import { motion } from 'framer-motion';
-import { Calendar, User, ArrowLeft, Share2, Facebook, Twitter, Link as LinkIcon, ArrowRight, Search, Clock, Bookmark, Send, Instagram, Mail } from 'lucide-react';
+import SEOHead from '@/Components/SEOHead';
+import OptimizedImage from '@/Components/OptimizedImage';
+import { Calendar, User, ArrowLeft, Share2, Facebook, Twitter, Link as LinkIcon, ArrowRight, Search, Clock, Bookmark, Send, Instagram, Mail, Eye } from 'lucide-react';
 
 const SidebarWidget = ({ title, children }) => (
     <div className="bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-[0_8px_30px_rgba(0,0,0,0.02)] space-y-6">
@@ -27,9 +29,62 @@ export default function Show({ post, relatedPosts = [] }) {
     const formattedDate = post.published_at_formatted || new Date(post.published_at || post.created_at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
     // Reading time calculation if not provided
-    const wordsPerMinute = 200;
-    const wordCount = post.content ? post.content.replace(/<[^>]*>/g, '').split(/\s+/).length : 0;
-    const readingTime = post.reading_time || `${Math.ceil(wordCount / wordsPerMinute)} dk`;
+    const readingTime = post.reading_time || '5 dk';
+
+    // JSON-LD Schema for SEO
+    const articleSchema = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": post.title,
+        "description": post.excerpt || post.seo_description,
+        "image": postImage.startsWith('http') ? postImage : `https://saatlikis.tr${postImage}`,
+        "datePublished": post.published_at || post.created_at,
+        "dateModified": post.updated_at,
+        "author": {
+            "@type": "Person",
+            "name": post.author || 'Saatlikİş Editör'
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Saatlikİş",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://saatlikis.tr/images/logo.png"
+            }
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": `https://saatlikis.tr/blog/${post.slug}`
+        },
+        "keywords": post.meta_keywords ? post.meta_keywords.join(', ') : (post.tags ? post.tags.join(', ') : ''),
+        "articleSection": post.category,
+        "wordCount": post.content ? post.content.replace(/<[^>]*>/g, '').split(/\s+/).length : 0
+    };
+
+    const breadcrumbSchema = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Ana Sayfa",
+                "item": "https://saatlikis.tr"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Blog",
+                "item": "https://saatlikis.tr/blog"
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": post.title,
+                "item": `https://saatlikis.tr/blog/${post.slug}`
+            }
+        ]
+    };
 
     const { data, setData, post: submitPost, processing, errors, wasSuccessful, reset } = useForm({
         email: '',
@@ -45,24 +100,30 @@ export default function Show({ post, relatedPosts = [] }) {
 
     return (
         <div className="min-h-screen bg-[#FDFDFD] font-jakarta text-[#0F172A] antialiased">
+            <SEOHead
+                title={`${post.seo_title || post.title} - Saatlikİş Blog`}
+                description={post.seo_description || post.excerpt}
+                ogType="article"
+                ogImage={postImage.startsWith('http') ? postImage : `https://saatlikis.tr${postImage}`}
+                canonical={`/blog/${post.slug}`}
+                breadcrumbs={[
+                    { name: 'Ana Sayfa', url: '/' },
+                    { name: 'Blog', url: '/blog' },
+                    { name: post.title, url: `/blog/${post.slug}` }
+                ]}
+            />
+
+            {/* JSON-LD Structured Data */}
             <Head>
-                <title>{`${post.seo_title || post.title} - Saatlikİş Blog`}</title>
-                <meta name="description" content={post.seo_description || post.excerpt} />
-
-                {/* Open Graph / Facebook / WhatsApp */}
-                <meta property="og:type" content="article" />
-                <meta property="og:title" content={post.seo_title || post.title} />
-                <meta property="og:description" content={post.seo_description || post.excerpt} />
-                <meta property="og:image" content={postImage.startsWith('http') ? postImage : `https://heyorbis.com${postImage}`} />
-                <meta property="og:image:secure_url" content={postImage.startsWith('http') ? postImage : `https://heyorbis.com${postImage}`} />
-                <meta property="og:url" content={`https://heyorbis.com/blog/${post.slug}`} />
-                <meta property="og:site_name" content="Saatlikİş" />
-
-                {/* Twitter */}
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content={post.seo_title || post.title} />
-                <meta name="twitter:description" content={post.seo_description || post.excerpt} />
-                <meta name="twitter:image" content={postImage.startsWith('http') ? postImage : `https://heyorbis.com${postImage}`} />
+                <script type="application/ld+json">
+                    {JSON.stringify(articleSchema)}
+                </script>
+                <script type="application/ld+json">
+                    {JSON.stringify(breadcrumbSchema)}
+                </script>
+                {post.meta_keywords && post.meta_keywords.length > 0 && (
+                    <meta name="keywords" content={post.meta_keywords.join(', ')} />
+                )}
             </Head>
 
             <PremiumNavbar />
@@ -100,7 +161,7 @@ export default function Show({ post, relatedPosts = [] }) {
                             <div className="flex flex-wrap items-center gap-6 py-8 border-y border-slate-100 text-[12px] font-black text-slate-400 uppercase tracking-widest">
                                 <div className="flex items-center gap-3">
                                     <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-md">
-                                        <img src={authorImage} className="w-full h-full object-cover" alt={post.author || 'Yazar'} />
+                                        <OptimizedImage src={authorImage} className="w-full h-full object-cover" alt={post.author || 'Yazar'} width={48} height={48} />
                                     </div>
                                     <div className="flex flex-col">
                                         <span className="text-[10px] text-slate-300 uppercase">Yazar</span>
@@ -111,17 +172,26 @@ export default function Show({ post, relatedPosts = [] }) {
                                 <div className="flex items-center gap-2">
                                     <Calendar size={18} className="text-[#EA580C]" /> {formattedDate}
                                 </div>
+                                {post.views > 0 && (
+                                    <>
+                                        <div className="hidden sm:block h-8 w-px bg-slate-100" />
+                                        <div className="flex items-center gap-2">
+                                            <Eye size={18} className="text-[#EA580C]" /> {post.views.toLocaleString('tr-TR')} görüntülenme
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         </div>
 
                         <div className="rounded-[3rem] overflow-hidden shadow-2xl shadow-slate-200/50 border border-slate-100 relative group aspect-video">
-                            <img
+                            <OptimizedImage
                                 src={postImage}
                                 alt={post.title}
                                 className="w-full h-full object-cover transition-transform duration-[2000ms] group-hover:scale-105"
                                 onError={(e) => {
                                     e.target.src = 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1200&q=80&auto=format&fit=crop';
                                 }}
+                                priority={true}
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                         </div>
@@ -217,48 +287,7 @@ export default function Show({ post, relatedPosts = [] }) {
                             </div>
                         </SidebarWidget>
 
-                        {/* Newsletter / CTA */}
-                        <div className="bg-white border border-slate-100 rounded-[2.5rem] p-8 space-y-6 shadow-[0_8px_30px_rgba(0,0,0,0.02)] relative overflow-hidden group">
-                            <div className="relative z-10">
-                                <div className="flex items-center justify-between mb-4">
-                                    <h3 className="text-xl font-black tracking-tight text-slate-900">Blog Hatırlatıcı</h3>
-                                    <div className="w-8 h-8 bg-orange-50 text-[#EA580C] rounded-full flex items-center justify-center">
-                                        <Mail size={16} />
-                                    </div>
-                                </div>
-                                <p className="text-slate-500 text-sm font-medium mb-6 leading-relaxed">
-                                    En yeni blog yazılarımızdan haberdar olmak için abone olun. <span className="text-[#EA580C] font-bold">Sadece blog içeriği paylaşılır.</span>
-                                </p>
 
-                                {wasSuccessful ? (
-                                    <div className="bg-green-50 border border-green-100 rounded-xl p-4 text-center">
-                                        <div className="text-green-700 font-bold text-sm mb-1">Kaydınız Alındı</div>
-                                        <p className="text-green-600/80 text-xs">Teşekkür ederiz.</p>
-                                    </div>
-                                ) : (
-                                    <form onSubmit={handleSubscribe} className="space-y-3">
-                                        <div>
-                                            <input
-                                                type="email"
-                                                value={data.email}
-                                                onChange={(e) => setData('email', e.target.value)}
-                                                placeholder="E-posta adresiniz"
-                                                className="w-full h-12 px-5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#EA580C] focus:ring-1 focus:ring-[#EA580C] outline-none font-bold text-sm text-slate-900 placeholder:text-slate-400 transition-all"
-                                                required
-                                            />
-                                            {errors.email && <p className="text-red-500 text-xs mt-1 font-bold">{errors.email}</p>}
-                                        </div>
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="w-full h-12 bg-[#EA580C] text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-orange-700 disabled:opacity-70 transition-all shadow-lg shadow-orange-200"
-                                        >
-                                            {processing ? '...' : 'Abone Ol'}
-                                        </button>
-                                    </form>
-                                )}
-                            </div>
-                        </div>
                     </aside>
                 </div>
             </main>

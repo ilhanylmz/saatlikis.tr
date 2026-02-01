@@ -1,14 +1,40 @@
 import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { Instagram, Youtube, MapPin, ExternalLink, Phone } from 'lucide-react';
+import { Instagram, Youtube, MapPin, ExternalLink, Phone, ChevronDown, Plus } from 'lucide-react';
+import { cn } from "@/lib/utils";
+import OptimizedImage from '@/Components/OptimizedImage';
+
+const MobileFooterAccordion = ({ title, children }) => {
+    const [isOpen, setIsOpen] = React.useState(false);
+    return (
+        <div className="border border-slate-100 rounded-2xl bg-white overflow-hidden transition-all duration-300">
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full flex items-center justify-between px-6 py-4 text-left"
+            >
+                <span className="text-[15px] font-[1000] text-[#0F172A] uppercase tracking-wider">{title}</span>
+                <div className={cn("transition-transform duration-300", isOpen ? "rotate-180" : "rotate-0")}>
+                    <ChevronDown size={18} className="text-slate-400" />
+                </div>
+            </button>
+            <motion.div
+                initial={false}
+                animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
+                className="overflow-hidden bg-slate-50/30 px-6"
+            >
+                {children}
+            </motion.div>
+        </div>
+    );
+};
 
 const PremiumFooter = () => {
     const { settings = {} } = usePage().props;
 
     // Dynamic Values
     const description = settings.footer_description || 'İş arayanlar ve işverenler için yeni nesil platform. Hızlı, güvenli ve kolay iş bulma deneyimi.';
-    const copyright = settings.footer_copyright || '© 2026 Saatlik İş. Tüm hakları saklıdır.';
+    const copyright = settings.footer_copyright || `© ${new Date().getFullYear()} ${settings.site_name || 'Saatlik İş'}. Tüm hakları saklıdır.`;
     const phone = settings.contact_phone || '0216 706 05 60';
     const email = settings.contact_email || 'info@saatlikis.tr';
     const socialInsta = settings.social_instagram || '#';
@@ -22,7 +48,13 @@ const PremiumFooter = () => {
                     {/* Column 1: Brand Info */}
                     <div className="space-y-3 flex flex-col items-start text-left">
                         <Link href="/" className="inline-block">
-                            <img src="/images/logo.png" alt="Saatlik İş" className="h-7 w-auto" />
+                            <OptimizedImage
+                                src="/images/logo.png"
+                                alt="Saatlik İş"
+                                width={112}
+                                height={28}
+                                className="h-7 w-auto"
+                            />
                         </Link>
                         <p className="text-slate-500 text-[13px] leading-relaxed font-medium max-w-[280px]">
                             {description}
@@ -37,10 +69,9 @@ const PremiumFooter = () => {
 
                     {/* Column 2: Ürün */}
                     <div className="space-y-3 flex flex-col items-start text-left">
-                        <h4 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Ürün</h4>
+                        <h4 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Hızlı Link</h4>
                         <ul className="space-y-2">
                             <li><Link href="/ilanlar" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">İş İlanları</Link></li>
-                            <li><a href="https://panel.saatlikis.tr/register" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">İlan Ver</a></li>
                             <li><Link href="/blog" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Blog</Link></li>
                         </ul>
                     </div>
@@ -49,7 +80,6 @@ const PremiumFooter = () => {
                     <div className="space-y-3 flex flex-col items-start text-left">
                         <h4 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Kurumsal</h4>
                         <ul className="space-y-2">
-                            <li><Link href="/hakkimizda" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Hakkımızda</Link></li>
                             <li><Link href="/iletisim" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">İletişim</Link></li>
                         </ul>
                     </div>
@@ -66,78 +96,79 @@ const PremiumFooter = () => {
                     </div>
                 </div>
 
-                {/* Mobile Layout */}
-                <div className="lg:hidden pb-8 space-y-6">
+                {/* Mobile Layout - Premium Accordion Style */}
+                <div className="lg:hidden pb-10 space-y-8">
                     {/* Brand Info */}
-                    <div className="space-y-3 flex flex-col items-start text-left">
-                        <Link href="/" className="inline-block">
-                            <img src="/images/logo.png" alt="Saatlik İş" className="h-7 w-auto" />
+                    <div className="flex flex-col items-center text-center space-y-4">
+                        <Link href="/" className="inline-block transform active:scale-95 transition-transform">
+                            <OptimizedImage
+                                src="/images/logo.png"
+                                alt="Saatlik İş"
+                                width={128}
+                                height={32}
+                                className="h-8 w-auto mx-auto"
+                            />
                         </Link>
-                        <p className="text-slate-500 text-[13px] leading-relaxed font-medium max-w-[280px]">
+                        <p className="text-slate-500 text-[14px] leading-relaxed font-medium max-w-[320px]">
                             {description}
                         </p>
-                        <div>
-                            <a href={`tel:${phone}`} className="text-lg font-bold text-slate-900 hover:text-[#EA580C] transition-colors block mb-0.5">
+
+                        <div className="flex flex-col items-center gap-1 py-4 px-6 bg-white border border-slate-100 rounded-2xl shadow-sm w-full">
+                            <span className="text-[10px] text-slate-400 font-black uppercase tracking-widest leading-none">Müşteri Destek</span>
+                            <a href={`tel:${phone}`} className="text-xl font-black text-[#0F172A] hover:text-[#EA580C] transition-colors flex items-center gap-2">
+                                <Phone size={18} className="text-[#EA580C]" />
                                 {phone}
                             </a>
                             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Hafta içi 09:00 - 18:00</p>
                         </div>
                     </div>
 
-                    {/* Section Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
-                        {/* Ürün */}
-                        <div className="space-y-3 flex flex-col items-start text-left">
-                            <h4 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Ürün</h4>
-                            <ul className="space-y-2">
-                                <li><Link href="/ilanlar" className="text-[11px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">İş İlanları</Link></li>
-                                <li><Link href="/blog" className="text-[11px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Blog</Link></li>
+                    {/* Links Accordion */}
+                    <div className="space-y-3">
+                        <MobileFooterAccordion title="Hızlı Link">
+                            <ul className="space-y-4 pt-2 pb-4">
+                                <li><Link href="/blog" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">Blog <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
                             </ul>
-                        </div>
+                        </MobileFooterAccordion>
 
-                        {/* Kurumsal */}
-                        <div className="space-y-3 flex flex-col items-start text-left">
-                            <h4 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Kurumsal</h4>
-                            <ul className="space-y-2">
-                                <li><Link href="/hakkimizda" className="text-[11px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Hakkımızda</Link></li>
-                                <li><Link href="/iletisim" className="text-[11px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">İletişim</Link></li>
+                        <MobileFooterAccordion title="Kurumsal">
+                            <ul className="space-y-4 pt-2 pb-4">
+                                <li><Link href="/iletisim" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">İletişim (Bize Ulaşın) <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
                             </ul>
-                        </div>
+                        </MobileFooterAccordion>
 
-                        {/* Yasal */}
-                        <div className="space-y-3 flex flex-col items-start text-left col-span-2 sm:col-span-1">
-                            <h4 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Yasal</h4>
-                            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-2">
-                                <li><Link href="/kvkk" className="text-[11px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">KVKK</Link></li>
-                                <li><Link href="/aydinlatma-metni" className="text-[11px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Aydınlatma</Link></li>
-                                <li><Link href="/gizlilik-politikasi" className="text-[11px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Gizlilik</Link></li>
-                                <li><Link href="/cerez-politikasi" className="text-[11px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Çerezler</Link></li>
+                        <MobileFooterAccordion title="Yasal Dokümanlar">
+                            <ul className="space-y-4 pt-2 pb-4">
+                                <li><Link href="/kvkk" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">KVKK Politikası <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
+                                <li><Link href="/aydinlatma-metni" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">Aydınlatma Metni <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
+                                <li><Link href="/gizlilik-politikasi" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">Gizlilik Politikası <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
+                                <li><Link href="/cerez-politikasi" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">Çerez Politikası <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
                             </ul>
-                        </div>
+                        </MobileFooterAccordion>
                     </div>
                 </div>
 
                 {/* İŞKUR Warning Section - Improved Mobile Styling */}
-                <div className="mb-6">
-                    <div className="max-w-[1280px] mx-auto bg-gradient-to-br from-white to-slate-50 border border-slate-200 rounded-2xl md:rounded-[24px] p-4 md:p-6 lg:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 md:gap-6 lg:gap-8 shadow-sm">
-                        <div className="flex items-start gap-3 md:gap-4 lg:gap-6 flex-1">
-                            <div className="w-10 h-10 md:w-12 md:h-12 shrink-0 bg-orange-50 rounded-xl md:rounded-full flex items-center justify-center p-2">
-                                <img src="/assets/footer/iskur.webp" alt="İŞKUR" className="w-full h-full object-contain" />
+                <div className="mb-8">
+                    <div className="max-w-[1280px] mx-auto bg-gradient-to-br from-white to-slate-50 border border-slate-200 rounded-[2rem] md:rounded-[24px] p-6 lg:p-8 flex flex-col lg:flex-row items-center lg:items-center justify-between gap-6 md:gap-6 lg:gap-8 shadow-sm">
+                        <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 md:gap-4 lg:gap-6 flex-1">
+                            <div className="w-14 h-14 md:w-12 md:h-12 shrink-0 bg-orange-50 rounded-2xl flex items-center justify-center p-3">
+                                <OptimizedImage src="/assets/footer/iskur.webp" alt="İŞKUR" width={56} height={56} className="w-full h-full object-contain" />
                             </div>
-                            <div className="space-y-1.5 md:space-y-2">
-                                <h5 className="text-[13px] md:text-[15px] font-black text-[#0F172A] leading-tight">İşbulsam Yazılım ve İnsan Kaynakları Limited Şirketi</h5>
-                                <div className="space-y-1 text-[11px] md:text-[13px] text-slate-600 font-medium leading-relaxed">
-                                    <p className="leading-snug">Türkiye İş Kurumu'nun 16.09.2025 tarih ve 1902 numaralı izin belgesi ile faaliyet göstermektedir.</p>
-                                    <p className="text-[#E11D48] font-black italic text-[11px] md:text-[13px] leading-snug">4904 sayılı kanun uyarınca iş arayanlardan ücret alınması yasaktır.</p>
+                            <div className="space-y-2">
+                                <h5 className="text-[14px] md:text-[15px] font-black text-[#0F172A] leading-tight">İşbulsam Yazılım ve İnsan Kaynakları Limited Şirketi</h5>
+                                <div className="space-y-1 text-[12px] md:text-[13px] text-slate-600 font-medium leading-relaxed">
+                                    <p>Türkiye İş Kurumu'nun 16.09.2025 tarih ve 1902 numaralı izin belgesi ile faaliyet göstermektedir.</p>
+                                    <p className="text-[#E11D48] font-black italic">4904 sayılı kanun uyarınca iş arayanlardan ücret alınması yasaktır.</p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="lg:pl-8 lg:border-l border-slate-200 flex flex-col items-start lg:items-end gap-1 shrink-0 w-full lg:w-auto lg:max-w-[300px]">
-                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.15em]">Şirket Adresi</span>
-                            <div className="flex items-start gap-2 text-[11px] md:text-[13px] font-bold text-slate-700 text-left lg:text-right leading-[1.5]">
-                                <MapPin size={13} className="text-orange-500 shrink-0 mt-0.5" />
-                                <span>Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul</span>
+                        <div className="w-full sm:w-auto lg:pl-8 lg:border-l border-slate-200 flex flex-col items-center lg:items-end gap-1 shrink-0 lg:max-w-[300px]">
+                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Şirket Adresi</span>
+                            <div className="flex items-start justify-center lg:justify-end gap-2 text-[12px] md:text-[13px] font-bold text-slate-700 text-center lg:text-right leading-[1.6]">
+                                <MapPin size={14} className="text-orange-500 shrink-0 mt-0.5" />
+                                <span>{settings.contact_address || "Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul"}</span>
                             </div>
                         </div>
                     </div>

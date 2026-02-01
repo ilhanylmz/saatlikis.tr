@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
+import SEOHead from '@/Components/SEOHead';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, ChevronDown, ShieldCheck, CreditCard, Layout, LogIn, Briefcase, Plus, Minus, HelpCircle, MessageCircle, ArrowRight } from 'lucide-react';
 
@@ -76,9 +77,33 @@ export default function FAQ() {
         { question: 'Hangi ödeme yöntemlerini kabul ediyorsunuz?', answer: 'Tüm ana kredi kartlarını, Iyzico gibi dijital ödeme ağ geçitlerini ve kurumsal hesaplar için doğrudan banka havalesini kabul ediyoruz.' },
     ];
 
+    // FAQ Schema for SEO
+    const faqSchema = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map(faq => ({
+            "@type": "Question",
+            "name": faq.question,
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": faq.answer
+            }
+        }))
+    };
+
     return (
         <div className="min-h-screen bg-[#FDFDFD] font-jakarta text-[#0F172A] antialiased">
-            <Head title="S.S.S - Saatlikİş" />
+            <SEOHead
+                title="Sıkça Sorulan Sorular (S.S.S)"
+                description="Saatlik İş platformu hakkında en çok merak edilen sorular ve cevapları. İş arama, başvuru süreci, ücretlendirme ve daha fazlası hakkında detaylı bilgi."
+                canonical="/sss"
+                faqSchema={faqSchema}
+                keywords="sss, sıkça sorulan sorular, saatlik iş sorular, iş bulma yardım, platform kullanımı"
+                breadcrumbs={[
+                    { name: 'Ana Sayfa', url: '/' },
+                    { name: 'S.S.S', url: '/sss' }
+                ]}
+            />
             <PremiumNavbar />
 
             {/* --- HERO & SEARCH --- */}

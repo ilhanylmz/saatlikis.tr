@@ -34,7 +34,30 @@ class AdminSettingsController extends Controller
                 ]
             );
         }
+        
+        \Illuminate\Support\Facades\Cache::forget('site_settings');
 
         return redirect()->back()->with('success', 'Ayarlar güncellendi.');
+    }
+
+    public function updateSingle(Request $request)
+    {
+        $data = $request->validate([
+            'key' => 'required|string',
+            'value' => 'nullable',
+            'group' => 'nullable|string',
+        ]);
+
+        SiteSetting::updateOrCreate(
+            ['key' => $data['key']],
+            [
+                'value' => $data['value'],
+                'group' => $data['group'] ?? 'general'
+            ]
+        );
+
+        \Illuminate\Support\Facades\Cache::forget('site_settings');
+
+        return response()->json(['success' => true]);
     }
 }

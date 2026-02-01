@@ -9,6 +9,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\AdminController;
 
 Route::get('/', [JobController::class, 'home'])->name('home');
+Route::post('/api/track', [AdminController::class, 'trackEvent'])->name('api.track');
 
 Route::get('/ilanlar', [JobController::class, 'index'])->name('jobs.index');
 Route::get('/ilanlar/{job}', [JobController::class, 'show'])->name('jobs.show');
@@ -16,10 +17,13 @@ Route::get('/hakkimizda', function () { return Inertia::render('AboutUs'); });
 Route::get('/sss', function () { return Inertia::render('FAQ'); });
 Route::get('/iletisim', function () { return Inertia::render('Contact'); });
 Route::get('/kullanim-kosullari', [JobController::class, 'legalPage'])->defaults('slug', 'legal-terms')->name('terms');
-Route::get('/gizlilik-politikasi', [JobController::class, 'legalPage'])->defaults('slug', 'privacy-policy')->name('privacy');
-Route::get('/kvkk', [JobController::class, 'legalPage'])->defaults('slug', 'kvkk')->name('kvkk');
-Route::get('/aydinlatma-metni', [JobController::class, 'legalPage'])->defaults('slug', 'aydinlatma-metni')->name('aydinlatma');
-Route::get('/cerez-politikasi', [JobController::class, 'legalPage'])->defaults('slug', 'cookie-policy')->name('cookies');
+Route::get('/gizlilik-politikasi', function () { return Inertia::render('Legal/GizlilikPolitikasi'); })->name('privacy');
+Route::get('/kvkk', function () { return Inertia::render('Legal/KVKK'); })->name('kvkk');
+Route::get('/aydinlatma-metni', function () { return Inertia::render('Legal/AydinlatmaMetni'); })->name('aydinlatma');
+Route::get('/cerez-politikasi', function () { return Inertia::render('Legal/CookiePolicy'); })->name('cookies');
+Route::get('/legal/download/{slug}', [\App\Http\Controllers\LegalDocumentController::class, 'download'])->name('legal.download');
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index']);
+Route::get('/robots.txt', [\App\Http\Controllers\SitemapController::class, 'robots']);
 Route::get('/firma/{id}', function () { return Inertia::render('CompanyProfile'); });
 Route::get('/404-test', function () { return Inertia::render('Errors/404'); });
 Route::get('/bakim', function () { return Inertia::render('Errors/UnderConstruction'); });
@@ -42,12 +46,20 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::prefix('admin')->group(function () {
+    // Redirect /admin to /admin/login
+    Route::get('/', function() {
+        if (session('is_admin')) {
+            return redirect()->route('admin.dashboard');
+        }
+        return redirect()->route('admin.login');
+    });
+    
     Route::get('/login', [AdminController::class, 'login'])->name('admin.login');
     Route::post('/login', [AdminController::class, 'authenticate'])->name('admin.authenticate');
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/analytics', [AdminController::class, 'analytics'])->name('admin.analytics');
+    Route::get('/dashboard/ai-summary', [\App\Http\Controllers\Admin\DashboardAIController::class, 'getSummary'])->name('admin.dashboard.ai-summary');
     Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
-    Route::get('/hero', [AdminController::class, 'editHero'])->name('admin.hero.edit');
-    Route::post('/hero', [AdminController::class, 'updateHero'])->name('admin.hero.update');
     
     // Site Settings Routes
     Route::get('/settings', [\App\Http\Controllers\AdminSettingsController::class, 'index'])->name('admin.settings.index');
@@ -66,6 +78,9 @@ Route::prefix('admin')->group(function () {
     Route::get('/blog', [\App\Http\Controllers\AdminBlogController::class, 'index'])->name('admin.blog.index');
     Route::get('/blog/create', [\App\Http\Controllers\AdminBlogController::class, 'create'])->name('admin.blog.create');
     Route::post('/blog', [\App\Http\Controllers\AdminBlogController::class, 'store'])->name('admin.blog.store');
+    Route::post('/blog/bulk-delete', [\App\Http\Controllers\AdminBlogController::class, 'bulkDelete'])->name('admin.blog.bulk-delete');
+    Route::post('/blog/{id}/toggle-featured', [\App\Http\Controllers\AdminBlogController::class, 'toggleFeatured'])->name('admin.blog.toggle-featured');
+    Route::post('/blog/{id}/toggle-publish', [\App\Http\Controllers\AdminBlogController::class, 'togglePublish'])->name('admin.blog.toggle-publish');
     Route::get('/blog/{id}/edit', [\App\Http\Controllers\AdminBlogController::class, 'edit'])->name('admin.blog.edit');
     Route::post('/blog/{id}', [\App\Http\Controllers\AdminBlogController::class, 'update'])->name('admin.blog.update');
     Route::delete('/blog/{id}', [\App\Http\Controllers\AdminBlogController::class, 'destroy'])->name('admin.blog.destroy');
@@ -91,6 +106,32 @@ Route::prefix('admin')->group(function () {
     Route::delete('/newsletter/{id}', [\App\Http\Controllers\AdminNewsletterController::class, 'destroy'])->name('admin.newsletter.destroy');
 
     Route::post('/ai/generate-campaign', [\App\Http\Controllers\AdminAIController::class, 'generateCampaign'])->name('admin.ai.generate-campaign');
+
+    // Job Management Routes - SADECE SETTINGS
+    Route::get('/jobs/settings', [\App\Http\Controllers\AdminJobController::class, 'settings'])->name('admin.jobs.settings');
+    Route::get('/jobs/api-test', function() { return \Inertia\Inertia::render('Admin/Jobs/ApiTest'); })->name('admin.jobs.api-test');
+    Route::post('/jobs/settings', [\App\Http\Controllers\AdminJobController::class, 'updateSettings'])->name('admin.jobs.settings.update');
+    Route::post('/jobs/test-api', [\App\Http\Controllers\AdminJobController::class, 'testApi'])->name('admin.jobs.test-api');
+    Route::post('/jobs/sync-now', [\App\Http\Controllers\AdminJobController::class, 'syncNow'])->name('admin.jobs.sync-now');
+
+    // Contact Messages Routes
+    Route::get('/contact', [\App\Http\Controllers\AdminContactController::class, 'index'])->name('admin.contact.index');
+    Route::get('/contact/{message}', [\App\Http\Controllers\AdminContactController::class, 'show'])->name('admin.contact.show');
+    Route::post('/contact/{message}/read', [\App\Http\Controllers\AdminContactController::class, 'markAsRead'])->name('admin.contact.read');
+    Route::post('/contact/{message}/unread', [\App\Http\Controllers\AdminContactController::class, 'markAsUnread'])->name('admin.contact.unread');
+    Route::delete('/contact/{message}', [\App\Http\Controllers\AdminContactController::class, 'destroy'])->name('admin.contact.destroy');
+    Route::post('/contact/bulk-delete', [\App\Http\Controllers\AdminContactController::class, 'bulkDelete'])->name('admin.contact.bulk-delete');
+
+    // FAQ Routes
+    Route::get('/faq', [\App\Http\Controllers\AdminFaqController::class, 'index'])->name('admin.faq.index');
+    Route::post('/faq', [\App\Http\Controllers\AdminFaqController::class, 'store'])->name('admin.faq.store');
+    Route::put('/faq/{id}', [\App\Http\Controllers\AdminFaqController::class, 'update'])->name('admin.faq.update');
+    Route::delete('/faq/{id}', [\App\Http\Controllers\AdminFaqController::class, 'destroy'])->name('admin.faq.destroy');
+    Route::post('/faq/{id}/toggle-active', [\App\Http\Controllers\AdminFaqController::class, 'toggleActive'])->name('admin.faq.toggle-active');
+    Route::post('/faq/reorder', [\App\Http\Controllers\AdminFaqController::class, 'reorder'])->name('admin.faq.reorder');
 });
+
+// Public Contact Form
+Route::post('/contact/submit', [\App\Http\Controllers\ContactController::class, 'submit'])->name('contact.submit');
 
 require __DIR__.'/auth.php';

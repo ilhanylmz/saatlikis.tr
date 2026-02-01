@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JobListing;
 use App\Models\BlogPost;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -35,6 +36,249 @@ class JobController extends Controller
         ];
 
         return $translations[strtolower($category)] ?? ucfirst($category);
+    }
+
+    private function getJobsData()
+    {
+        // SADECE API'DEN VERİ ÇEK
+        try {
+            $settings = \App\Models\Setting::where('key', 'job_data_source')->first();
+            
+            if ($settings) {
+                $config = $settings->value;
+                
+                // Eğer string ise JSON decode et
+                if (is_string($config)) {
+                    $config = json_decode($config, true);
+                }
+                
+                // Eğer hala array değilse varsayılan API config kullan
+                if (!is_array($config)) {
+                    $config = [
+                        'data_source' => 'api',
+                        'api_endpoint' => 'https://panel.saatlikis.tr/api/jobs',
+                        'api_key' => null
+                    ];
+                }
+            } else {
+                // Settings yoksa varsayılan API config
+                $config = [
+                    'data_source' => 'api',
+                    'api_endpoint' => 'https://panel.saatlikis.tr/api/jobs',
+                    'api_key' => null
+                ];
+            }
+            
+            \Illuminate\Support\Facades\Log::info('Fetching jobs from API only', [
+                'api_endpoint' => $config['api_endpoint'] ?? 'N/A'
+            ]);
+            
+            return $this->getApiJobs($config);
+            
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('getJobsData error: ' . $e->getMessage());
+            // Hata durumunda bile API'den çekmeyi dene
+            return $this->getApiJobs([
+                'api_endpoint' => 'https://panel.saatlikis.tr/api/jobs',
+                'api_key' => null
+            ]);
+        }
+    }
+
+    private function getDatabaseJobs()
+    {
+        try {
+            $jobs = \App\Models\JobListing::with('company')
+                ->where(function($query) {
+                    // Status kolonu varsa aktif olanları getir
+                    try {
+                        $query->where('status', 'active');
+                    } catch (\Exception $e) {
+                        // Status kolonu yoksa tümünü getir
+                    }
+                })
+                ->orderBy('created_at', 'desc')
+                ->limit(50)
+                ->get();
+
+            // If no jobs in database, return empty array (don't use mock data)
+            if ($jobs->isEmpty()) {
+                \Illuminate\Support\Facades\Log::info('No jobs in database');
+                return ['data' => []];
+            }
+
+            $formattedJobs = $jobs->map(function($job) {
+                return [
+                    'id' => $job->id,
+                    'title' => $job->title,
+                    'description' => $job->description ?? '',
+                    'hourly_rate' => $job->hourly_wage ?? 0,
+                    'category' => $job->work_type ?? 'general',
+                    'city_name' => $job->location_city ?? '',
+                    'district_name' => $job->location_district ?? '',
+                    'address' => $job->location ?? null,
+                    'employer_name' => $job->company->name ?? 'Şirket',
+                    'employer_photo_url' => $job->company->logo_path ?? null,
+                    'work_date' => $job->posted_at ? $job->posted_at->format('Y-m-d') : now()->format('Y-m-d'),
+                    'start_time' => '09:00',
+                    'end_time' => '17:00',
+                    'created_at' => $job->created_at->toIso8601String(),
+                    'employer_rating' => 4.5,
+                    'employer_reviews_count' => 100,
+                    'latitude' => null,
+                    'longitude' => null,
+                    'requirements' => []
+                ];
+            })->toArray();
+
+            return ['data' => $formattedJobs];
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('getDatabaseJobs error: ' . $e->getMessage());
+            return ['data' => []];
+        }
+    }
+
+    private function getApiJobs($config)
+    {
+        // Cache kullanma - her zaman fresh data
+        try {
+            $headers = ['Accept' => 'application/json'];
+            
+            // API key varsa ekle
+            if (!empty($config['api_key'])) {
+                $headers['Authorization'] = 'Bearer ' . $config['api_key'];
+            }
+            
+            \Illuminate\Support\Facades\Log::info('Fetching jobs from API', [
+                'endpoint' => $config['api_endpoint'],
+                'has_api_key' => !empty($config['api_key'])
+            ]);
+            
+            $response = \Illuminate\Support\Facades\Http::timeout(30)
+                ->withHeaders($headers)
+                ->withoutVerifying()
+                ->get($config['api_endpoint']);
+            
+            if ($response->successful()) {
+                $data = $response->json();
+                
+                \Illuminate\Support\Facades\Log::info('API Response received', [
+                    'status' => $response->status(),
+                    'count' => is_array($data) ? (isset($data['data']) ? count($data['data']) : count($data)) : 0
+                ]);
+                
+                // API yanıtını normalize et
+                if (is_array($data)) {
+                    if (isset($data[0])) {
+                        return ['data' => $data];
+                    } elseif (isset($data['data']) && is_array($data['data'])) {
+                        return $data;
+                    } elseif (empty($data)) {
+                        return ['data' => []];
+                    } else {
+                        return ['data' => [$data]];
+                    }
+                }
+                
+                return ['data' => []];
+            }
+            
+            \Illuminate\Support\Facades\Log::error('API request failed', [
+                'status' => $response->status(),
+                'endpoint' => $config['api_endpoint']
+            ]);
+            
+            return ['data' => []];
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Jobs API Error", [
+                'message' => $e->getMessage(),
+                'endpoint' => $config['api_endpoint']
+            ]);
+            return ['data' => []];
+        }
+    }
+
+    private function getMockJobs()
+    {
+        // Real company logos from Wikimedia Commons
+        $companyLogos = [
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/200px-Amazon_logo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/200px-Google_2015_logo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Facebook_f_logo_%282019%29.svg/200px-Facebook_f_logo_%282019%29.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/200px-Microsoft_logo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/200px-Apple_logo_black.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/200px-Netflix_2015_logo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Logo_NIKE.svg/200px-Logo_NIKE.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Adidas_logo.svg/200px-Adidas_logo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/McDonald%27s_Golden_Arches.svg/200px-McDonald%27s_Golden_Arches.svg.png',
+            'https://upload.wikimedia.org/wikipedia/en/thumb/d/d3/Starbucks_Corporation_Logo_2011.svg/200px-Starbucks_Corporation_Logo_2011.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Android_O_Preview_Logo.png/200px-Android_O_Preview_Logo.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Airbnb_Logo_B%C3%A9lo.svg/200px-Airbnb_Logo_B%C3%A9lo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/200px-Coca-Cola_logo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Pepsi_logo_2014.svg/200px-Pepsi_logo_2014.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Spotify_logo_with_text.svg/200px-Spotify_logo_with_text.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/H%26M-Logo.svg/200px-H%26M-Logo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Zara_Logo.svg/200px-Zara_Logo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Ikea_logo.svg/200px-Ikea_logo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/200px-Visa_Inc._logo.svg.png',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/MasterCard_Logo.svg/200px-MasterCard_Logo.svg.png',
+        ];
+
+        $companyNames = [
+            'Amazon Türkiye', 'Google Istanbul', 'Meta Turkey', 'Microsoft Türkiye', 'Apple Store',
+            'Netflix Turkey', 'Nike Store', 'Adidas Türkiye', 'McDonald\'s', 'Starbucks',
+            'Android Development', 'Airbnb Turkey', 'Coca-Cola', 'Pepsi Türkiye', 'Spotify',
+            'H&M Türkiye', 'Zara Store', 'IKEA Turkey', 'Visa Europe', 'Mastercard'
+        ];
+
+        // Real coordinates for Istanbul districts
+        $istanbulLocations = [
+            ['district' => 'Kadıköy', 'lat' => 40.9900, 'lng' => 29.0250],
+            ['district' => 'Beşiktaş', 'lat' => 41.0422, 'lng' => 29.0100],
+            ['district' => 'Şişli', 'lat' => 41.0602, 'lng' => 28.9887],
+            ['district' => 'Beyoğlu', 'lat' => 41.0370, 'lng' => 28.9857],
+            ['district' => 'Üsküdar', 'lat' => 41.0226, 'lng' => 29.0200],
+            ['district' => 'Bakırköy', 'lat' => 40.9833, 'lng' => 28.8667],
+            ['district' => 'Maltepe', 'lat' => 40.9333, 'lng' => 29.1333],
+            ['district' => 'Ataşehir', 'lat' => 40.9833, 'lng' => 29.1167],
+            ['district' => 'Kartal', 'lat' => 40.9000, 'lng' => 29.1833],
+            ['district' => 'Pendik', 'lat' => 40.8764, 'lng' => 29.2331],
+        ];
+
+        $mockJobs = [];
+        $categories = ['warehouse', 'restaurant', 'delivery', 'retail', 'event', 'cleaning', 'tech', 'office'];
+        $titles = ['Depo Sorumlusu', 'Garson', 'Moto Kurye', 'Satış Temsilcisi', 'Host/Hostes', 'Temizlik Görevlisi', 'Teknik Destek', 'Ofis Asistanı'];
+       
+        for ($i = 1; $i <= 50; $i++) {
+            $catIndex = ($i - 1) % count($categories);
+            $logoIndex = ($i - 1) % count($companyLogos);
+            $locationIndex = ($i - 1) % count($istanbulLocations);
+            $location = $istanbulLocations[$locationIndex];
+            
+            $mockJobs[] = [
+                'id' => $i,
+                'title' => $titles[$catIndex % count($titles)] . ' Aranıyor',
+                'description' => 'Mock iş ilanı açıklaması.',
+                'hourly_rate' => 200 + ($i * 5),
+                'category' => $categories[$catIndex],
+                'city_name' => 'İstanbul',
+                'district_name' => $location['district'],
+                'address' => $location['district'] . ', İstanbul',
+                'employer_name' => $companyNames[$logoIndex],
+                'employer_photo_url' => $companyLogos[$logoIndex],
+                'work_date' => now()->addDays($i)->format('Y-m-d'),
+                'start_time' => '09:00',
+                'end_time' => '17:00',
+                'created_at' => now()->subHours($i)->toIso8601String(),
+                'employer_rating' => 4.5,
+                'employer_reviews_count' => 10 + $i,
+                'latitude' => $location['lat'],
+                'longitude' => $location['lng'],
+                'requirements' => []
+            ];
+        }
+        
+        return ['data' => $mockJobs];
     }
 
     private function mapJobData($job)
@@ -70,23 +314,19 @@ class JobController extends Controller
 
     public function home()
     {
-        $apiData = \Illuminate\Support\Facades\Cache::remember('api_jobs_data', 600, function() {
-            try {
-                $response = \Illuminate\Support\Facades\Http::timeout(5)->withoutVerifying()->get('https://panel.saatlikis.tr/api/jobs');
-                return $response->successful() ? $response->json() : null;
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error("Jobs API Error: " . $e->getMessage());
-                return null;
-            }
-        });
+        $apiData = $this->getJobsData();
 
         $featuredJobs = collect([]);
         $categories = collect([]);
 
-        if ($apiData) {
+        if ($apiData && !empty($apiData['data'])) {
             $allJobs = collect($apiData['data']);
             
-            // Get latest 9 jobs for featured section
+            \Illuminate\Support\Facades\Log::info('Home page jobs loaded', [
+                'total_jobs' => $allJobs->count()
+            ]);
+            
+            // Get latest 50 jobs for featured section
             $featuredJobs = $allJobs->sortByDesc('created_at')
                 ->take(50)
                 ->map(fn($job) => $this->mapJobData($job));
@@ -101,6 +341,8 @@ class JobController extends Controller
                         'value' => $name,
                     ];
                 })->values();
+        } else {
+            \Illuminate\Support\Facades\Log::info('No jobs available for home page');
         }
         // Fetch Dynamic Page Content
         $pageContents = \App\Models\PageContent::where('page_key', 'home')->get()->keyBy('section_key');
@@ -125,11 +367,15 @@ class JobController extends Controller
 
         $latestPosts = BlogPost::published()->latest('published_at')->take(3)->get();
 
+        // Fetch active FAQs
+        $faqs = \App\Models\Faq::active()->ordered()->get();
+
         return Inertia::render('Welcome', [
             'pageData' => $homeData,
             'featuredJobs' => $featuredJobs->values()->all(),
             'categories' => $categories->all(),
             'latestPosts' => $latestPosts,
+            'faqs' => $faqs,
             'canLogin' => \Illuminate\Support\Facades\Route::has('login'),
             'canRegister' => \Illuminate\Support\Facades\Route::has('register'),
         ]);
@@ -137,22 +383,18 @@ class JobController extends Controller
 
     public function index(Request $request)
     {
-        $apiData = \Illuminate\Support\Facades\Cache::remember('api_jobs_data', 600, function() {
-            try {
-                $response = \Illuminate\Support\Facades\Http::timeout(5)->withoutVerifying()->get('https://panel.saatlikis.tr/api/jobs');
-                return $response->successful() ? $response->json() : null;
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error("Jobs API Error: " . $e->getMessage());
-                return null;
-            }
-        });
+        $apiData = $this->getJobsData();
         
         $jobsData = collect([]);
         $availableCategories = [];
         $availableCities = [];
         
-        if ($apiData) {
+        if ($apiData && !empty($apiData['data'])) {
             $jobsData = collect($apiData['data']);
+            
+            \Illuminate\Support\Facades\Log::info('Listings page jobs loaded', [
+                'total_jobs' => $jobsData->count()
+            ]);
             
             // Extract unique categories and cities BEFORE filtering
             $availableCategories = $jobsData->pluck('category')->unique()->values()->map(function($cat) {
@@ -178,6 +420,12 @@ class JobController extends Controller
             $cityParam = $request->input('city') ?: $request->input('loc');
             if ($cityParam) {
                 $jobsData = $jobsData->filter(fn($job) => $job['city_name'] == $cityParam);
+            }
+
+            // District filter
+            if ($request->filled('district')) {
+                $district = $request->district;
+                $jobsData = $jobsData->filter(fn($job) => $job['district_name'] == $district);
             }
 
             if ($request->filled('category')) {
@@ -310,7 +558,7 @@ class JobController extends Controller
                 'last_page' => $lastPage,
                 'links' => $links,
             ],
-            'filters' => $request->only(['search', 'city', 'category', 'wage', 'urgent', 'sort']),
+            'filters' => $request->only(['search', 'city', 'district', 'category', 'wage', 'urgent', 'sort']),
             'availableCategories' => $availableCategories ?? [],
             'availableCities' => $availableCities ?? [],
         ]);
@@ -318,17 +566,9 @@ class JobController extends Controller
 
     public function show($idOrSlug)
     {
-        $apiData = \Illuminate\Support\Facades\Cache::remember('api_jobs_data', 600, function() {
-            try {
-                $response = \Illuminate\Support\Facades\Http::timeout(5)->withoutVerifying()->get('https://panel.saatlikis.tr/api/jobs');
-                return $response->successful() ? $response->json() : null;
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error("Jobs API Error: " . $e->getMessage());
-                return null;
-            }
-        });
+        $apiData = $this->getJobsData();
         
-        if (!$apiData) {
+        if (!$apiData || empty($apiData['data'])) {
             abort(404);
         }
 
@@ -361,14 +601,14 @@ class JobController extends Controller
             'work_type' => $this->translateCategory($jobRaw['category']),
             'location_city' => $jobRaw['city_name'],
             'location_district' => $jobRaw['district_name'],
-            'address' => $jobRaw['address'],
-            'latitude' => $jobRaw['latitude'],
-            'longitude' => $jobRaw['longitude'],
-            'requirements' => is_array($jobRaw['requirements']) ? $jobRaw['requirements'] : [],
+            'address' => $jobRaw['address'] ?? null,
+            'latitude' => $jobRaw['latitude'] ?? null,
+            'longitude' => $jobRaw['longitude'] ?? null,
+            'requirements' => isset($jobRaw['requirements']) && is_array($jobRaw['requirements']) ? $jobRaw['requirements'] : [],
             'created_at' => $jobRaw['created_at'],
             'company' => (object)[
                 'name' => $jobRaw['employer_name'],
-                'logo_path' => $jobRaw['employer_photo_url'],
+                'logo_path' => $jobRaw['employer_photo_url'] ?? null,
                 'industry' => $this->translateCategory($jobRaw['category']),
                 'rating' => $jobRaw['employer_rating'] ?? 0,
             ],

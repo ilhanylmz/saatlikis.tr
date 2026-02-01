@@ -9,7 +9,7 @@
     <!-- Homepage -->
     <url>
         <loc>https://saatlikis.tr/</loc>
-        <lastmod>2025-01-28</lastmod>
+        <lastmod>2026-02-01</lastmod>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
     </url>
@@ -17,35 +17,35 @@
     <!-- Main Pages -->
     <url>
         <loc>https://saatlikis.tr/ilanlar</loc>
-        <lastmod>2025-01-28</lastmod>
+        <lastmod>2026-02-01</lastmod>
         <changefreq>hourly</changefreq>
         <priority>0.9</priority>
     </url>
 
     <url>
         <loc>https://saatlikis.tr/blog</loc>
-        <lastmod>2025-01-28</lastmod>
+        <lastmod>2026-02-01</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.8</priority>
     </url>
 
     <url>
         <loc>https://saatlikis.tr/hakkimizda</loc>
-        <lastmod>2025-01-28</lastmod>
+        <lastmod>2026-02-01</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
     </url>
 
     <url>
         <loc>https://saatlikis.tr/sss</loc>
-        <lastmod>2025-01-28</lastmod>
+        <lastmod>2026-02-01</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
 
     <url>
         <loc>https://saatlikis.tr/iletisim</loc>
-        <lastmod>2025-01-28</lastmod>
+        <lastmod>2026-02-01</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
@@ -53,28 +53,28 @@
     <!-- Legal Pages -->
     <url>
         <loc>https://saatlikis.tr/gizlilik-politikasi</loc>
-        <lastmod>2025-01-28</lastmod>
+        <lastmod>2026-02-01</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.4</priority>
     </url>
 
     <url>
         <loc>https://saatlikis.tr/kvkk</loc>
-        <lastmod>2025-01-28</lastmod>
+        <lastmod>2026-02-01</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.4</priority>
     </url>
 
     <url>
         <loc>https://saatlikis.tr/kullanici-sozlesmesi</loc>
-        <lastmod>2025-01-28</lastmod>
+        <lastmod>2026-02-01</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.4</priority>
     </url>
 
     <url>
         <loc>https://saatlikis.tr/cerez-politikasi</loc>
-        <lastmod>2025-01-28</lastmod>
+        <lastmod>2026-02-01</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.4</priority>
     </url>

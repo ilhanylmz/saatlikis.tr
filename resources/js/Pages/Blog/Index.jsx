@@ -4,6 +4,8 @@ import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
 import { Search, Clock, Tag, ChevronRight, ArrowRight, Filter, X, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
+import SEOHead from '@/Components/SEOHead';
+import OptimizedImage from '@/Components/OptimizedImage';
 
 const BlogPost = ({ post }) => (
     <motion.article
@@ -13,7 +15,7 @@ const BlogPost = ({ post }) => (
         className="group bg-white rounded-2xl overflow-hidden border border-slate-100 hover:border-orange-200 shadow-sm hover:shadow-xl hover:shadow-orange-500/5 transition-all duration-300 flex flex-col h-full"
     >
         <Link href={`/blog/${post.slug}`} className="relative h-56 overflow-hidden bg-slate-100">
-            <img
+            <OptimizedImage
                 src={(post.image && post.image.trim() !== '') ? post.image : 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800&q=80&auto=format&fit=crop'}
                 alt={post.title}
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
@@ -37,7 +39,7 @@ const BlogPost = ({ post }) => (
                 <span className="text-slate-200">|</span>
                 <div className="flex items-center gap-1.5">
                     <Calendar size={14} className="text-orange-500" />
-                    <span>{post.date || new Date(post.published_at || post.created_at).toLocaleDateString('tr-TR')}</span>
+                    <span>{new Date(post.published_at || post.created_at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}</span>
                 </div>
             </div>
 
@@ -102,26 +104,12 @@ export default function Index({ posts, categories, tags, filters, pagination }) 
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] font-jakarta antialiased">
-            <Head>
-                <title>Blog - Saatlik İş ve Kariyer Rehberi | Saatlikİş</title>
-                <meta name="description" content="Part-time iş, saatlik çalışma, kariyer gelişimi ve iş arama rehberi. Uzman tavsiyeleri, stratejiler ve güncel iş dünyası haberleri." />
-                <meta name="keywords" content="saatlik iş blog, part-time iş rehberi, kariyer tavsiyeleri, iş arama, freelance, esnek çalışma" />
-
-                {/* Open Graph */}
-                <meta property="og:title" content="Saatlikİş Blog - Kariyer ve İş Arama Rehberi" />
-                <meta property="og:description" content="Part-time iş, esnek çalışma ve kariyer gelişimi için uzman tavsiyeleri ve rehberler." />
-                <meta property="og:type" content="website" />
-                <meta property="og:url" content="https://heyorbis.com/blog" />
-                <meta property="og:image" content="https://heyorbis.com/images/logo.png" />
-                <meta property="og:image:secure_url" content="https://heyorbis.com/images/logo.png" />
-                <meta property="og:site_name" content="Saatlikİş" />
-
-                {/* Twitter Card */}
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content="Saatlikİş Blog" />
-                <meta name="twitter:description" content="Part-time iş ve kariyer rehberi" />
-                <meta name="twitter:image" content="https://heyorbis.com/images/logo.png" />
-            </Head>
+            <SEOHead
+                title="Blog - Saatlik İş ve Kariyer Rehberi"
+                description="Part-time iş, saatlik çalışma, kariyer gelişimi ve iş arama rehberi. Uzman tavsiyeleri, stratejiler ve güncel iş dünyası haberleri."
+                canonical="/blog"
+                ogImage="/images/logo.png"
+            />
 
             <PremiumNavbar />
 
@@ -134,7 +122,7 @@ export default function Index({ posts, categories, tags, filters, pagination }) 
                         className="space-y-6 mb-12"
                     >
                         <h1 className="text-5xl md:text-7xl font-[1000] text-slate-900 tracking-tighter">
-                            Saatlikİş <span className="text-orange-600 italic">Blog</span>
+                            Saatlik <span className="text-orange-600 italic">İş</span> <span className="text-orange-600 italic">Blog</span>
                         </h1>
                         <p className="text-xl text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed italic">
                             İş dünyasındaki son trendler, başarı hikayeleri ve uzman tavsiyeleriyle kariyerine yön ver.

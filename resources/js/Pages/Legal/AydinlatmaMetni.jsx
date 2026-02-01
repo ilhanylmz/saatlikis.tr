@@ -4,6 +4,7 @@ import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
 import { ShieldCheck, ArrowRight, Download, Info, CheckCircle, UserCheck, Briefcase, Users, UserPlus, GraduationCap, Camera, Scale, FileText } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import SEOHead from '@/Components/SEOHead';
 
 const PolicySection = ({ id, title, icon: Icon, children }) => (
     <section id={id} className="scroll-mt-32 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -60,7 +61,11 @@ const DataGroup = ({ title, items, icon: Icon }) => (
 export default function AydinlatmaMetni() {
     return (
         <div className="min-h-screen bg-[#FDFDFD] font-jakarta text-[#0F172A] antialiased">
-            <Head title="Aydınlatma Metni - İŞBULSAM" />
+            <SEOHead
+                title="Aydınlatma Metni"
+                description="İŞBULSAM olarak kişisel verilerinizi hangi amaçlarla işlediğimizi ve bu verilerin güvenliğini nasıl sağladığımızı aydınlatma metnimizde bulabilirsiniz."
+                canonical="/aydinlatma-metni"
+            />
             <PremiumNavbar />
 
             {/* Background Effects */}
@@ -91,8 +96,11 @@ export default function AydinlatmaMetni() {
                                 <p className="text-orange-100/60 text-xs font-bold leading-relaxed">
                                     Verilerinizin hangi amaçlarla ve nasıl işlendiği konusunda tam şeffaflık sağlıyoruz.
                                 </p>
-                                <button className="w-full py-3 bg-white text-orange-600 rounded-xl text-xs font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg">
-                                    Word İndir
+                                <button
+                                    onClick={() => window.print()}
+                                    className="w-full py-3 bg-white text-orange-600 rounded-xl text-xs font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg"
+                                >
+                                    Yazdır / PDF
                                 </button>
                             </div>
                         </div>

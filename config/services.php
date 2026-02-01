@@ -43,4 +43,8 @@ return [
         'key' => env('PEXELS_API_KEY'),
     ],
 
+    'google' => [
+        'analytics_property_id' => env('GOOGLE_ANALYTICS_PROPERTY_ID'),
+    ],
+
 ];

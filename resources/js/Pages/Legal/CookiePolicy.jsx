@@ -4,6 +4,7 @@ import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
 import { Eye, ArrowRight, Cookie, Info, Settings, ShieldCheck, Download, Search, MousePointer2, Share2, Globe, Clock, Scale, CheckCircle } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import SEOHead from '@/Components/SEOHead';
 
 const PolicySection = ({ id, title, icon: Icon, children }) => (
     <section id={id} className="scroll-mt-32 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -42,7 +43,11 @@ const NavLink = ({ href, active, children }) => (
 export default function CookiePolicy() {
     return (
         <div className="min-h-screen bg-[#FDFDFD] font-jakarta text-[#0F172A] antialiased">
-            <Head title="Çerez Politikası - İŞBULSAM" />
+            <SEOHead
+                title="Çerez Politikası"
+                description="Çerez kullanımımız, türleri ve tercihlerinizi nasıl yönetebileceğiniz hakkında detaylı bilgilendirme."
+                canonical="/cerez-politikasi"
+            />
             <PremiumNavbar />
 
             {/* Background Effects */}
@@ -73,8 +78,11 @@ export default function CookiePolicy() {
                                 <p className="text-emerald-100/60 text-xs font-bold leading-relaxed">
                                     Çerez politikası dökümanını Microsoft Word (.docx) formatında indirebilirsiniz.
                                 </p>
-                                <button className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg shadow-emerald-500/20">
-                                    Şimdi İndir
+                                <button
+                                    onClick={() => window.print()}
+                                    className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg shadow-emerald-500/20"
+                                >
+                                    Yazdır / PDF
                                 </button>
                             </div>
                         </div>

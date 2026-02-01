@@ -10,17 +10,21 @@ class JobListing extends Model
     use HasFactory;
 
     protected $fillable = [
-        'company_id', 'title', 'category_icon', 'description', 
-        'location_city', 'location_district', 'hourly_wage', 
-        'work_type', 'perks', 'benefits', 'is_urgent', 'posted_at', 'deadline'
+        'company_id', 'title', 'category_icon', 'description', 'image_url',
+        'location_city', 'location_district', 'location', 'hourly_wage', 
+        'work_type', 'type', 'perks', 'benefits', 'is_urgent', 'is_featured',
+        'posted_at', 'deadline', 'expires_at', 'status', 'salary_min', 'salary_max',
+        'requirements', 'external_id'
     ];
 
     protected $casts = [
         'perks' => 'array',
         'benefits' => 'array',
         'is_urgent' => 'boolean',
+        'is_featured' => 'boolean',
         'posted_at' => 'datetime',
-        'deadline' => 'date'
+        'deadline' => 'date',
+        'expires_at' => 'datetime'
     ];
 
     public function company()

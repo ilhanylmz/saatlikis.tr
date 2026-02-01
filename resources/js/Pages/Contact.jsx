@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
 import MobileAppCTA from '@/Components/MobileAppCTA';
@@ -10,6 +10,7 @@ import {
     Clock, Globe, ShieldCheck, ChevronRight
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import SEOHead from '@/Components/SEOHead';
 
 const ContactMethod = ({ icon: Icon, title, desc, link, delay }) => (
     <motion.div
@@ -33,6 +34,7 @@ const ContactMethod = ({ icon: Icon, title, desc, link, delay }) => (
 );
 
 export default function Contact() {
+    const { settings = {} } = usePage().props;
     const { data, setData, post, processing, errors, wasSuccessful } = useForm({
         first_name: '',
         last_name: '',
@@ -45,7 +47,27 @@ export default function Contact() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        setIsSubmitted(true);
+        
+        post(route('contact.submit'), {
+            onSuccess: () => {
+                setIsSubmitted(true);
+                // Reset form
+                setData({
+                    first_name: '',
+                    last_name: '',
+                    email: '',
+                    phone: '',
+                    message: '',
+                });
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    setIsSubmitted(false);
+                }, 3000);
+            },
+            onError: (errors) => {
+                console.error('Form errors:', errors);
+            }
+        });
     };
 
     const contactMethods = [
@@ -53,28 +75,42 @@ export default function Contact() {
             icon: Mail,
             title: "E-Posta Hattı",
             desc: "Kurumsal iş birlikleri ve destek talepleriniz için bize yazın.",
-            link: { name: "info@saatlikis.tr", href: "mailto:info@saatlikis.tr" },
+            link: {
+                name: settings.contact_email || "info@saatlikis.tr",
+                href: `mailto:${settings.contact_email || "info@saatlikis.tr"}`
+            },
         },
         {
             icon: Phone,
             title: "Telefon Desteği",
             desc: "Uzman ekibimizle hızlı çözüm için mesai saatlerinde arayın.",
-            link: { name: "0216 706 05 60", href: "tel:02167060560" },
+            link: {
+                name: settings.contact_phone || "0216 706 05 60",
+                href: `tel:${(settings.contact_phone || "02167060560").replace(/\s/g, '')}`
+            },
         },
         {
             icon: MapPin,
             title: "Merkez Ofis",
-            desc: "Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul",
+            desc: settings.contact_address || "Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul",
             link: {
-                name: "Atakent, Ümraniye / İst.",
-                href: "https://www.google.com/maps/search/?api=1&query=Atakent,+Mithatpaşa+Cd.+No:116,+34670+Ümraniye+/+İstanbul"
+                name: "Konumu Gör",
+                href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.contact_address || "Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul")}`
             },
         },
     ];
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] font-jakarta antialiased selection:bg-orange-100 selection:text-orange-900 overflow-x-hidden">
-            <Head title="Bize Ulaşın - Saatlikİş" />
+            <SEOHead
+                title="Bize Ulaşın"
+                description="Sorularınız, önerileriniz veya iş birlikleri için bizimle iletişime geçin. Saatlik İş ekibi size yardımcı olmaktan memnuniyet duyar."
+                canonical="/iletisim"
+                breadcrumbs={[
+                    { name: 'Ana Sayfa', url: '/' },
+                    { name: 'Bize Ulaşın', url: '/iletisim' }
+                ]}
+            />
             <PremiumNavbar />
 
             <main className="relative">
@@ -125,10 +161,13 @@ export default function Contact() {
                                     <p className="text-[10px] md:text-[11px] font-bold opacity-100">Verileriniz %100 güvende.</p>
                                 </div>
                             </motion.div>
+
+
                         </div>
 
-                        {/* Right Side: Compact Form (8 columns) */}
-                        <div className="lg:col-span-8 lg:-mt-4">
+                        {/* Right Side: Form & Map Stack (8 columns) */}
+                        <div className="lg:col-span-8 flex flex-col gap-8 lg:-mt-4">
+                            {/* Contact Form */}
                             <motion.div
                                 initial={{ opacity: 0, y: 30 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -157,7 +196,7 @@ export default function Contact() {
                                             </button>
                                         </motion.div>
                                     ) : (
-                                        <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6 relative z-10">
+                                        <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6 relative z-10 scroll-mt-20">
                                             <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-8">
                                                 <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl bg-orange-600 text-white flex items-center justify-center">
                                                     <Send size={16} className="md:w-5 md:h-5" />
@@ -171,29 +210,51 @@ export default function Contact() {
                                                     <input
                                                         type="text"
                                                         required
+                                                        value={data.first_name}
+                                                        onChange={(e) => setData('first_name', e.target.value)}
                                                         placeholder="Ahmet"
-                                                        className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-xs md:text-sm"
+                                                        className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-base"
                                                     />
+                                                    {errors.first_name && <p className="text-red-500 text-xs mt-1">{errors.first_name}</p>}
                                                 </div>
                                                 <div className="space-y-1 md:space-y-1.5">
                                                     <label className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Soyadınız</label>
                                                     <input
                                                         type="text"
                                                         required
+                                                        value={data.last_name}
+                                                        onChange={(e) => setData('last_name', e.target.value)}
                                                         placeholder="Yılmaz"
-                                                        className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-xs md:text-sm"
+                                                        className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-base"
                                                     />
+                                                    {errors.last_name && <p className="text-red-500 text-xs mt-1">{errors.last_name}</p>}
                                                 </div>
                                             </div>
 
-                                            <div className="space-y-1 md:space-y-1.5">
-                                                <label className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">E-Posta Adresi</label>
-                                                <input
-                                                    type="email"
-                                                    required
-                                                    placeholder="ahmet@sirket.com"
-                                                    className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-xs md:text-sm"
-                                                />
+                                            <div className="grid md:grid-cols-2 gap-4 md:gap-6">
+                                                <div className="space-y-1 md:space-y-1.5">
+                                                    <label className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">E-Posta Adresi</label>
+                                                    <input
+                                                        type="email"
+                                                        required
+                                                        value={data.email}
+                                                        onChange={(e) => setData('email', e.target.value)}
+                                                        placeholder="ahmet@sirket.com"
+                                                        className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-base"
+                                                    />
+                                                    {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+                                                </div>
+                                                <div className="space-y-1 md:space-y-1.5">
+                                                    <label className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Telefon (Opsiyonel)</label>
+                                                    <input
+                                                        type="tel"
+                                                        value={data.phone}
+                                                        onChange={(e) => setData('phone', e.target.value)}
+                                                        placeholder="0532 123 45 67"
+                                                        className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-base"
+                                                    />
+                                                    {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+                                                </div>
                                             </div>
 
                                             <div className="space-y-1 md:space-y-1.5">
@@ -201,17 +262,30 @@ export default function Contact() {
                                                 <textarea
                                                     required
                                                     rows={4}
+                                                    value={data.message}
+                                                    onChange={(e) => setData('message', e.target.value)}
                                                     placeholder="Nasıl yardımcı olabiliriz?"
-                                                    className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl md:rounded-2xl outline-none transition-all font-bold text-xs md:text-sm resize-none"
+                                                    className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl md:rounded-2xl outline-none transition-all font-bold text-base resize-none"
                                                 />
+                                                {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
                                             </div>
 
                                             <button
                                                 type="submit"
-                                                className="w-full py-4 md:py-5 bg-orange-600 text-white rounded-xl font-black text-[10px] md:text-[11px] uppercase tracking-[0.2em] hover:bg-orange-700 transition-all shadow-xl shadow-orange-600/10 flex items-center justify-center gap-3 group/btn"
+                                                disabled={processing}
+                                                className="w-full py-4 md:py-5 bg-orange-600 text-white rounded-xl font-black text-[10px] md:text-[11px] uppercase tracking-[0.2em] hover:bg-orange-700 transition-all shadow-xl shadow-orange-600/10 flex items-center justify-center gap-3 group/btn disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
-                                                <span>Gönder</span>
-                                                <ArrowRight size={14} className="md:w-4 md:h-4 group-hover/btn:translate-x-1 transition-transform" />
+                                                {processing ? (
+                                                    <>
+                                                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                                        <span>Gönderiliyor...</span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <span>Gönder</span>
+                                                        <ArrowRight size={14} className="md:w-4 md:h-4 group-hover/btn:translate-x-1 transition-transform" />
+                                                    </>
+                                                )}
                                             </button>
                                         </form>
                                     )}
@@ -220,6 +294,65 @@ export default function Contact() {
                             </motion.div>
                         </div>
                     </div>
+
+                    {/* Map Poster Full Width Underneath */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.6, delay: 0.2 }}
+                        className="group relative h-[400px] md:h-[500px] w-full rounded-2xl md:rounded-[2.5rem] overflow-hidden border border-slate-200 shadow-2xl bg-slate-100 mt-8 md:mt-12 mb-8"
+                    >
+                        <div className="absolute inset-0 transition-all duration-700 ease-in-out">
+                            <iframe
+                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3010.518658826435!2d29.10642957657984!3d41.01391997135002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14caca93b7696e11%3A0xc3f7a63080aa9848!2sAtakent%2C%20Mithatpa%C5%9Fa%20Cd.%20No%3A116%2C%2034670%20%C3%9Cmraniye%2F%C4%B0stanbul!5e0!3m2!1str!2str!4v1703601234567!5m2!1str!2str"
+                                width="100%"
+                                height="100%"
+                                style={{ border: 0 }}
+                                allowFullScreen=""
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                                className="transition-transform duration-700"
+                            />
+                        </div>
+
+                        {/* Gradient Overlay */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent pointer-events-none" />
+
+                        {/* Top Badge */}
+                        <div className="absolute top-4 md:top-6 left-4 md:left-6 pointer-events-none">
+                            <div className="px-3 md:px-4 py-1.5 md:py-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 text-slate-900 text-[9px] md:text-[10px] font-black uppercase tracking-wider shadow-lg flex items-center gap-2">
+                                <MapPin size={12} className="text-orange-500" />
+                                Merkez Ofis
+                            </div>
+                        </div>
+
+                        {/* Bottom Info Card */}
+                        <div className="absolute bottom-4 md:bottom-8 left-4 md:left-8 right-4 md:right-8 pointer-events-none">
+                            <div className="bg-white/95 backdrop-blur-md rounded-2xl p-4 md:p-6 border border-slate-200 shadow-2xl">
+                                <div className="flex items-start gap-3 md:gap-4">
+                                    <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-orange-600 text-white flex items-center justify-center shrink-0">
+                                        <MapPin size={20} className="md:w-6 md:h-6" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <h4 className="text-sm md:text-lg font-black text-slate-900 mb-1 md:mb-2">Genel Merkez</h4>
+                                        <p className="text-[11px] md:text-sm font-semibold text-slate-600 leading-relaxed">
+                                            {settings.contact_address || "Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul"}
+                                        </p>
+                                        <a
+                                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.contact_address || "Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul")}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1.5 mt-2 md:mt-3 text-[10px] md:text-xs font-black text-orange-600 hover:text-orange-700 transition-colors pointer-events-auto"
+                                        >
+                                            Yol Tarifi Al
+                                            <ArrowRight size={12} className="md:w-3.5 md:h-3.5" />
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
                 </div>
             </main>
 
