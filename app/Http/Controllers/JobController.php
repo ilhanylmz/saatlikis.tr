@@ -281,11 +281,67 @@ class JobController extends Controller
         return ['data' => $mockJobs];
     }
 
+    private function parseLocationFromAddress(&$job)
+    {
+        // Fix: Parse address if city/district is missing (API bug workaround)
+        if ((empty($job['city_name']) || empty($job['district_name'])) && !empty($job['address'])) {
+            $parts = array_map('trim', explode(',', $job['address']));
+            $count = count($parts);
+            
+            // Heuristic address parsing
+            // Check from end: Country -> Region -> City -> District
+            $cityIndex = -1;
+            
+            // Iterate backwards to find City
+            for ($i = $count - 1; $i >= 0; $i--) {
+                $part = $parts[$i];
+                
+                // Skip Country
+                if (strtolower($part) === 'türkiye' || strtolower($part) === 'turkey') continue;
+                
+                // Skip Regions (containing "Bölgesi")
+                if (str_contains($part, 'Bölgesi') || str_contains($part, 'Region')) continue;
+                
+                // Found City (first non-country, non-region part from end)
+                $cityIndex = $i;
+                break;
+            }
+            
+            if ($cityIndex !== -1) {
+                // Set City if missing
+                if (empty($job['city_name'])) {
+                    $job['city_name'] = $parts[$cityIndex];
+                }
+                
+                // Set District if missing (part before City)
+                if (empty($job['district_name']) && $cityIndex > 0) {
+                    $job['district_name'] = $parts[$cityIndex - 1];
+                }
+            }
+        }
+    }
+
+    private function translateJobType($type)
+    {
+        $translations = [
+            'specific_days' => 'Belirli Günler',
+            'one_time' => 'Tek Seferlik İş',
+            'steady' => 'Sabit İş',
+            'full_time' => 'Tam Zamanlı',
+            'part_time' => 'Yarı Zamanlı',
+        ];
+
+        return $translations[$type] ?? 'Dönemsel İş';
+    }
+
     private function mapJobData($job)
     {
         $id = $job['id'];
         $title = $job['title'];
         $slug = \Illuminate\Support\Str::slug($title) . '-' . $id;
+
+        // Apply fix for missing location data
+        $this->parseLocationFromAddress($job);
 
         return [
             'id' => $id,
@@ -294,19 +350,27 @@ class JobController extends Controller
             'description' => $job['description'],
             'hourly_wage' => $job['hourly_rate'],
             'work_type' => $this->translateCategory($job['category']),
+            'job_type_label' => $this->translateJobType($job['job_type'] ?? ''), 
             'category' => $job['category'],
             'location_city' => $job['city_name'],
             'location_district' => $job['district_name'],
+            'address' => $job['address'] ?? null,
             'latitude' => $job['latitude'] ?? null,
             'longitude' => $job['longitude'] ?? null,
             'created_at' => $job['created_at'],
             'company' => [
-                'name' => $job['employer_name'],
+                'name' => \Illuminate\Support\Str::title($job['employer_brand_name'] ?? $job['employer_name']),
                 'logo_path' => $job['employer_photo_url'],
                 'rating' => $job['employer_rating'] ?? 4.8,
                 'review_count' => $job['employer_reviews_count'] ?? 150,
             ],
-            'work_date' => $job['work_date'],
+            'application' => [
+                'app' => $job['can_apply_via_app'] ?? false,
+                'phone' => $job['can_apply_via_phone'] ?? false,
+                'phone_number' => $job['application_phone'] ?? null,
+            ],
+            'experience_level' => $job['experience_level_label'] ?? '',
+            'work_date' => $job['display_date'] ?? $job['work_date'] ?? $job['start_date'] ?? null,
             'start_time' => $job['start_time'],
             'end_time' => $job['end_time'],
         ];
@@ -587,6 +651,9 @@ class JobController extends Controller
         if (!$jobRaw) {
             abort(404);
         }
+
+        // Apply fix for missing location data
+        $this->parseLocationFromAddress($jobRaw);
 
         // Get Similar Jobs (Same category, but not the current job)
         $similarJobs = $allJobs->filter(function($item) use ($jobRaw) {

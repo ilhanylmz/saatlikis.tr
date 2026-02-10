@@ -1,9 +1,7 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import react from '@vitejs/plugin-react';
-
 import path from 'path';
-import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -23,20 +21,7 @@ export default defineConfig({
         },
     },
     server: {
-        host: '0.0.0.0',
-        port: 8443,
-        strictPort: true,
-        https: {
-            key: fs.readFileSync('C:/nginx-1.29.4/ssl/heyorbis.com.key'),
-            cert: fs.readFileSync('C:/nginx-1.29.4/ssl/heyorbis.com.pem'),
-        },
-        hmr: {
-            protocol: 'wss',
-            host: 'heyorbis.com',
-            port: 8443,
-        },
-    },
+        host: true, // Listen on all local IPs
+        cors: true,
+    }
 });
-
-
-

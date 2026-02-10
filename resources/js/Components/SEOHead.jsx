@@ -204,15 +204,12 @@ export default function SEOHead({
     };
 
     return (
-        <Head>
-            {/* Title */}
-            <title>{fullTitle}</title>
-
+        <Head title={fullTitle}>
             {/* Meta Tags */}
             <meta name="description" content={fullDescription} />
             <meta name="keywords" content={finalKeywords} />
             {author && <meta name="author" content={author} />}
-            
+
             {/* Canonical */}
             <link rel="canonical" href={canonicalUrl} />
 

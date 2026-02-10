@@ -26,6 +26,9 @@ class SitemapController extends Controller
             '/aydinlatma-metni' => ['yearly', '0.4'],
             '/gizlilik-politikasi' => ['yearly', '0.4'],
             '/cerez-politikasi' => ['yearly', '0.4'],
+            '/mesafeli-satis-sozlesmesi' => ['yearly', '0.4'],
+            '/teslimat-iade' => ['yearly', '0.4'],
+            '/ssl-sertifikasi' => ['yearly', '0.4'],
         ];
         
         foreach ($staticPages as $url => $data) {

@@ -97,6 +97,12 @@ export default function Show({ job, similarJobs = [] }) {
                                 </span>
                                 <div className="w-1.5 h-1.5 bg-slate-200 rounded-full hidden md:block" />
                                 <span className="text-slate-400 text-sm font-bold tracking-tight">{job.work_type}</span>
+                                {job.job_type_label && (
+                                    <>
+                                        <div className="w-1.5 h-1.5 bg-slate-200 rounded-full hidden md:block" />
+                                        <span className="text-slate-400 text-sm font-bold tracking-tight">{job.job_type_label}</span>
+                                    </>
+                                )}
                                 <div className="w-1.5 h-1.5 bg-slate-200 rounded-full hidden md:block" />
                                 <span className="text-slate-400 text-sm font-bold tracking-tight">Aktif İlan</span>
                             </motion.div>
@@ -119,13 +125,26 @@ export default function Show({ job, similarJobs = [] }) {
                                 transition={{ delay: 0.3 }}
                                 className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-4"
                             >
-                                <button className="px-12 h-16 bg-[#EA580C] text-white rounded-2xl font-black text-[13px] uppercase tracking-widest shadow-2xl shadow-orange-500/30 hover:bg-orange-600 hover:shadow-orange-500/40 transition-all active:scale-95 flex items-center gap-3">
-                                    <Zap size={18} fill="currentColor" />
-                                    Hemen Başvur
-                                </button>
-                                <button className="px-10 h-16 bg-white border-2 border-slate-100 text-slate-800 rounded-2xl font-black text-[13px] uppercase tracking-widest hover:bg-slate-50 transition-all active:scale-95">
-                                    Mesaj Gönder
-                                </button>
+                                {job.application?.app && (
+                                    <button className="px-12 h-16 bg-[#EA580C] text-white rounded-2xl font-black text-[13px] uppercase tracking-widest shadow-2xl shadow-orange-500/30 hover:bg-orange-600 hover:shadow-orange-500/40 transition-all active:scale-95 flex items-center gap-3">
+                                        <Zap size={18} fill="currentColor" />
+                                        Hemen Başvur
+                                    </button>
+                                )}
+
+                                {job.application?.phone && (
+                                    <a href={`tel:${job.application.phone_number}`} className="px-10 h-16 bg-white border-2 border-slate-100 text-slate-800 rounded-2xl font-black text-[13px] uppercase tracking-widest hover:bg-slate-50 transition-all active:scale-95 flex items-center gap-3">
+                                        <MessageSquare size={18} />
+                                        Telefonla Ara
+                                    </a>
+                                )}
+
+                                {!job.application?.app && !job.application?.phone && (
+                                    <button className="px-10 h-16 bg-white border-2 border-slate-100 text-slate-800 rounded-2xl font-black text-[13px] uppercase tracking-widest hover:bg-slate-50 transition-all active:scale-95">
+                                        Başvuru Kapalı
+                                    </button>
+                                )}
+
                                 <button className="p-4 rounded-2xl border-2 border-slate-100 text-slate-400 hover:text-slate-600 hover:border-slate-200 transition-all">
                                     <Share2 size={20} />
                                 </button>

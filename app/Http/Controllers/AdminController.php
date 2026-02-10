@@ -74,82 +74,16 @@ class AdminController extends Controller
             return Redirect::route('admin.login');
         }
 
-        // --- Dashboard Stats ---
-        
-        // 1. Blog Stats
-        $totalPosts = \App\Models\BlogPost::count();
-        $publishedPosts = \App\Models\BlogPost::where('is_published', true)->count();
-        $draftPosts = $totalPosts - $publishedPosts;
-
-        // 2. Jobs & Employers (Fully Local)
-        $totalJobs = \Illuminate\Support\Facades\Cache::remember('dashboard_total_jobs', 300, function () {
-            try { return \App\Models\JobListing::count(); } catch (\Exception $e) { return 0; }
-        });
-        $totalEmployers = \Illuminate\Support\Facades\Cache::remember('dashboard_total_companies', 300, function () {
-            try { return \App\Models\Company::count(); } catch (\Exception $e) { return 0; }
-        });
-
-        // 3. Analytics Stats
-        // Exclude admin pages from stats
-        $analyticsQuery = \App\Models\AnalyticsEvent::where('page_path', 'not like', '/admin%');
-
-        // Total Page Views (excluding admin)
-        $totalPageViews = (clone $analyticsQuery)->where('event_type', 'page_view')->count();
-        
-        // Top 5 Pages (excluding admin)
-        $topPages = (clone $analyticsQuery)->where('event_type', 'page_view')
-            ->select('page_path', \Illuminate\Support\Facades\DB::raw('count(*) as count'))
-            ->whereNotNull('page_path')
-            ->where('page_path', '!=', '')
-            ->groupBy('page_path')
-            ->orderByDesc('count')
-            ->limit(5)
-            ->get();
-
-        // Recent Activity (excluding admin)
-        $latestEvents = (clone $analyticsQuery)->latest()
-            ->take(10)
-            ->get();
-
-        // Popular Searches (excluding admin)
-        $popularSearches = (clone $analyticsQuery)->where('event_type', 'search')
-            ->select('search_term', \Illuminate\Support\Facades\DB::raw('count(*) as count'))
-            ->whereNotNull('search_term')
-            ->where('search_term', '!=', '')
-            ->groupBy('search_term')
-            ->orderByDesc('count')
-            ->limit(5)
-            ->get();
-
-        // Simple Device/Browser Stats (from User Agent) - Excluding admin
-        $mobileVisits = (clone $analyticsQuery)->where('event_type', 'page_view')
-            ->where(function ($query) {
-                $query->where('user_agent', 'like', '%Mobile%')
-                      ->orWhere('user_agent', 'like', '%Android%')
-                      ->orWhere('user_agent', 'like', '%iPhone%');
-            })->count();
-            
-        $desktopVisits = $totalPageViews > 0 ? ($totalPageViews - $mobileVisits) : 0;
+        // Collect stats
+        $stats = [
+            'totalJobs' => \App\Models\JobListing::count(),
+            'totalBlogs' => \App\Models\BlogPost::count(),
+            'totalSubscribers' => \App\Models\NewsletterSubscriber::count(),
+            'totalMessages' => \App\Models\ContactMessage::whereNull('read_at')->count(),
+        ];
 
         return Inertia::render('Admin/Dashboard', [
-            'stats' => [
-                'total_posts' => $totalPosts,
-                'published_posts' => $publishedPosts,
-                'draft_posts' => $draftPosts,
-                'total_jobs' => $totalJobs,
-                'total_employers' => $totalEmployers,
-                'analytics' => [
-                    'total_pageviews' => $totalPageViews,
-                    'active_users' => 0, 
-                    'latest_events' => $latestEvents,
-                    'popular_searches' => $popularSearches,
-                    'top_pages' => $topPages,
-                    'device_stats' => [
-                        'mobile' => $mobileVisits,
-                        'desktop' => $desktopVisits
-                    ]
-                ]
-            ]
+            'stats' => $stats
         ]);
     }
 

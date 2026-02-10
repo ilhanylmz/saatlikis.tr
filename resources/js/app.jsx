@@ -8,9 +8,11 @@ import { createRoot } from 'react-dom/client';
 import SmoothScroll from './Components/SmoothScroll';
 import ErrorBoundary from './Components/ErrorBoundary';
 import CookieConsent from './Components/CookieConsent';
+import MobileAppPromo from './Components/MobileAppPromo';
 import { ToastProvider } from './Components/ToastProvider';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Saatlik İş';
+const appSlogan = 'Esnek İş, Hızlı Kazanç';
 
 // Google Analytics Advanced Tracking
 router.on('navigate', (event) => {
@@ -97,7 +99,18 @@ if (typeof window !== 'undefined') {
 }
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => {
+        if (!title) return appName;
+        // Normalize strings for comparison (remove spaces, lowercase, handle Turkish chars roughly)
+        const t = title.toString().toLowerCase().replace(/[^a-z0-9ğüşıöç]/g, '');
+        const a = appName.toString().toLowerCase().replace(/[^a-z0-9ğüşıöç]/g, '');
+
+        // Check if title contains appname or "saatlik" (very broad check to prevent any duplication)
+        if (t.includes(a) || t.includes('saatlik')) {
+            return title;
+        }
+        return `${title} - ${appName}`;
+    },
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.jsx`,
@@ -112,6 +125,7 @@ createInertiaApp({
                     <SmoothScroll>
                         <App {...props} />
                         <CookieConsent />
+                        <MobileAppPromo />
                     </SmoothScroll>
                 </ToastProvider>
             </ErrorBoundary>

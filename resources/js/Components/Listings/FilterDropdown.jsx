@@ -7,9 +7,11 @@ const FilterDropdown = ({ label, icon: Icon = ChevronDown, options = [], value, 
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
 
-    const filteredOptions = options.filter(opt =>
-        opt.label.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredOptions = options.filter(opt => {
+        // Null/undefined kontrolü
+        if (!opt || !opt.label) return false;
+        return opt.label.toLowerCase().includes(searchTerm.toLowerCase());
+    });
 
     return (
         <div className="relative">

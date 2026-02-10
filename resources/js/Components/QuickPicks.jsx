@@ -42,7 +42,7 @@ const AccordionItem = ({ title, icon: Icon, children, isOpen, onClick }) => {
                 <div className="flex items-center gap-4">
                     <Link
                         href="/ilanlar"
-                        className="hidden sm:block text-[12px] md:text-[13px] font-bold text-blue-600 hover:text-orange-600 transition-colors"
+                        className="hidden sm:block text-[12px] md:text-[13px] font-bold text-orange-500 hover:text-orange-700 transition-colors"
                         onClick={(e) => e.stopPropagation()}
                     >
                         Tümünü Gör

@@ -20,6 +20,7 @@ class BlogPost extends Model
 
     protected $casts = [
         'tags' => 'array',
+        'meta_keywords' => 'array',
         'is_published' => 'boolean',
         'is_featured' => 'boolean',
         'published_at' => 'datetime',

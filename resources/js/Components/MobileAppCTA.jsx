@@ -8,7 +8,7 @@ const MobileAppCTA = () => {
     const siteName = settings.site_name || 'Saatlik İş';
 
     return (
-        <section className="pb-24 pt-28 px-4 md:px-6 bg-[#FCFCFD] overflow-x-hidden">
+        <section className="pb-24 pt-28 px-4 md:px-6 bg-[#FCFCFD] overflow-hidden">
             <div className="max-w-7xl mx-auto w-full">
                 <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
 

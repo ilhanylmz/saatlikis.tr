@@ -59,7 +59,7 @@ const JobCard = ({ job }) => {
             onMouseLeave={handleMouseLeave}
         >
             {/* Main Card Container with 3D Tilt */}
-            <motion.div 
+            <motion.div
                 className="relative h-full bg-white rounded-3xl overflow-hidden border border-slate-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-all duration-500"
                 animate={{
                     rotateX: mousePosition.y * 5,
@@ -73,10 +73,10 @@ const JobCard = ({ job }) => {
             >
                 {/* Gradient Accent Bar - Top */}
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-red-500 to-orange-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                
+
                 {/* Content Wrapper */}
                 <div className="relative p-4 flex flex-col h-full">
-                    
+
                     {/* Header Section */}
                     <div className="flex items-start gap-2.5 mb-3">
                         {/* Company Logo */}
@@ -125,6 +125,11 @@ const JobCard = ({ job }) => {
                         <span className="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[9px] font-black uppercase tracking-wider">
                             {job.work_type}
                         </span>
+                        {job.job_type_label && (
+                            <span className="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-600 text-[9px] font-black uppercase tracking-wider border border-indigo-100">
+                                {job.job_type_label}
+                            </span>
+                        )}
                         {job.is_urgent && (
                             <span className="px-2 py-1 rounded-lg bg-gradient-to-r from-red-500 to-red-600 text-white text-[9px] font-black uppercase tracking-wider shadow-sm">
                                 <span className="flex items-center gap-1">
@@ -256,17 +261,17 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                 randomIndex = Math.floor(Math.random() * 5);
             }
             setLastWasTop(!lastWasTop);
-            
+
             const currentVisibleIds = new Set(visibleJobs.filter(Boolean).map(j => j.id));
             const availablePool = safeJobs.filter(j => !currentVisibleIds.has(j.id));
-            
+
             if (availablePool.length === 0) return;
-            
+
             const newJob = availablePool[Math.floor(Math.random() * availablePool.length)];
-            
+
             // Flip animasyonu başlat
             setFlippingIndex(randomIndex);
-            
+
             // 600ms sonra kartı değiştir (180° ortasında)
             setTimeout(() => {
                 if (!isMounted) return;
@@ -276,7 +281,7 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                     return next;
                 });
             }, 600);
-            
+
             // 1200ms sonra flip animasyonunu bitir
             setTimeout(() => {
                 if (!isMounted) return;
@@ -318,7 +323,7 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                         <p className="text-slate-500 text-lg font-medium opacity-80">
                             En güncel part-time ve saatlik iş fırsatları burada! Hemen başvurun.
                         </p>
-                        
+
                         {/* Gerçek İstatistikler */}
                         <div className="flex items-center gap-6 pt-2">
                             <div className="flex items-center gap-2">
@@ -350,19 +355,19 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-5 gap-6 mb-16 px-2">
                     {visibleJobs.map((job, index) => {
                         const isFlipping = flippingIndex === index;
-                        
+
                         return (
                             <div
                                 key={`slot-${index}`}
                                 id={`job-card-${index}`}
                                 className="relative flex flex-col items-stretch h-full"
-                                style={{ 
+                                style={{
                                     minHeight: '365px',
                                     perspective: '1500px'
                                 }}
                             >
                                 {isClient && job && (
-                                    <motion.div 
+                                    <motion.div
                                         className="h-full flex flex-col relative"
                                         animate={{
                                             rotateY: isFlipping ? 360 : 0
@@ -376,7 +381,7 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                                         }}
                                     >
                                         {/* Ön yüz - İlan kartı */}
-                                        <div 
+                                        <div
                                             className="h-full"
                                             style={{
                                                 backfaceVisibility: 'hidden',
@@ -385,9 +390,9 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                                         >
                                             <JobCard job={job} />
                                         </div>
-                                        
+
                                         {/* Arka yüz - Beyaz minimal */}
-                                        <div 
+                                        <div
                                             className="absolute inset-0 bg-white rounded-3xl flex items-center justify-center overflow-hidden border-2 border-slate-100 shadow-lg"
                                             style={{
                                                 backfaceVisibility: 'hidden',
@@ -400,15 +405,15 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                                                 <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-orange-500/20 to-transparent" />
                                                 <div className="absolute bottom-0 right-0 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl" />
                                             </div>
-                                            
+
                                             <div className="relative text-center z-10">
                                                 {/* Animated icon */}
                                                 <motion.div
-                                                    animate={{ 
+                                                    animate={{
                                                         scale: [1, 1.1, 1],
                                                         rotate: [0, 5, -5, 0]
                                                     }}
-                                                    transition={{ 
+                                                    transition={{
                                                         duration: 2,
                                                         repeat: Infinity,
                                                         ease: "easeInOut"
@@ -419,20 +424,20 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
                                                     </svg>
                                                 </motion.div>
-                                                
+
                                                 <h3 className="text-slate-900 text-xl font-black mb-2">Yeni İlan</h3>
                                                 <p className="text-slate-500 text-sm font-semibold">Yükleniyor...</p>
-                                                
+
                                                 {/* Loading dots */}
                                                 <div className="flex items-center justify-center gap-1.5 mt-4">
                                                     {[0, 1, 2].map((i) => (
                                                         <motion.div
                                                             key={i}
-                                                            animate={{ 
+                                                            animate={{
                                                                 scale: [1, 1.5, 1],
                                                                 opacity: [0.3, 1, 0.3]
                                                             }}
-                                                            transition={{ 
+                                                            transition={{
                                                                 duration: 1,
                                                                 repeat: Infinity,
                                                                 delay: i * 0.2

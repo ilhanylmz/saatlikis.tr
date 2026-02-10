@@ -17,7 +17,10 @@ import {
     Activity,
     Briefcase,
     MessageSquare,
-    HelpCircle
+    HelpCircle,
+    Zap,
+    Footprints,
+    Shield
 } from 'lucide-react';
 
 const QuickActionCard = ({ icon: Icon, title, description, href, color, gradient }) => (
@@ -64,16 +67,20 @@ const StatCard = ({ label, value, change, icon: Icon, trend }) => (
 
 export default function AdminLayout({ user, title, children }) {
     const navigation = [
-        { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-        { name: 'API Ayarları', href: '/admin/jobs/settings', icon: Briefcase },
-        { name: 'Blog Yönetimi', href: '/admin/blog', icon: FileText },
-        { name: 'FAQ Yönetimi', href: '/admin/faq', icon: HelpCircle },
-        { name: 'AI Rakip Analizi', href: '/admin/analysis', icon: Target },
-        { name: 'Newsletter', href: '/admin/newsletter', icon: Mail },
-        { name: 'Kampanyalar', href: '/admin/campaigns', icon: Megaphone },
-        { name: 'İletişim Mesajları', href: '/admin/contact', icon: MessageSquare },
-        { name: 'Blog Hatırlatıcı', href: '/admin/blog-reminder', icon: Bell },
-        { name: 'Site Ayarları', href: '/admin/settings', icon: Settings },
+        { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, badge: null },
+        { name: 'Gelişmiş Analiz', href: '/admin/analytics/advanced', icon: Activity, badge: 'YENİ' },
+        { name: 'API Ayarları', href: '/admin/jobs/settings', icon: Briefcase, badge: null },
+        { name: 'Blog Yönetimi', href: '/admin/blog', icon: FileText, badge: null },
+        { name: 'FAQ Yönetimi', href: '/admin/faq', icon: HelpCircle, badge: 'Dinamik' },
+        { name: 'Promo Kartları', href: '/admin/promo-cards', icon: Zap, badge: null },
+        { name: 'AI Rakip Analizi', href: '/admin/analysis', icon: Target, badge: 'AI' },
+        { name: 'Newsletter', href: '/admin/newsletter', icon: Mail, badge: null },
+        { name: 'Kampanyalar', href: '/admin/campaigns', icon: Megaphone, badge: null },
+        { name: 'İletişim Mesajları', href: '/admin/contact', icon: MessageSquare, badge: null },
+        { name: 'Blog Hatırlatıcı', href: '/admin/blog-reminder', icon: Bell, badge: null },
+        { name: 'Yedekleme', href: '/admin/backup', icon: Shield, badge: 'YENİ' },
+        { name: 'Footer Ayarları', href: '/admin/footer', icon: Footprints, badge: null },
+        { name: 'Site Ayarları', href: '/admin/settings', icon: Settings, badge: null },
     ];
 
     return (
@@ -118,9 +125,17 @@ export default function AdminLayout({ user, title, children }) {
                                             }`}
                                     >
                                         <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-orange-600'}`} />
-                                        <span className="font-medium">{item.name}</span>
-                                        {isActive && (
-                                            <div className="ml-auto w-2 h-2 rounded-full bg-white animate-pulse"></div>
+                                        <span className="font-medium flex-1">{item.name}</span>
+                                        {item.badge && (
+                                            <Badge 
+                                                variant={isActive ? "secondary" : "outline"} 
+                                                className={`text-xs ${isActive ? 'bg-white/20 text-white border-white/30' : 'bg-orange-50 text-orange-600 border-orange-200'}`}
+                                            >
+                                                {item.badge}
+                                            </Badge>
+                                        )}
+                                        {isActive && !item.badge && (
+                                            <div className="w-2 h-2 rounded-full bg-white animate-pulse"></div>
                                         )}
                                     </Link>
                                 );

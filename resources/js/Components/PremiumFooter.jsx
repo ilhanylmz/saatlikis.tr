@@ -92,6 +92,9 @@ const PremiumFooter = () => {
                             <li><Link href="/aydinlatma-metni" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Aydınlatma Metni</Link></li>
                             <li><Link href="/gizlilik-politikasi" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Gizlilik Politikası</Link></li>
                             <li><Link href="/cerez-politikasi" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Çerez Politikası</Link></li>
+                            <li><Link href="/mesafeli-satis-sozlesmesi" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Mesafeli Satış Sözleşmesi</Link></li>
+                            <li><Link href="/teslimat-iade" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">Teslimat ve İade</Link></li>
+                            <li><Link href="/ssl-sertifikasi" className="text-[13px] text-slate-500 font-bold hover:text-[#EA580C] transition-all">SSL Sertifikası</Link></li>
                         </ul>
                     </div>
                 </div>
@@ -143,6 +146,9 @@ const PremiumFooter = () => {
                                 <li><Link href="/aydinlatma-metni" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">Aydınlatma Metni <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
                                 <li><Link href="/gizlilik-politikasi" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">Gizlilik Politikası <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
                                 <li><Link href="/cerez-politikasi" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">Çerez Politikası <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
+                                <li><Link href="/mesafeli-satis-sozlesmesi" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">Mesafeli Satış Sözleşmesi <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
+                                <li><Link href="/teslimat-iade" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">Teslimat ve İade <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
+                                <li><Link href="/ssl-sertifikasi" className="flex items-center justify-between text-[14px] text-slate-600 font-bold">SSL Sertifikası <ChevronDown size={14} className="-rotate-90 opacity-40" /></Link></li>
                             </ul>
                         </MobileFooterAccordion>
                     </div>
@@ -215,6 +221,35 @@ const PremiumFooter = () => {
                                         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                                     </svg>
                                 </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Payment Methods Section */}
+                    <div className="mt-8 pt-8 border-t border-slate-100">
+                        <div className="max-w-[1280px] mx-auto">
+                            <div className="flex flex-col items-center gap-6">
+                                <div className="text-center">
+                                    <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Güvenli Ödeme</h5>
+                                    <div className="flex items-center justify-center gap-6 flex-wrap">
+                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 hover:shadow-md transition-all duration-300 hover:scale-105">
+                                            <img src="/images/logobrand.png" alt="Ödeme Yöntemleri" className="h-10 w-auto" />
+                                        </div>
+                                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 hover:shadow-md transition-all duration-300 hover:scale-105">
+                                            <img src="/images/ileode.png" alt="iyzico ile Öde" className="h-10 w-auto" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <Link 
+                                    href="/ssl-sertifikasi" 
+                                    className="inline-flex items-center gap-2 text-[11px] font-bold text-slate-500 hover:text-[#EA580C] transition-colors group"
+                                >
+                                    <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                    <span className="uppercase tracking-wider">256-bit SSL Güvenli Alışveriş</span>
+                                    <ChevronDown size={12} className="-rotate-90 group-hover:translate-x-1 transition-transform" />
+                                </Link>
                             </div>
                         </div>
                     </div>

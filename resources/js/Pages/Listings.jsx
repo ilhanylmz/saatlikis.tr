@@ -118,7 +118,7 @@ const SidebarSEOContent = ({ filters, availableCities = [] }) => {
     const cityName = filters.city || 'Türkiye';
     const categoryName = filters.category || '';
     const searchQuery = filters.search || '';
-    
+
     // Ensure availableCities is always an array
     const safeCities = Array.isArray(availableCities) ? availableCities : [];
 
@@ -184,7 +184,7 @@ const SidebarSEOContent = ({ filters, availableCities = [] }) => {
 const CompanyLogo = ({ company, className, category, categoryName }) => {
     // Check if we have a valid logo URL
     const hasValidLogo = company?.logo_path && company.logo_path.trim() !== '';
-    
+
     if (hasValidLogo) {
         return (
             <div className={cn("bg-white flex items-center justify-center overflow-hidden shrink-0", className)}>
@@ -267,12 +267,12 @@ const CompactJobCard = ({ job, isActive, onClick, userLocation, locationError })
                         company_logo_path: job.company?.logo_path
                     });
                 }
-                
+
                 if (job.image_url) {
                     return (
                         <div className="w-12 h-12 rounded-xl overflow-hidden border border-slate-100/50 shadow-sm transition-transform group-hover:scale-105 shrink-0">
-                            <img 
-                                src={job.image_url} 
+                            <img
+                                src={job.image_url}
                                 alt={job.title}
                                 className="w-full h-full object-cover"
                             />
@@ -281,8 +281,8 @@ const CompactJobCard = ({ job, isActive, onClick, userLocation, locationError })
                 } else if (job.company?.logo_path) {
                     return (
                         <div className="w-12 h-12 rounded-xl overflow-hidden border border-slate-100/50 shadow-sm transition-transform group-hover:scale-105 shrink-0 bg-white flex items-center justify-center">
-                            <img 
-                                src={job.company.logo_path} 
+                            <img
+                                src={job.company.logo_path}
                                 alt={job.company.name}
                                 className="w-full h-full object-contain p-1"
                             />
@@ -337,6 +337,11 @@ const CompactJobCard = ({ job, isActive, onClick, userLocation, locationError })
                 <span className="text-[11px] font-bold text-slate-400">
                     {publishedTime}
                 </span>
+                {job.job_type_label && (
+                    <div className="bg-blue-50 text-blue-600 text-[9px] font-black px-2 py-1 rounded-full border border-blue-100 uppercase tracking-wider">
+                        {job.job_type_label}
+                    </div>
+                )}
                 {job.is_urgent && (
                     <div className="bg-red-500 text-white text-[9px] font-black px-2 py-1 rounded-full shadow-lg shadow-red-500/10 uppercase">
                         Acil
@@ -621,13 +626,13 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
                 });
 
                 L.marker([userLocation.lat, userLocation.lng], { icon: userIcon }).addTo(map);
-                
+
                 // Elegant curved line with gradient effect
                 const latlngs = [
                     [userLocation.lat, userLocation.lng],
                     [lat, lng]
                 ];
-                
+
                 // Main line
                 L.polyline(latlngs, {
                     color: '#3B82F6',
@@ -637,7 +642,7 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
                     lineCap: 'round',
                     lineJoin: 'round'
                 }).addTo(map);
-                
+
                 // Shadow line for depth
                 L.polyline(latlngs, {
                     color: '#1E40AF',
@@ -686,11 +691,11 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
         <div className="w-full h-full relative group overflow-hidden rounded-2xl">
             {/* Map Container */}
             <div ref={mapContainerRef} className="w-full h-full" />
-            
+
             {/* Subtle Vignette Effect */}
             <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-slate-900/5 via-transparent to-transparent" />
             <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_60px_rgba(0,0,0,0.03)] rounded-2xl" />
-            
+
             {/* Top Info Badge - More refined */}
             <div className="absolute top-3 left-3 bg-white/98 backdrop-blur-2xl px-3.5 py-2 rounded-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)] z-[1000] flex items-center gap-2.5">
                 <div class="relative flex items-center justify-center">
@@ -702,13 +707,13 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
                     <div className="text-[12px] font-bold text-slate-900 leading-none">İş Lokasyonu</div>
                 </div>
             </div>
-            
+
             {/* Bottom Navigation Badge - More elegant */}
             <div className="absolute bottom-3 right-3 bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 backdrop-blur-xl px-3.5 py-2 rounded-xl shadow-[0_8px_32px_rgba(59,130,246,0.4)] z-[1000] flex items-center gap-2 text-white border border-blue-400/20 hover:scale-105 transition-transform cursor-pointer">
                 <Navigation size={13} className="fill-white" />
                 <span className="text-[10px] font-bold uppercase tracking-[0.08em]">Yol Tarifi</span>
             </div>
-            
+
             {/* Custom Zoom Control Styling */}
             <style jsx>{`
                 .leaflet-control-zoom {
@@ -793,7 +798,7 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
 
                                 {/* Gradient Background */}
                                 <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-blue-50 opacity-60" />
-                                
+
                                 {/* Content */}
                                 <div className="relative p-8 text-center">
                                     {/* Phone Image */}
@@ -805,9 +810,9 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                                     >
                                         <div className="relative">
                                             <div className="absolute inset-0 bg-orange-500/20 blur-3xl rounded-full scale-150" />
-                                            <img 
-                                                src="/assets/footer/telefon3.png" 
-                                                alt="Mobil Uygulama" 
+                                            <img
+                                                src="/assets/footer/telefon3.png"
+                                                alt="Mobil Uygulama"
                                                 className="relative w-32 h-auto drop-shadow-2xl"
                                             />
                                         </div>
@@ -830,7 +835,7 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                                         transition={{ delay: 0.3 }}
                                         className="text-slate-600 text-[15px] leading-relaxed mb-8 max-w-sm mx-auto"
                                     >
-                                        İş ilanlarına başvurabilmek için mobil uygulamamızı indirmeniz gerekmektedir. 
+                                        İş ilanlarına başvurabilmek için mobil uygulamamızı indirmeniz gerekmektedir.
                                         Uygulama üzerinden kolayca başvuru yapabilir ve işverenlerle iletişime geçebilirsiniz.
                                     </motion.p>
 
@@ -846,7 +851,7 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                                             className="group relative flex items-center gap-3 px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl transition-all shadow-lg hover:shadow-xl hover:scale-105"
                                         >
                                             <svg className="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
-                                                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+                                                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
                                             </svg>
                                             <div className="text-left">
                                                 <div className="text-[10px] opacity-80">Download on the</div>
@@ -860,26 +865,26 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                                             <svg className="w-7 h-7" viewBox="0 0 24 24">
                                                 <defs>
                                                     <linearGradient id="playGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-                                                        <stop offset="0%" style={{stopColor: '#00D7FE'}} />
-                                                        <stop offset="100%" style={{stopColor: '#0084FF'}} />
+                                                        <stop offset="0%" style={{ stopColor: '#00D7FE' }} />
+                                                        <stop offset="100%" style={{ stopColor: '#0084FF' }} />
                                                     </linearGradient>
                                                     <linearGradient id="playGradient2" x1="0%" y1="0%" x2="100%" y2="0%">
-                                                        <stop offset="0%" style={{stopColor: '#FFD800'}} />
-                                                        <stop offset="100%" style={{stopColor: '#FF8A00'}} />
+                                                        <stop offset="0%" style={{ stopColor: '#FFD800' }} />
+                                                        <stop offset="100%" style={{ stopColor: '#FF8A00' }} />
                                                     </linearGradient>
                                                     <linearGradient id="playGradient3" x1="0%" y1="0%" x2="100%" y2="100%">
-                                                        <stop offset="0%" style={{stopColor: '#FF3A44'}} />
-                                                        <stop offset="100%" style={{stopColor: '#C31162'}} />
+                                                        <stop offset="0%" style={{ stopColor: '#FF3A44' }} />
+                                                        <stop offset="100%" style={{ stopColor: '#C31162' }} />
                                                     </linearGradient>
                                                     <linearGradient id="playGradient4" x1="0%" y1="0%" x2="0%" y2="100%">
-                                                        <stop offset="0%" style={{stopColor: '#00E676'}} />
-                                                        <stop offset="100%" style={{stopColor: '#00C853'}} />
+                                                        <stop offset="0%" style={{ stopColor: '#00E676' }} />
+                                                        <stop offset="100%" style={{ stopColor: '#00C853' }} />
                                                     </linearGradient>
                                                 </defs>
-                                                <path fill="url(#playGradient1)" d="M3,20.5V3.5C3,2.91 3.34,2.39 3.84,2.15L13.69,12L3.84,21.85C3.34,21.6 3,21.09 3,20.5Z"/>
-                                                <path fill="url(#playGradient2)" d="M16.81,15.12L6.05,21.34L14.54,12.85L16.81,15.12Z"/>
-                                                <path fill="url(#playGradient3)" d="M20.16,10.81C20.5,11.08 20.75,11.5 20.75,12C20.75,12.5 20.53,12.9 20.18,13.18L17.89,14.5L15.39,12L17.89,9.5L20.16,10.81Z"/>
-                                                <path fill="url(#playGradient4)" d="M6.05,2.66L16.81,8.88L14.54,11.15L6.05,2.66Z"/>
+                                                <path fill="url(#playGradient1)" d="M3,20.5V3.5C3,2.91 3.34,2.39 3.84,2.15L13.69,12L3.84,21.85C3.34,21.6 3,21.09 3,20.5Z" />
+                                                <path fill="url(#playGradient2)" d="M16.81,15.12L6.05,21.34L14.54,12.85L16.81,15.12Z" />
+                                                <path fill="url(#playGradient3)" d="M20.16,10.81C20.5,11.08 20.75,11.5 20.75,12C20.75,12.5 20.53,12.9 20.18,13.18L17.89,14.5L15.39,12L17.89,9.5L20.16,10.81Z" />
+                                                <path fill="url(#playGradient4)" d="M6.05,2.66L16.81,8.88L14.54,11.15L6.05,2.66Z" />
                                             </svg>
                                             <div className="text-left">
                                                 <div className="text-[10px] opacity-80">GET IT ON</div>
@@ -924,146 +929,146 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                 data-lenis-prevent
             >
                 <div className="p-6 md:p-10 max-w-4xl mx-auto">
-                {/* Job Image Banner */}
-                {job.image_url && (
-                    <div className="mb-10 -mx-6 md:-mx-10 -mt-6 md:-mt-10">
-                        <div className="relative w-full h-64 md:h-80 overflow-hidden">
-                            <img 
-                                src={job.image_url} 
-                                alt={job.title}
-                                className="w-full h-full object-cover"
+                    {/* Job Image Banner */}
+                    {job.image_url && (
+                        <div className="mb-10 -mx-6 md:-mx-10 -mt-6 md:-mt-10">
+                            <div className="relative w-full h-64 md:h-80 overflow-hidden">
+                                <img
+                                    src={job.image_url}
+                                    alt={job.title}
+                                    className="w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent" />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Header: Dense & Professional */}
+                    <div className="flex flex-col md:flex-row justify-between items-start gap-8 mb-10 pb-10 border-b border-slate-50">
+                        <div className="flex items-start gap-5">
+                            <CompanyLogo
+                                company={job.company}
+                                category={job.category}
+                                categoryName={job.work_type}
+                                className="w-16 h-16 rounded-2xl border border-slate-100"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent" />
-                        </div>
-                    </div>
-                )}
-
-                {/* Header: Dense & Professional */}
-                <div className="flex flex-col md:flex-row justify-between items-start gap-8 mb-10 pb-10 border-b border-slate-50">
-                    <div className="flex items-start gap-5">
-                        <CompanyLogo
-                            company={job.company}
-                            category={job.category}
-                            categoryName={job.work_type}
-                            className="w-16 h-16 rounded-2xl border border-slate-100"
-                        />
-                        <div>
-                            <h2 className="text-[26px] font-bold text-[#1D1D1F] mb-2 leading-tight">
-                                {job.title}
-                            </h2>
-                            <div className="flex flex-wrap items-center gap-y-2 gap-x-3 text-[14px]">
-                                <span className="text-[#0066CC] font-bold hover:underline cursor-pointer">{job.company?.name}</span>
-                                <span className="text-slate-300">•</span>
-                                <div className="flex items-center gap-1.5 text-slate-600 font-semibold">
-                                    <MapPin size={14} className="text-slate-400" />
-                                    {job.location_district}, {job.location_city}
-                                </div>
-                                <span className="text-slate-300">•</span>
-                                <div className="flex items-center gap-1 text-slate-600 font-bold bg-[#F5F5F7] px-2.5 py-1 rounded-lg">
-                                    <Star size={12} className="text-orange-400 fill-orange-400" />
-                                    {(job.company?.rating ?? 0).toFixed(1)}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 w-full md:w-auto">
-                        <motion.button
-                            onClick={handleApply}
-                            whileTap={{ scale: 0.98 }}
-                            className="w-full md:w-auto px-10 py-3.5 bg-[#1D1D1F] text-white rounded-2xl font-semibold text-sm tracking-tight hover:bg-black transition-all flex items-center justify-center gap-2"
-                        >
-                            Başvur
-                        </motion.button>
-                    </div>
-                </div>
-
-                {/* Info Grid: Higher Scanability */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-                    {[
-                        { icon: Wallet, val: `₺${job.hourly_wage}`, label: "Saatlik Ücret", color: "text-blue-600" },
-                        { icon: Clock, val: `${job.start_time?.substring(0, 5)} - ${job.end_time?.substring(0, 5)}`, label: "Çalışma Saatleri", color: "text-slate-600" },
-                        { 
-                            icon: Banknote, 
-                            val: `₺${(job.hourly_wage * 8).toLocaleString('tr-TR')}`, 
-                            label: "Günlük Kazanç", 
-                            color: "text-emerald-600" 
-                        },
-                        { 
-                            icon: Calendar, 
-                            val: "8 Saat", 
-                            label: "Toplam Süre", 
-                            color: "text-orange-600" 
-                        }
-                    ].map((item, idx) => (
-                        <div key={idx} className="p-5 bg-white border-2 border-slate-100 rounded-lg hover:shadow-sm transition-all group">
-                            <div className="flex items-center gap-2 mb-2 opacity-60">
-                                <item.icon size={14} className="text-slate-500" />
-                                <span className="text-[12px] font-bold uppercase tracking-wide text-slate-500">{item.label}</span>
-                            </div>
-                            <span className={cn("text-[16px] font-bold tracking-tight truncate block", item.color)}>{item.val}</span>
-                        </div>
-                    ))}
-                </div>
-
-                {/* Content Sections */}
-                <div className="space-y-12">
-                    <section>
-                        <div className="flex items-center gap-3 mb-5">
-                            <h4 className="text-[15px] font-bold text-[#1D1D1F] uppercase tracking-wide">İş Tanımı</h4>
-                            <div className="h-px flex-1 bg-slate-50" />
-                        </div>
-                        <div className="text-slate-700 text-[16px] leading-[1.7] font-normal whitespace-pre-line">
-                            {job.description || "İlan açıklaması bulunmuyor."}
-                        </div>
-                    </section>
-
-                    <section className="bg-[#F8FAFC] p-8 rounded-lg border-2 border-slate-100">
-                        <div className="flex items-center justify-between mb-6">
                             <div>
-                                <h4 className="text-[15px] font-bold text-[#1D1D1F] uppercase tracking-wide mb-1">Konum Detayı</h4>
-                                <p className="text-[13px] text-slate-500 font-medium">Ulaşım ve ulaşılabilirlik</p>
-                            </div>
-                            <div className="text-right">
-                                <span className="text-[15px] font-bold text-[#1D1D1F] block">{job.location_district}</span>
-                                <span className="text-[13px] font-medium text-slate-500">{job.location_city}</span>
-                            </div>
-                        </div>
-                        <div className="w-full h-[280px] rounded-2xl overflow-hidden border-2 border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.06)] relative z-0">
-                            <MapComponent
-                                lat={job.latitude}
-                                lng={job.longitude}
-                                userLocation={userLocation}
-                            />
-                        </div>
-                        <div className="mt-6 flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                                <div className="flex flex-col">
-                                    <span className="text-[12px] font-bold text-slate-500 uppercase tracking-wide">Mesafe</span>
-                                    <span className="text-[16px] font-bold text-[#1D1D1F]">{distance ? `${distance} km` : '...'}</span>
+                                <h2 className="text-[26px] font-bold text-[#1D1D1F] mb-2 leading-tight">
+                                    {job.title}
+                                </h2>
+                                <div className="flex flex-wrap items-center gap-y-2 gap-x-3 text-[14px]">
+                                    <span className="text-[#0066CC] font-bold hover:underline cursor-pointer">{job.company?.name}</span>
+                                    <span className="text-slate-300">•</span>
+                                    <div className="flex items-center gap-1.5 text-slate-600 font-semibold">
+                                        <MapPin size={14} className="text-slate-400" />
+                                        {job.location_district}, {job.location_city}
+                                    </div>
+                                    <span className="text-slate-300">•</span>
+                                    <div className="flex items-center gap-1 text-slate-600 font-bold bg-[#F5F5F7] px-2.5 py-1 rounded-lg">
+                                        <Star size={12} className="text-orange-400 fill-orange-400" />
+                                        {(job.company?.rating ?? 0).toFixed(1)}
+                                    </div>
                                 </div>
                             </div>
-                            <a
-                                href={`https://www.google.com/maps/search/?api=1&query=${job.latitude},${job.longitude}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-[14px] font-bold text-[#0066CC] hover:underline flex items-center gap-1.5"
-                            >
-                                <Navigation size={16} /> Haritada Aç
-                            </a>
                         </div>
-                    </section>
 
-                    {/* Footer Info */}
-                    <div className="pt-8 flex items-center border-t border-slate-50 opacity-60">
-                        <div className="flex items-center gap-3">
-                            <BadgeCheck size={20} className="text-emerald-500" />
-                            <span className="text-[13px] font-bold text-slate-500 uppercase tracking-wide">Doğrulanmış İşletme</span>
+                        <div className="flex items-center gap-3 w-full md:w-auto">
+                            <motion.button
+                                onClick={handleApply}
+                                whileTap={{ scale: 0.98 }}
+                                className="w-full md:w-auto px-10 py-3.5 bg-[#1D1D1F] text-white rounded-2xl font-semibold text-sm tracking-tight hover:bg-black transition-all flex items-center justify-center gap-2"
+                            >
+                                Başvur
+                            </motion.button>
+                        </div>
+                    </div>
+
+                    {/* Info Grid: Higher Scanability */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+                        {[
+                            { icon: Wallet, val: `₺${job.hourly_wage}`, label: "Saatlik Ücret", color: "text-blue-600" },
+                            { icon: Clock, val: `${job.start_time?.substring(0, 5)} - ${job.end_time?.substring(0, 5)}`, label: "Çalışma Saatleri", color: "text-slate-600" },
+                            {
+                                icon: Banknote,
+                                val: `₺${(job.hourly_wage * 8).toLocaleString('tr-TR')}`,
+                                label: "Günlük Kazanç",
+                                color: "text-emerald-600"
+                            },
+                            {
+                                icon: Calendar,
+                                val: "8 Saat",
+                                label: "Toplam Süre",
+                                color: "text-orange-600"
+                            }
+                        ].map((item, idx) => (
+                            <div key={idx} className="p-5 bg-white border-2 border-slate-100 rounded-lg hover:shadow-sm transition-all group">
+                                <div className="flex items-center gap-2 mb-2 opacity-60">
+                                    <item.icon size={14} className="text-slate-500" />
+                                    <span className="text-[12px] font-bold uppercase tracking-wide text-slate-500">{item.label}</span>
+                                </div>
+                                <span className={cn("text-[16px] font-bold tracking-tight truncate block", item.color)}>{item.val}</span>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Content Sections */}
+                    <div className="space-y-12">
+                        <section>
+                            <div className="flex items-center gap-3 mb-5">
+                                <h4 className="text-[15px] font-bold text-[#1D1D1F] uppercase tracking-wide">İş Tanımı</h4>
+                                <div className="h-px flex-1 bg-slate-50" />
+                            </div>
+                            <div className="text-slate-700 text-[16px] leading-[1.7] font-normal whitespace-pre-line">
+                                {job.description || "İlan açıklaması bulunmuyor."}
+                            </div>
+                        </section>
+
+                        <section className="bg-[#F8FAFC] p-8 rounded-lg border-2 border-slate-100">
+                            <div className="flex items-center justify-between mb-6">
+                                <div>
+                                    <h4 className="text-[15px] font-bold text-[#1D1D1F] uppercase tracking-wide mb-1">Konum Detayı</h4>
+                                    <p className="text-[13px] text-slate-500 font-medium">Ulaşım ve ulaşılabilirlik</p>
+                                </div>
+                                <div className="text-right">
+                                    <span className="text-[15px] font-bold text-[#1D1D1F] block">{job.location_district}</span>
+                                    <span className="text-[13px] font-medium text-slate-500">{job.location_city}</span>
+                                </div>
+                            </div>
+                            <div className="w-full h-[280px] rounded-2xl overflow-hidden border-2 border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.06)] relative z-0">
+                                <MapComponent
+                                    lat={job.latitude}
+                                    lng={job.longitude}
+                                    userLocation={userLocation}
+                                />
+                            </div>
+                            <div className="mt-6 flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                    <div className="flex flex-col">
+                                        <span className="text-[12px] font-bold text-slate-500 uppercase tracking-wide">Mesafe</span>
+                                        <span className="text-[16px] font-bold text-[#1D1D1F]">{distance ? `${distance} km` : '...'}</span>
+                                    </div>
+                                </div>
+                                <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${job.latitude},${job.longitude}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[14px] font-bold text-[#0066CC] hover:underline flex items-center gap-1.5"
+                                >
+                                    <Navigation size={16} /> Haritada Aç
+                                </a>
+                            </div>
+                        </section>
+
+                        {/* Footer Info */}
+                        <div className="pt-8 flex items-center border-t border-slate-50 opacity-60">
+                            <div className="flex items-center gap-3">
+                                <BadgeCheck size={20} className="text-emerald-500" />
+                                <span className="text-[13px] font-bold text-slate-500 uppercase tracking-wide">Doğrulanmış İşletme</span>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </motion.div>
+            </motion.div>
         </>
     );
 };
@@ -1075,9 +1080,11 @@ const FilterDropdown = ({ label, icon: Icon = ChevronDown, options = [], value, 
     // Ensure options is always an array
     const safeOptions = Array.isArray(options) ? options : [];
 
-    const filteredOptions = safeOptions.filter(opt =>
-        opt.label.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredOptions = safeOptions.filter(opt => {
+        // Null/undefined kontrolü
+        if (!opt || !opt.label) return false;
+        return opt.label.toLowerCase().includes(searchTerm.toLowerCase());
+    });
 
     return (
         <div className="relative">
@@ -1150,7 +1157,7 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
         const jobsData = jobs?.data || [];
         const urlParams = new URLSearchParams(window.location.search);
         const selectedId = urlParams.get('selected');
-        
+
         if (selectedId) {
             const selectedIndex = jobsData.findIndex(j => String(j.id) === String(selectedId));
             if (selectedIndex > 0) {
@@ -1161,7 +1168,7 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                 return sortedJobs;
             }
         }
-        
+
         return jobsData;
     }, [jobs?.data]);
 
@@ -1368,13 +1375,13 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
     const handleDetectLocation = () => {
         setIsDetecting(true);
         setLocationError(false);
-        
+
         if ("geolocation" in navigator) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
                     const location = { lat: pos.coords.latitude, lng: pos.coords.longitude };
                     setUserLocation(location);
-                    
+
                     // Reverse geocode to get full location (city + district)
                     fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`)
                         .then(r => r.json())
@@ -1383,7 +1390,7 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                             const city = data.address?.province || data.address?.city || data.address?.state;
                             const district = data.address?.town || data.address?.district || data.address?.suburb;
                             console.log('Detected city:', city, 'district:', district);
-                            
+
                             // Set full location: "İlçe, İl" format
                             let fullLocation = '';
                             if (city && district) {
@@ -1391,16 +1398,16 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                             } else if (city) {
                                 fullLocation = city;
                             }
-                            
+
                             if (fullLocation) {
                                 // Find matching city in availableCities for filter
-                                const matchedCity = safeCities.find(c => 
-                                    c.toLowerCase().includes(city.toLowerCase()) || 
+                                const matchedCity = safeCities.find(c =>
+                                    c.toLowerCase().includes(city.toLowerCase()) ||
                                     city.toLowerCase().includes(c.toLowerCase())
                                 );
-                                
+
                                 console.log('Matched city from list:', matchedCity);
-                                
+
                                 if (matchedCity) {
                                     setDetectedCity(fullLocation);
                                     setSearchKeyword(fullLocation);
@@ -1411,7 +1418,7 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                                 }
                             }
                             setIsDetecting(false);
-                            
+
                             setTimeout(() => {
                                 setDetectedCity('');
                             }, 2000);
@@ -1425,14 +1432,14 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                 (error) => {
                     console.error('Geolocation error:', error, 'Code:', error.code);
                     setIsDetecting(false);
-                    
+
                     // Only show permission modal if permission was denied (code 1)
                     if (error.code === 1) {
                         setShowPermissionModal(true);
                     }
                     // For other errors (timeout, position unavailable), fail silently
                 },
-                { 
+                {
                     enableHighAccuracy: true,
                     timeout: 10000,
                     maximumAge: 0
@@ -1474,7 +1481,7 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
             const id = urlParams.get('selected');
             const target = id ? displayJobs.find(j => String(j.id) === String(id)) : displayJobs[0];
             setSelectedJob(target || displayJobs[0]);
-            
+
             // Scroll to selected job card after a short delay
             if (id && target) {
                 setTimeout(() => {
@@ -1490,12 +1497,12 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
     const handleFilterChange = (key, value) => {
         const newFilters = { ...filters, [key]: value };
         if (!value) delete newFilters[key];
-        
+
         // If city changes, clear district filter
         if (key === 'city') {
             delete newFilters.district;
         }
-        
+
         router.get(route('jobs.index'), newFilters, { preserveScroll: true });
     };
 
@@ -1519,7 +1526,7 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
             <PremiumNavbar />
 
             {/* Location Permission Modal */}
-            <LocationPermissionModal 
+            <LocationPermissionModal
                 isOpen={showPermissionModal}
                 onClose={() => setShowPermissionModal(false)}
                 onAllow={() => {
@@ -1554,9 +1561,9 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                                 disabled={isDetecting}
                                 className={cn(
                                     "absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-xl transition-all",
-                                    isDetecting ? "bg-orange-500 text-white" : 
-                                    detectedCity ? "bg-emerald-500 text-white" :
-                                    "bg-orange-50 text-orange-500 hover:bg-orange-100 border border-orange-200/50"
+                                    isDetecting ? "bg-orange-500 text-white" :
+                                        detectedCity ? "bg-emerald-500 text-white" :
+                                            "bg-orange-50 text-orange-500 hover:bg-orange-100 border border-orange-200/50"
                                 )}
                                 title="Konumumu Tespit Et"
                             >

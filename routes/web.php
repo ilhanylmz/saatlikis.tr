@@ -14,13 +14,16 @@ Route::post('/api/track', [AdminController::class, 'trackEvent'])->name('api.tra
 Route::get('/ilanlar', [JobController::class, 'index'])->name('jobs.index');
 Route::get('/ilanlar/{job}', [JobController::class, 'show'])->name('jobs.show');
 Route::get('/hakkimizda', function () { return Inertia::render('AboutUs'); });
-Route::get('/sss', function () { return Inertia::render('FAQ'); });
+Route::get('/sss', [\App\Http\Controllers\FaqController::class, 'index'])->name('faq');
 Route::get('/iletisim', function () { return Inertia::render('Contact'); });
 Route::get('/kullanim-kosullari', [JobController::class, 'legalPage'])->defaults('slug', 'legal-terms')->name('terms');
 Route::get('/gizlilik-politikasi', function () { return Inertia::render('Legal/GizlilikPolitikasi'); })->name('privacy');
 Route::get('/kvkk', function () { return Inertia::render('Legal/KVKK'); })->name('kvkk');
 Route::get('/aydinlatma-metni', function () { return Inertia::render('Legal/AydinlatmaMetni'); })->name('aydinlatma');
 Route::get('/cerez-politikasi', function () { return Inertia::render('Legal/CookiePolicy'); })->name('cookies');
+Route::get('/mesafeli-satis-sozlesmesi', function () { return Inertia::render('Legal/MesafeliSatis'); })->name('mesafeli-satis');
+Route::get('/teslimat-iade', function () { return Inertia::render('Legal/TeslimatIade'); })->name('teslimat-iade');
+Route::get('/ssl-sertifikasi', function () { return Inertia::render('Legal/SSLSertifikasi'); })->name('ssl');
 Route::get('/legal/download/{slug}', [\App\Http\Controllers\LegalDocumentController::class, 'download'])->name('legal.download');
 Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index']);
 Route::get('/robots.txt', [\App\Http\Controllers\SitemapController::class, 'robots']);
@@ -58,12 +61,28 @@ Route::prefix('admin')->group(function () {
     Route::post('/login', [AdminController::class, 'authenticate'])->name('admin.authenticate');
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/analytics', [AdminController::class, 'analytics'])->name('admin.analytics');
+    Route::get('/analytics/advanced', [\App\Http\Controllers\AdminAnalyticsController::class, 'index'])->name('admin.analytics.advanced');
     Route::get('/dashboard/ai-summary', [\App\Http\Controllers\Admin\DashboardAIController::class, 'getSummary'])->name('admin.dashboard.ai-summary');
     Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
     
     // Site Settings Routes
     Route::get('/settings', [\App\Http\Controllers\AdminSettingsController::class, 'index'])->name('admin.settings.index');
     Route::post('/settings', [\App\Http\Controllers\AdminSettingsController::class, 'update'])->name('admin.settings.update');
+    
+    // Footer Settings Routes
+    Route::get('/footer', [\App\Http\Controllers\AdminFooterController::class, 'index'])->name('admin.footer.index');
+    Route::post('/footer', [\App\Http\Controllers\AdminFooterController::class, 'update'])->name('admin.footer.update');
+    
+    // Backup Routes
+    Route::get('/backup', [\App\Http\Controllers\AdminBackupController::class, 'index'])->name('admin.backup.index');
+    Route::post('/backup/database', [\App\Http\Controllers\AdminBackupController::class, 'createDatabaseBackup'])->name('admin.backup.database');
+    Route::post('/backup/full', [\App\Http\Controllers\AdminBackupController::class, 'createFullBackup'])->name('admin.backup.full');
+    Route::get('/backup/download/{filename}', [\App\Http\Controllers\AdminBackupController::class, 'download'])->name('admin.backup.download');
+    Route::delete('/backup/delete/{filename}', [\App\Http\Controllers\AdminBackupController::class, 'delete'])->name('admin.backup.delete');
+    
+    // Export Routes
+    Route::get('/export/dashboard/pdf', [\App\Http\Controllers\AdminExportController::class, 'exportDashboardPDF'])->name('admin.export.dashboard.pdf');
+    Route::get('/export/dashboard/excel', [\App\Http\Controllers\AdminExportController::class, 'exportDashboardExcel'])->name('admin.export.dashboard.excel');
     
     // AI Analysis Routes
     Route::get('/analysis', [\App\Http\Controllers\AdminAnalysisController::class, 'index'])->name('admin.analysis.index');
@@ -129,6 +148,13 @@ Route::prefix('admin')->group(function () {
     Route::delete('/faq/{id}', [\App\Http\Controllers\AdminFaqController::class, 'destroy'])->name('admin.faq.destroy');
     Route::post('/faq/{id}/toggle-active', [\App\Http\Controllers\AdminFaqController::class, 'toggleActive'])->name('admin.faq.toggle-active');
     Route::post('/faq/reorder', [\App\Http\Controllers\AdminFaqController::class, 'reorder'])->name('admin.faq.reorder');
+
+    // Promo Cards Routes
+    Route::get('/promo-cards', [\App\Http\Controllers\AdminPromoCardController::class, 'index'])->name('admin.promo-cards.index');
+    Route::post('/promo-cards', [\App\Http\Controllers\AdminPromoCardController::class, 'store'])->name('admin.promo-cards.store');
+    Route::put('/promo-cards/{promoCard}', [\App\Http\Controllers\AdminPromoCardController::class, 'update'])->name('admin.promo-cards.update');
+    Route::delete('/promo-cards/{promoCard}', [\App\Http\Controllers\AdminPromoCardController::class, 'destroy'])->name('admin.promo-cards.destroy');
+    Route::post('/promo-cards/{promoCard}/toggle-active', [\App\Http\Controllers\AdminPromoCardController::class, 'toggleActive'])->name('admin.promo-cards.toggle-active');
 });
 
 // Public Contact Form
