@@ -25,13 +25,13 @@ class SecurityHeaders
         
         // Prevent clickjacking
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
-        
+
         // Prevent MIME type sniffing
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        
+
         // XSS Protection
         $response->headers->set('X-XSS-Protection', '1; mode=block');
-        
+
         // Referrer Policy
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         
