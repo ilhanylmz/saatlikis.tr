@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Services\JobService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class WarmJobsCache extends Command
@@ -12,50 +12,33 @@ class WarmJobsCache extends Command
     protected $signature = 'jobs:warm-cache';
     protected $description = 'Warm up the jobs API cache';
 
-    public function handle()
+    /**
+     * Önbelleği sitenin kullandığı yolla dolduruyor.
+     *
+     * Önceden burada ayrı bir istek atılıp yalnızca ilk sayfa (20 ilan)
+     * `jobs_api_data` anahtarına yazılıyordu; JobService aynı anahtarı tüm
+     * sayfalar için kullandığından komut çalıştıktan sonra site bir süre
+     * yalnızca 20 ilan gösteriyordu.
+     */
+    public function handle(JobService $jobService)
     {
         $this->info('Warming up jobs cache...');
-        
+
         try {
-            $endpoint = 'https://panel.saatlikis.tr/api/jobs';
-            
-            $this->info("Fetching from: {$endpoint}");
-            
-            $response = Http::timeout(10)
-                ->withHeaders(['Accept' => 'application/json'])
-                
-                ->get($endpoint);
-            
-            if ($response->successful()) {
-                $data = $response->json();
-                
-                // Normalize data
-                $normalizedData = ['data' => []];
-                
-                if (is_array($data)) {
-                    if (isset($data[0])) {
-                        $normalizedData = ['data' => $data];
-                    } elseif (isset($data['data']) && is_array($data['data'])) {
-                        $normalizedData = $data;
-                    } elseif (!empty($data)) {
-                        $normalizedData = ['data' => [$data]];
-                    }
-                }
-                
-                // Cache for 10 minutes
-                Cache::put('jobs_api_data', $normalizedData, 600);
-                
-                $count = count($normalizedData['data']);
-                $this->info("✓ Cache warmed successfully with {$count} jobs");
-                
-                Log::info('Jobs cache warmed', ['count' => $count]);
-                
-                return 0;
+            Cache::forget('jobs_api_data');
+
+            $data = $jobService->getJobsData();
+            $count = count($data['data'] ?? []);
+
+            if ($count === 0) {
+                $this->error('No jobs fetched; see logs for API errors.');
+                return 1;
             }
-            
-            $this->error('API request failed: ' . $response->status());
-            return 1;
-            
+
+            $this->info("✓ Cache warmed successfully with {$count} jobs");
+            Log::info('Jobs cache warmed', ['count' => $count]);
+
+            return 0;
         } catch (\Exception $e) {
             $this->error('Error: ' . $e->getMessage());
             Log::error('Cache warm failed', ['error' => $e->getMessage()]);

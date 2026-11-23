@@ -112,7 +112,10 @@ class JobService
             do {
                 $endpoint = $config['api_endpoint'];
                 $separator = strpos($endpoint, '?') !== false ? '&' : '?';
-                $endpoint .= $separator . 'page=' . $currentPage;
+                // stable=1: backend konumsuz isteklerde ilanları her istekte
+                // yeniden karıştırıyor; sayfalar birbirini tutmuyordu. Bu
+                // parametreyle sıra sabitleniyor (panel.saatlikis.tr).
+                $endpoint .= $separator . 'stable=1&page=' . $currentPage;
 
                 $response = Http::timeout(10)
                     ->connectTimeout(5)
@@ -145,11 +148,27 @@ class JobService
 
             } while ($currentPage <= $lastPage);
 
+            // Aynı ilan birden fazla sayfada gelebiliyor (sitede ilanlar iki
+            // kez görünüyordu); ilan numarasına göre teke indir, ilk geleni tut.
+            $fetchedCount = count($allJobs);
+            $uniqueJobs = [];
+            foreach ($allJobs as $job) {
+                $id = $job['id'] ?? null;
+                if ($id === null) {
+                    $uniqueJobs[] = $job;
+                    continue;
+                }
+                $uniqueJobs['id_' . $id] ??= $job;
+            }
+            $allJobs = array_values($uniqueJobs);
+
             $normalizedData = ['data' => $allJobs];
             
             // Log ile API'den gelen ilan sayısını görelim
             Log::info('API Response - All Pages', [
-                'total_jobs_fetched' => count($allJobs),
+                'total_jobs_fetched' => $fetchedCount,
+                'duplicates_removed' => $fetchedCount - count($allJobs),
+                'unique_jobs' => count($allJobs),
                 'pages_fetched' => $currentPage - 1,
                 'last_page' => $lastPage
             ]);
