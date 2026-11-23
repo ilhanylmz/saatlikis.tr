@@ -106,12 +106,17 @@
 # CACHE CONTROL HEADERS
 # ============================================
 <IfModule mod_headers.c>
-    # Cache static assets
-    <FilesMatch "\.(ico|pdf|flv|jpg|jpeg|png|gif|webp|svg|js|css|swf|woff|woff2|ttf|otf)$">
+    # Vite hashed assets - immutable (1 year)
+    <FilesMatch "^.+\.[a-f0-9]{8,}\.(js|css)$">
         Header set Cache-Control "max-age=31536000, public, immutable"
     </FilesMatch>
     
-    # Don't cache HTML
+    # Images - 1 year
+    <FilesMatch "\.(ico|jpg|jpeg|png|gif|webp|svg|woff|woff2|ttf|otf)$">
+        Header set Cache-Control "max-age=31536000, public"
+    </FilesMatch>
+    
+    # Don't cache HTML/PHP
     <FilesMatch "\.(html|htm|php)$">
         Header set Cache-Control "no-cache, no-store, must-revalidate"
         Header set Pragma "no-cache"

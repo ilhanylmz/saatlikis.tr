@@ -29,8 +29,15 @@ class AdminBlogController extends Controller
             return Redirect::route('admin.login');
         }
 
+        $categories = BlogPost::select('category')
+            ->distinct()
+            ->whereNotNull('category')
+            ->pluck('category')
+            ->toArray();
+
         return Inertia::render('Admin/Blog/Editor', [
-            'post' => null
+            'post' => null,
+            'categories' => $categories,
         ]);
     }
 
@@ -92,8 +99,15 @@ class AdminBlogController extends Controller
 
         $post = BlogPost::findOrFail($id);
 
+        $categories = BlogPost::select('category')
+            ->distinct()
+            ->whereNotNull('category')
+            ->pluck('category')
+            ->toArray();
+
         return Inertia::render('Admin/Blog/Editor', [
-            'post' => $post
+            'post' => $post,
+            'categories' => $categories,
         ]);
     }
 

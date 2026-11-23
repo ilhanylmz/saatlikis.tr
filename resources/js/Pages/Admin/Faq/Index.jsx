@@ -1,186 +1,46 @@
 import React, { useState } from 'react';
 import { Head, useForm, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/Components/ui/card";
+import { Card, CardContent } from "@/Components/ui/card";
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { Badge } from "@/Components/ui/badge";
 import { 
-    Plus, Edit3, Trash2, Eye, EyeOff, GripVertical, Save, X, HelpCircle, CheckCircle2
+    Plus, Edit3, Trash2, Eye, EyeOff, Save, X, HelpCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    DndContext,
-    closestCenter,
-    KeyboardSensor,
-    PointerSensor,
-    useSensor,
-    useSensors,
-} from '@dnd-kit/core';
-import {
-    arrayMove,
-    SortableContext,
-    sortableKeyboardCoordinates,
-    useSortable,
-    verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-
-// Sortable FAQ Item Component
-const SortableFaqItem = ({ faq, onEdit, onDelete, onToggleActive, isEditing }) => {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging,
-    } = useSortable({ id: faq.id });
-
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-        opacity: isDragging ? 0.5 : 1,
-    };
-
-    if (isEditing) {
-        return null; // Don't show sortable version when editing
-    }
-
-    return (
-        <div ref={setNodeRef} style={style}>
-            <Card className={`border shadow-sm hover:shadow-xl transition-all ${!faq.is_active ? 'opacity-50' : ''}`}>
-                <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                        <div className="flex items-center gap-2 shrink-0">
-                            <div
-                                {...attributes}
-                                {...listeners}
-                                className="cursor-grab active:cursor-grabbing touch-none"
-                            >
-                                <GripVertical className="w-5 h-5 text-slate-400 hover:text-slate-600 transition-colors" />
-                            </div>
-                            <div className="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center">
-                                <HelpCircle className="w-5 h-5 text-orange-600" />
-                            </div>
-                        </div>
-                        <div className="flex-1">
-                            <h3 className="text-lg font-bold text-slate-900 mb-2">
-                                {faq.question}
-                            </h3>
-                            <p className="text-slate-600 leading-relaxed">
-                                {faq.answer}
-                            </p>
-                            <div className="flex items-center gap-2 mt-4">
-                                <Badge variant="outline" className="text-xs">
-                                    Sıra: {faq.order}
-                                </Badge>
-                                {faq.is_active ? (
-                                    <Badge className="bg-green-100 text-green-700">Aktif</Badge>
-                                ) : (
-                                    <Badge className="bg-slate-100 text-slate-500">Pasif</Badge>
-                                )}
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => onToggleActive(faq.id)}
-                                className="hover:bg-slate-100"
-                            >
-                                {faq.is_active ? (
-                                    <Eye className="w-4 h-4" />
-                                ) : (
-                                    <EyeOff className="w-4 h-4" />
-                                )}
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => onEdit(faq)}
-                                className="hover:bg-blue-50 hover:text-blue-600"
-                            >
-                                <Edit3 className="w-4 h-4" />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => onDelete(faq.id)}
-                                className="hover:bg-red-50 hover:text-red-600"
-                            >
-                                <Trash2 className="w-4 h-4" />
-                            </Button>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
-    );
-};
 
 export default function FaqIndex({ auth, faqs, flash }) {
     const [editingId, setEditingId] = useState(null);
     const [isCreating, setIsCreating] = useState(false);
-    const [items, setItems] = useState(faqs);
-
-    const sensors = useSensors(
-        useSensor(PointerSensor),
-        useSensor(KeyboardSensor, {
-            coordinateGetter: sortableKeyboardCoordinates,
-        })
-    );
-
-    const handleDragEnd = (event) => {
-        const { active, over } = event;
-
-        if (active.id !== over.id) {
-            setItems((items) => {
-                const oldIndex = items.findIndex((item) => item.id === active.id);
-                const newIndex = items.findIndex((item) => item.id === over.id);
-                
-                const newItems = arrayMove(items, oldIndex, newIndex);
-                
-                // Update order values
-                const updatedItems = newItems.map((item, index) => ({
-                    ...item,
-                    order: index
-                }));
-
-                // Send to backend
-                router.post(route('admin.faq.reorder'), {
-                    faqs: updatedItems.map(item => ({ id: item.id, order: item.order }))
-                }, {
-                    preserveScroll: true,
-                    preserveState: true,
-                });
-
-                return updatedItems;
-            });
-        }
-    };
+    const [selectedFaqs, setSelectedFaqs] = useState([]);
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         question: '',
         answer: '',
-        order: 0,
+        category: 'Genel',
         is_active: true
     });
 
+    const toggleFaq = (id) => {
+        setSelectedFaqs(prev => prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]);
+    };
+
     const handleCreate = (e) => {
         e.preventDefault();
-        post(route('admin.faq.store'), {
+        post('/admin/faq', {
             preserveScroll: true,
             onSuccess: () => {
                 reset();
                 setIsCreating(false);
+                alert('FAQ eklendi!');
             }
         });
     };
 
     const handleUpdate = (e, id) => {
         e.preventDefault();
-        router.post(route('admin.faq.update', id), {
+        router.post(`/admin/faq/${id}`, {
             ...data,
             _method: 'PUT'
         }, {
@@ -188,29 +48,43 @@ export default function FaqIndex({ auth, faqs, flash }) {
             onSuccess: () => {
                 reset();
                 setEditingId(null);
+                alert('FAQ güncellendi!');
             }
         });
     };
 
     const handleDelete = (id) => {
         if (confirm('Bu FAQ\'yi silmek istediğinizden emin misiniz?')) {
-            router.delete(route('admin.faq.destroy', id), {
-                preserveScroll: true
+            router.delete(`/admin/faq/${id}`, {
+                preserveScroll: true,
+                onSuccess: () => alert('FAQ silindi!')
             });
         }
     };
 
     const handleToggleActive = (id) => {
-        router.post(route('admin.faq.toggle-active', id), {}, {
+        router.post(`/admin/faq/${id}/toggle-active`, {}, {
             preserveScroll: true
         });
+    };
+
+    const handleBulkDelete = () => {
+        if (selectedFaqs.length === 0) return;
+        if (confirm(`${selectedFaqs.length} FAQ'yi silmek istediğinize emin misiniz?`)) {
+            router.post('/admin/faq/bulk-delete', { ids: selectedFaqs }, {
+                onSuccess: () => {
+                    setSelectedFaqs([]);
+                    alert('FAQ\'ler silindi!');
+                }
+            });
+        }
     };
 
     const startEdit = (faq) => {
         setData({
             question: faq.question,
             answer: faq.answer,
-            order: faq.order,
+            category: faq.category || 'Genel',
             is_active: faq.is_active
         });
         setEditingId(faq.id);
@@ -227,59 +101,58 @@ export default function FaqIndex({ auth, faqs, flash }) {
         <AdminLayout user={auth.user} title="FAQ Yönetimi">
             <Head title="FAQ Yönetimi" />
 
-            <div className="space-y-8">
-                {/* Header */}
-                <div className="flex justify-between items-center">
-                    <div>
-                        <h1 className="text-4xl font-black text-slate-900 tracking-tighter">
-                            Sıkça Sorulan Sorular
-                        </h1>
-                        <p className="text-slate-500 font-medium mt-2">
-                            Ana sayfada gösterilecek FAQ'leri yönetin
-                        </p>
+            {/* Stats */}
+            <div className="grid grid-cols-4 gap-4 mb-6">
+                {[
+                    { label: 'Toplam', value: faqs.length, color: 'blue' },
+                    { label: 'Aktif', value: faqs.filter(f => f.is_active).length, color: 'green' },
+                    { label: 'Pasif', value: faqs.filter(f => !f.is_active).length, color: 'orange' },
+                    { label: 'Kategoriler', value: [...new Set(faqs.map(f => f.category))].length, color: 'purple' },
+                ].map((stat, i) => (
+                    <Card key={i} className="border-0 shadow-sm">
+                        <CardContent className="p-6">
+                            <p className="text-sm text-slate-600 mb-1">{stat.label}</p>
+                            <p className="text-3xl font-bold">{stat.value}</p>
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
+
+            {/* Toolbar */}
+            <Card className="border-0 shadow-sm mb-6">
+                <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                        <div className="flex gap-2">
+                            {selectedFaqs.length > 0 && (
+                                <>
+                                    <Badge className="px-4 py-2">{selectedFaqs.length} seçili</Badge>
+                                    <Button size="sm" variant="outline" onClick={() => setSelectedFaqs([])}>Temizle</Button>
+                                    <Button size="sm" variant="outline" onClick={handleBulkDelete} className="text-red-600">
+                                        <Trash2 className="w-4 h-4 mr-2" />
+                                        Toplu Sil
+                                    </Button>
+                                </>
+                            )}
+                        </div>
+                        <Button size="sm" onClick={() => { setIsCreating(true); setEditingId(null); reset(); }} className="bg-green-500">
+                            <Plus className="w-4 h-4 mr-2" />
+                            Yeni FAQ
+                        </Button>
                     </div>
-                    <Button
-                        onClick={() => {
-                            setIsCreating(true);
-                            setEditingId(null);
-                            reset();
-                        }}
-                        className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 shadow-xl"
-                    >
-                        <Plus className="w-5 h-5 mr-2" />
-                        Yeni FAQ Ekle
-                    </Button>
-                </div>
+                </CardContent>
+            </Card>
 
-                {/* Success Message */}
-                {flash?.success && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="p-4 bg-green-50 border border-green-200 rounded-2xl flex items-center gap-3"
-                    >
-                        <CheckCircle2 className="w-5 h-5 text-green-600" />
-                        <p className="text-green-800 font-semibold">{flash.success}</p>
-                    </motion.div>
-                )}
-
-                {/* Create Form */}
+                {/* Create/Edit Form */}
                 <AnimatePresence>
-                    {isCreating && (
+                    {(isCreating || editingId) && (
                         <motion.div
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
                         >
-                            <Card className="border-2 border-orange-200 shadow-xl">
-                                <CardHeader className="bg-gradient-to-r from-orange-50 to-white">
-                                    <CardTitle className="flex items-center gap-2">
-                                        <Plus className="w-5 h-5 text-orange-600" />
-                                        Yeni FAQ Ekle
-                                    </CardTitle>
-                                </CardHeader>
+                            <Card className="border-2 border-orange-200 shadow-xl mb-6">
                                 <CardContent className="p-6">
-                                    <form onSubmit={handleCreate} className="space-y-4">
+                                    <form onSubmit={isCreating ? handleCreate : (e) => handleUpdate(e, editingId)} className="space-y-4">
                                         <div>
                                             <label className="text-sm font-bold text-slate-700 mb-2 block">
                                                 Soru
@@ -310,6 +183,23 @@ export default function FaqIndex({ auth, faqs, flash }) {
                                                 <p className="text-red-500 text-sm mt-1">{errors.answer}</p>
                                             )}
                                         </div>
+                                        <div>
+                                            <label className="text-sm font-bold text-slate-700 mb-2 block">
+                                                Kategori
+                                            </label>
+                                            <select
+                                                value={data.category}
+                                                onChange={e => setData('category', e.target.value)}
+                                                className="w-full h-12 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                                            >
+                                                <option value="Genel">Genel</option>
+                                                <option value="İş Arayanlar">İş Arayanlar</option>
+                                                <option value="İşverenler">İşverenler</option>
+                                                <option value="Ödeme & Ücret">Ödeme & Ücret</option>
+                                                <option value="Güvenlik">Güvenlik</option>
+                                                <option value="Teknik">Teknik</option>
+                                            </select>
+                                        </div>
                                         <div className="flex gap-3">
                                             <Button
                                                 type="submit"
@@ -317,7 +207,7 @@ export default function FaqIndex({ auth, faqs, flash }) {
                                                 className="bg-orange-600 hover:bg-orange-700"
                                             >
                                                 <Save className="w-4 h-4 mr-2" />
-                                                Kaydet
+                                                {isCreating ? 'Kaydet' : 'Güncelle'}
                                             </Button>
                                             <Button
                                                 type="button"
@@ -335,107 +225,75 @@ export default function FaqIndex({ auth, faqs, flash }) {
                     )}
                 </AnimatePresence>
 
-                {/* FAQ List */}
-                <DndContext
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    onDragEnd={handleDragEnd}
-                >
-                    <SortableContext
-                        items={items.map(item => item.id)}
-                        strategy={verticalListSortingStrategy}
-                    >
-                        <div className="space-y-4">
-                            {items.map((faq) => (
-                                <React.Fragment key={faq.id}>
-                                    {editingId === faq.id ? (
-                                        <motion.div
-                                            initial={{ opacity: 0, y: 20 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                        >
-                                            <Card className="border-2 border-blue-200 shadow-xl">
-                                                <CardContent className="p-6">
-                                                    <form onSubmit={(e) => handleUpdate(e, faq.id)} className="space-y-4">
-                                                        <div>
-                                                            <label className="text-sm font-bold text-slate-700 mb-2 block">
-                                                                Soru
-                                                            </label>
-                                                            <Input
-                                                                value={data.question}
-                                                                onChange={e => setData('question', e.target.value)}
-                                                                className="h-12"
-                                                                required
-                                                            />
-                                                        </div>
-                                                        <div>
-                                                            <label className="text-sm font-bold text-slate-700 mb-2 block">
-                                                                Cevap
-                                                            </label>
-                                                            <textarea
-                                                                value={data.answer}
-                                                                onChange={e => setData('answer', e.target.value)}
-                                                                className="w-full h-32 p-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                                                required
-                                                            />
-                                                        </div>
-                                                        <div className="flex gap-3">
-                                                            <Button
-                                                                type="submit"
-                                                                disabled={processing}
-                                                                className="bg-blue-600 hover:bg-blue-700"
-                                                            >
-                                                                <Save className="w-4 h-4 mr-2" />
-                                                                Güncelle
-                                                            </Button>
-                                                            <Button
-                                                                type="button"
-                                                                variant="outline"
-                                                                onClick={cancelEdit}
-                                                            >
-                                                                <X className="w-4 h-4 mr-2" />
-                                                                İptal
-                                                            </Button>
-                                                        </div>
-                                                    </form>
-                                                </CardContent>
-                                            </Card>
-                                        </motion.div>
-                                    ) : (
-                                        <SortableFaqItem
-                                            faq={faq}
-                                            onEdit={startEdit}
-                                            onDelete={handleDelete}
-                                            onToggleActive={handleToggleActive}
-                                            isEditing={editingId === faq.id}
-                                        />
-                                    )}
-                                </React.Fragment>
-                            ))}
-
-                            {items.length === 0 && (
-                                <Card className="border-2 border-dashed border-slate-200">
-                                    <CardContent className="p-12 text-center">
-                                        <HelpCircle className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                                        <h3 className="text-xl font-bold text-slate-900 mb-2">
-                                            Henüz FAQ eklenmemiş
-                                        </h3>
-                                        <p className="text-slate-500 mb-6">
-                                            İlk FAQ'nizi ekleyerek başlayın
-                                        </p>
-                                        <Button
-                                            onClick={() => setIsCreating(true)}
-                                            className="bg-orange-600 hover:bg-orange-700"
-                                        >
-                                            <Plus className="w-5 h-5 mr-2" />
-                                            İlk FAQ'yi Ekle
-                                        </Button>
-                                    </CardContent>
-                                </Card>
-                            )}
+                {/* FAQ Grid */}
+                <div className="grid grid-cols-2 gap-4">
+                    {faqs.length === 0 ? (
+                        <div className="col-span-2 text-center py-20">
+                            <HelpCircle className="w-20 h-20 mx-auto mb-4 text-slate-300" />
+                            <p className="text-xl text-slate-500">Henüz FAQ yok</p>
                         </div>
-                    </SortableContext>
-                </DndContext>
-            </div>
+                    ) : (
+                        faqs.map((faq, index) => (
+                            <Card key={faq.id} className={`border hover:shadow-lg transition-all ${selectedFaqs.includes(faq.id) ? 'border-orange-500 bg-orange-50' : ''} ${!faq.is_active ? 'opacity-50' : ''}`}>
+                                <CardContent className="p-4">
+                                    <div className="flex items-start gap-3 mb-3">
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedFaqs.includes(faq.id)}
+                                            onChange={() => toggleFaq(faq.id)}
+                                            className="mt-1 w-5 h-5"
+                                        />
+                                        <div className="flex-1">
+                                            <div className="flex items-start justify-between mb-2">
+                                                <h3 className="font-bold text-lg">{faq.question}</h3>
+                                                <div className="flex gap-1">
+                                                    {faq.category && (
+                                                        <Badge variant="outline" className="text-xs">
+                                                            {faq.category}
+                                                        </Badge>
+                                                    )}
+                                                    <Badge variant={faq.is_active ? 'success' : 'secondary'}>
+                                                        {faq.is_active ? 'Aktif' : 'Pasif'}
+                                                    </Badge>
+                                                </div>
+                                            </div>
+                                            <p className="text-sm text-slate-600 mb-3">{faq.answer}</p>
+                                        </div>
+                                    </div>
+
+                                    {/* Actions */}
+                                    <div className="flex gap-2">
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => startEdit(faq)}
+                                            className="flex-1"
+                                        >
+                                            <Edit3 className="w-3 h-3 mr-1" />
+                                            Düzenle
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => handleToggleActive(faq.id)}
+                                            className={faq.is_active ? 'text-orange-600' : 'text-green-600'}
+                                        >
+                                            {faq.is_active ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => handleDelete(faq.id)}
+                                            className="text-red-600"
+                                        >
+                                            <Trash2 className="w-3 h-3" />
+                                        </Button>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))
+                    )}
+                </div>
         </AdminLayout>
     );
 }

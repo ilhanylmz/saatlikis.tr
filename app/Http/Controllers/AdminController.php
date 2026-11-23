@@ -54,7 +54,8 @@ class AdminController extends Controller
                 'is_admin' => true, 
                 'admin_id' => $admin->id,
                 'admin_name' => $admin->name,
-                'admin_email' => $admin->email
+                'admin_email' => $admin->email,
+                'admin_last_activity' => now(),
             ]);
             
             return Redirect::route('admin.dashboard');
@@ -70,49 +71,89 @@ class AdminController extends Controller
 
     public function dashboard()
     {
-        if (!session('is_admin')) {
-            return Redirect::route('admin.login');
-        }
+        // Collect stats — optimized with fewer queries
+        $weekAgo = now()->subDays(7);
+        $today = today();
 
-        // Collect stats
-        $stats = [
-            'totalJobs' => \App\Models\JobListing::count(),
-            'totalBlogs' => \App\Models\BlogPost::count(),
-            'totalSubscribers' => \App\Models\NewsletterSubscriber::count(),
-            'totalMessages' => \App\Models\ContactMessage::whereNull('read_at')->count(),
-        ];
+        $stats = \Illuminate\Support\Facades\Cache::remember('admin_dashboard_stats', 120, function () use ($weekAgo, $today) {
+            $analyticsBase = \App\Models\AnalyticsEvent::where('event_type', 'page_view');
+
+            $weeklyBase = (clone $analyticsBase)->where('created_at', '>=', $weekAgo);
+            $todayBase = (clone $analyticsBase)->whereDate('created_at', $today);
+
+            return [
+                'totalJobs' => \App\Models\JobListing::count(),
+                'totalBlogs' => \App\Models\BlogPost::count(),
+                'publishedBlogs' => \App\Models\BlogPost::where('is_published', true)->count(),
+                'totalSubscribers' => \App\Models\NewsletterSubscriber::count(),
+                'totalMessages' => \App\Models\ContactMessage::unread()->count(),
+                'totalFaqs' => \App\Models\Faq::count(),
+                'totalPromoCards' => \App\Models\PromoCard::count(),
+                'totalCampaigns' => \App\Models\Campaign::count(),
+                'weeklyPageViews' => (clone $weeklyBase)->count(),
+                'weeklyUniqueVisitors' => (clone $weeklyBase)
+                    ->selectRaw('COUNT(DISTINCT COALESCE(session_id, ip_address)) as unique_count')
+                    ->value('unique_count'),
+                'todayPageViews' => (clone $todayBase)->count(),
+                'todayUniqueVisitors' => (clone $todayBase)
+                    ->selectRaw('COUNT(DISTINCT COALESCE(session_id, ip_address)) as unique_count')
+                    ->value('unique_count'),
+            ];
+        });
+
+        // Recent activities from analytics
+        $recentActivities = \App\Models\AnalyticsEvent::select('event_type', 'page_path', 'created_at', 'search_term')
+            ->whereIn('event_type', ['page_view', 'search', 'click'])
+            ->where('page_path', 'not like', '/admin%')
+            ->orderByDesc('created_at')
+            ->limit(15)
+            ->get()
+            ->map(fn($e) => [
+                'type' => $e->event_type,
+                'path' => $e->page_path,
+                'search_term' => $e->search_term,
+                'time' => $e->created_at->diffForHumans(),
+            ]);
 
         return Inertia::render('Admin/Dashboard', [
-            'stats' => $stats
+            'stats' => $stats,
+            'recentActivities' => $recentActivities,
         ]);
     }
 
     public function trackEvent(Request $request)
     {
-        $data = $request->validate([
-            'event_type' => 'required|string',
-            'page_url' => 'required|string',
-            'page_path' => 'required|string',
-            'element_text' => 'nullable|string',
-            'element_url' => 'nullable|string',
-            'search_term' => 'nullable|string',
-            'session_id' => 'nullable|string',
-        ]);
+        try {
+            $data = $request->validate([
+                'event_type' => 'required|string|in:page_view,click,search,scroll,js_error,form_submit',
+                'page_url' => 'required|string|max:2048',
+                'page_path' => 'required|string|max:500',
+                'element_text' => 'nullable|string|max:255',
+                'element_url' => 'nullable|string|max:2048',
+                'search_term' => 'nullable|string|max:255',
+                'session_id' => 'nullable|string|max:100',
+            ]);
 
-        \App\Models\AnalyticsEvent::create(array_merge($data, [
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->header('User-Agent'),
-        ]));
+            $userAgent = $request->header('User-Agent');
+            // user_agent kolonunun taşmasını önle
+            if ($userAgent && strlen($userAgent) > 65535) {
+                $userAgent = substr($userAgent, 0, 65535);
+            }
 
-        return response()->json(['success' => true]);
+            \App\Models\AnalyticsEvent::create(array_merge($data, [
+                'ip_address' => $request->ip(),
+                'user_agent' => $userAgent,
+            ]));
+
+            return response()->json(['success' => true]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Track event error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'error' => 'Tracking failed'], 500);
+        }
     }
 
     public function analytics(Request $request)
     {
-        if (!session('is_admin')) {
-            return Redirect::route('admin.login');
-        }
-
         $query = \App\Models\AnalyticsEvent::query()
             ->where('page_path', 'not like', '/admin%')
             ->orderBy('created_at', 'desc');

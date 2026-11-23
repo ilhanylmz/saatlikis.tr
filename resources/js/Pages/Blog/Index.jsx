@@ -6,6 +6,7 @@ import { Search, Clock, Tag, ChevronRight, ArrowRight, Filter, X, Calendar } fro
 import { motion } from 'framer-motion';
 import SEOHead from '@/Components/SEOHead';
 import OptimizedImage from '@/Components/OptimizedImage';
+import { slugify } from '@/lib/utils';
 
 const BlogPost = ({ post }) => (
     <motion.article
@@ -72,7 +73,7 @@ const BlogPost = ({ post }) => (
     </motion.article>
 );
 
-export default function Index({ posts, categories, tags, filters, pagination }) {
+export default function Index({ posts, categories, tags, filters, pagination, activeTag }) {
     const [searchTerm, setSearchTerm] = useState(filters?.search || '');
     const [showMobileFilter, setShowMobileFilter] = useState(false);
 
@@ -92,7 +93,7 @@ export default function Index({ posts, categories, tags, filters, pagination }) 
     };
 
     const handleTagClick = (tag) => {
-        router.get('/blog', { ...filters, tag }, { preserveState: true });
+        window.location.href = `/blog/etiket/${slugify(tag)}`;
     };
 
     const clearFilters = () => {
@@ -105,10 +106,32 @@ export default function Index({ posts, categories, tags, filters, pagination }) 
     return (
         <div className="min-h-screen bg-[#F8FAFC] font-jakarta antialiased">
             <SEOHead
-                title="Blog - Saatlik İş ve Kariyer Rehberi"
-                description="Part-time iş, saatlik çalışma, kariyer gelişimi ve iş arama rehberi. Uzman tavsiyeleri, stratejiler ve güncel iş dünyası haberleri."
-                canonical="/blog"
-                ogImage="/images/logo.png"
+                title={
+                    filters?.category && filters?.search
+                        ? `"${filters.search}" ${filters.category} Blog Yazıları | Saatlik İş`
+                        : filters?.category
+                        ? `${filters.category} - Saatlik İş Blog Yazıları | Saatlik İş`
+                        : filters?.search
+                        ? `"${filters.search}" Arama Sonuçları | Saatlik İş Blog`
+                        : filters?.tag
+                        ? `${filters.tag} Etiketli Yazılar | Saatlik İş Blog`
+                        : "Blog - Saatlik İş ve Kariyer Rehberi | Saatlik İş"
+                }
+                description={
+                    filters?.category
+                        ? `${filters.category} kategorisindeki blog yazıları. Part-time iş, saatlik çalışma ve kariyer gelişimi hakkında uzman tavsiyeleri.`
+                        : filters?.search
+                        ? `"${filters.search}" ile ilgili blog yazıları. Saatlik iş, kariyer rehberi ve iş dünyası hakkında güncel içerikler.`
+                        : "Part-time iş, saatlik çalışma, kariyer gelişimi ve iş arama rehberi. Uzman tavsiyeleri, stratejiler ve güncel iş dünyası haberleri."
+                }
+                canonical={activeTag ? `/blog/etiket/${slugify(activeTag)}` : "/blog"}
+                ogImage="/images/og-default.png"
+                keywords={`saatlik iş blog, kariyer rehberi, part time iş ipuçları${filters?.category ? `, ${filters.category}` : ''}${filters?.tag ? `, ${filters.tag}` : ''}`}
+                breadcrumbs={[
+                    { name: 'Ana Sayfa', url: '/' },
+                    { name: 'Blog', url: '/blog' },
+                    ...(filters?.category ? [{ name: filters.category, url: `/blog?category=${filters.category}` }] : [])
+                ]}
             />
 
             <PremiumNavbar />
@@ -274,6 +297,35 @@ export default function Index({ posts, categories, tags, filters, pagination }) 
                     </section>
                 )
             }
+
+            {/* Internal Linking: İş İlanları CTA */}
+            <section className="py-16 px-6 bg-gradient-to-br from-slate-900 to-slate-800">
+                <div className="max-w-4xl mx-auto text-center text-white space-y-6">
+                    <h2 className="text-3xl md:text-4xl font-black tracking-tight">
+                        Saatlik İş <span className="text-orange-400">İlanlarını</span> Keşfedin
+                    </h2>
+                    <p className="text-slate-300 text-lg font-medium max-w-2xl mx-auto leading-relaxed">
+                        Türkiye genelinde binlerce saatlik, part-time ve günlük iş ilanı. İstanbul, Ankara, İzmir ve daha fazlası.
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-3 pt-4">
+                        <Link href="/ilanlar" className="px-8 py-4 bg-orange-600 text-white rounded-xl font-black text-sm hover:bg-orange-700 transition-all inline-flex items-center gap-2 shadow-lg shadow-orange-500/20">
+                            Tüm İlanlar <ArrowRight size={18} />
+                        </Link>
+                        <Link href="/istanbul-is-ilanlari" className="px-6 py-4 bg-white/10 text-white rounded-xl font-bold text-sm hover:bg-white/20 transition-all border border-white/10">
+                            İstanbul
+                        </Link>
+                        <Link href="/ankara-is-ilanlari" className="px-6 py-4 bg-white/10 text-white rounded-xl font-bold text-sm hover:bg-white/20 transition-all border border-white/10">
+                            Ankara
+                        </Link>
+                        <Link href="/izmir-is-ilanlari" className="px-6 py-4 bg-white/10 text-white rounded-xl font-bold text-sm hover:bg-white/20 transition-all border border-white/10">
+                            İzmir
+                        </Link>
+                        <Link href="/bursa-is-ilanlari" className="px-6 py-4 bg-white/10 text-white rounded-xl font-bold text-sm hover:bg-white/20 transition-all border border-white/10">
+                            Bursa
+                        </Link>
+                    </div>
+                </div>
+            </section>
 
             <PremiumFooter />
         </div >

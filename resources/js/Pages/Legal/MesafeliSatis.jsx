@@ -1,14 +1,17 @@
 import React from 'react';
 import LegalLayout from '@/Components/LegalLayout';
-import { Head } from '@inertiajs/react';
 
 export default function MesafeliSatis() {
     return (
-        <LegalLayout>
-            <Head>
-                <title>Mesafeli Satış Sözleşmesi - Saatlikİş</title>
-                <meta name="description" content="Saatlikİş mesafeli satış sözleşmesi" />
-            </Head>
+        <LegalLayout
+            title="Mesafeli Satış Sözleşmesi"
+            subtitle="Yasal Bilgilendirme"
+            seoTitle="Mesafeli Satış Sözleşmesi | Saatlik İş"
+            seoDescription="Saatlik İş mesafeli satış sözleşmesi. 6502 sayılı Tüketicinin Korunması Hakkında Kanun kapsamında hak ve yükümlülükleriniz."
+            canonical="/mesafeli-satis-sozlesmesi"
+            activePage="mesafeli"
+            noIndex={true}
+        >
 
             <div className="max-w-4xl mx-auto px-4 py-12">
                 <h1 className="text-4xl font-bold mb-8">Mesafeli Satış Sözleşmesi</h1>
@@ -20,10 +23,10 @@ export default function MesafeliSatis() {
                             <h3 className="text-xl font-semibold mb-3">SATICI BİLGİLERİ</h3>
                             <ul className="space-y-2">
                                 <li><strong>Ünvan:</strong> İŞBULSAM YAZILIM VE İNSAN KAYNAKLARI LİMİTED ŞİRKETİ</li>
-                                <li><strong>Adres:</strong> [Şirket Adresi]</li>
-                                <li><strong>Telefon:</strong> 0850 XXX XX XX</li>
-                                <li><strong>E-posta:</strong> info@saatlikis.com</li>
-                                <li><strong>Mersis No:</strong> [Mersis Numarası]</li>
+                                <li><strong>Adres:</strong> Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul</li>
+                                <li><strong>Telefon:</strong> 0216 706 05 60</li>
+                                <li><strong>E-posta:</strong> bilgi@saatlikis.tr</li>
+                                <li><strong>Mersis No:</strong> İŞBULSAM YAZILIM VE İNSAN KAYNAKLARI LİMİTED ŞİRKETİ</li>
                             </ul>
                         </div>
 
@@ -39,7 +42,7 @@ export default function MesafeliSatis() {
                     <section>
                         <h2 className="text-2xl font-semibold mb-4">2. Sözleşmenin Konusu</h2>
                         <p>
-                            İşbu sözleşme, ALICI'nın SATICI'ya ait www.saatlikis.com internet sitesinden 
+                            İşbu sözleşme, ALICI'nın SATICI'ya ait www.saatlikis.tr internet sitesinden 
                             elektronik ortamda siparişini yaptığı aşağıda nitelikleri ve satış fiyatı belirtilen 
                             dijital hizmetlerin satışı ve teslimi ile ilgili olarak 6502 sayılı Tüketicinin Korunması 
                             Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereğince tarafların hak ve 
@@ -216,9 +219,9 @@ export default function MesafeliSatis() {
                     <section className="bg-gray-50 p-6 rounded-lg mt-8">
                         <h3 className="text-xl font-semibold mb-3">İletişim Bilgileri</h3>
                         <ul className="space-y-2">
-                            <li><strong>Müşteri Hizmetleri:</strong> destek@saatlikis.com</li>
-                            <li><strong>Telefon:</strong> 0850 XXX XX XX</li>
-                            <li><strong>Adres:</strong> [Şirket Adresi]</li>
+                            <li><strong>Müşteri Hizmetleri:</strong> destek@saatlikis.tr</li>
+                            <li><strong>Telefon:</strong> 0216 706 05 60</li>
+                            <li><strong>Adres:</strong> Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul</li>
                         </ul>
                         <p className="text-sm text-gray-600 mt-4">
                             <strong>Son Güncelleme:</strong> 10 Şubat 2026

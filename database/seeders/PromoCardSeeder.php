@@ -46,7 +46,7 @@ class PromoCardSeeder extends Seeder
             [
                 'type' => 'custom',
                 'title' => 'Güvenli Çalış, Güvenle Kazan',
-                'description' => 'Tüm ödemeler Saatlikİş güvencesi altındadır.',
+                'description' => 'Tüm ödemeler Saatlik İş güvencesi altındadır.',
                 'image_url' => '/assets/footer/g.webm',
                 'button_text' => 'Detayları Gör',
                 'button_url' => '#',
@@ -57,7 +57,7 @@ class PromoCardSeeder extends Seeder
             [
                 'type' => 'custom',
                 'title' => 'İşverenler Ne Diyor?',
-                'description' => '"Aradığım personeli Saatlikİş ile hızla buldum!"',
+                'description' => '"Aradığım personeli Saatlik İş ile hızla buldum!"',
                 'image_url' => '/assets/footer/r.webm',
                 'button_text' => 'İzle',
                 'button_url' => 'https://www.instagram.com/p/DT7MaH4EYA_/',

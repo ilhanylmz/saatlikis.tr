@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from "@/lib/utils";
 import { calculateDistance } from '@/lib/geo';
-import { MapPin, Star } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import CompanyLogo from './CompanyLogo';
 
 const JobCard = ({ job, isActive, onClick, userLocation, locationError }) => {
@@ -58,10 +58,6 @@ const JobCard = ({ job, isActive, onClick, userLocation, locationError }) => {
 
             {/* Float Info */}
             <div className="absolute top-5 right-5 flex flex-col items-end gap-1.5">
-                <span className="flex items-center gap-1 text-[11px] font-black text-slate-700 bg-white/80 px-2.5 py-1 rounded-lg border border-slate-100 shadow-sm">
-                    <Star size={10} className="text-orange-500 fill-orange-500" />
-                    {(job.company?.rating ?? 0).toFixed(1)}
-                </span>
                 {job.is_urgent && (
                     <motion.div
                         animate={{ scale: [1, 1.1, 1] }}

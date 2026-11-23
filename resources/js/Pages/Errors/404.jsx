@@ -8,7 +8,9 @@ import { ArrowLeft, Home, RefreshCw } from 'lucide-react';
 export default function NotFound() {
     return (
         <div className="min-h-screen bg-white font-jakarta text-[#0F172A] antialiased flex flex-col">
-            <Head title="404 - Sayfa Bulunamadı" />
+            <Head title="404 - Sayfa Bulunamadı">
+                <meta name="robots" content="noindex,nofollow" />
+            </Head>
             <PremiumNavbar />
 
             <main className="flex-1 flex items-center justify-center pt-32 pb-20 px-6">
@@ -18,7 +20,7 @@ export default function NotFound() {
                     <div className="space-y-8 text-center lg:text-left order-2 lg:order-1">
                         <div className="space-y-4">
                             <h1 className="text-6xl md:text-8xl font-[1000] tracking-tighter leading-none">
-                                Opps! <br />
+                                Oops! <br />
                                 <span className="text-[#EA580C]">Sayfa bulunamadı</span>
                             </h1>
                             <p className="text-xl text-slate-400 font-bold max-w-md mx-auto lg:mx-0 leading-relaxed italic opacity-80">
@@ -48,13 +50,11 @@ export default function NotFound() {
                             initial={{ y: 20, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ duration: 0.8, ease: "easeOut" }}
-                            className="relative w-full max-w-lg"
+                            className="relative w-full max-w-lg flex items-center justify-center"
                         >
-                            <img
-                                src="https://cdni.iconscout.com/illustration/premium/thumb/404-error-3702359-3119148.png"
-                                className="w-full h-auto object-contain drop-shadow-2xl"
-                                alt="404 robot illustration"
-                            />
+                            <div className="text-[200px] md:text-[280px] font-[1000] tracking-tighter text-slate-100 select-none leading-none" aria-hidden="true">
+                                404
+                            </div>
                             {/* Decorative Blobs */}
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-orange-600/5 blur-[100px] -z-10 rounded-full" />
                         </motion.div>

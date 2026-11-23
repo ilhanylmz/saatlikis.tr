@@ -47,4 +47,21 @@ return [
         'analytics_property_id' => env('GOOGLE_ANALYTICS_PROPERTY_ID'),
     ],
 
+    'twilio' => [
+        'account_sid' => env('TWILIO_ACCOUNT_SID'),
+        'auth_token' => env('TWILIO_AUTH_TOKEN'),
+        'whatsapp_from' => env('TWILIO_WHATSAPP_FROM'), // whatsapp:+14155238886
+    ],
+
+    'maytapi' => [
+        'product_id' => env('MAYTAPI_PRODUCT_ID'),
+        'phone_id' => env('MAYTAPI_PHONE_ID'),
+        'api_token' => env('MAYTAPI_API_TOKEN'),
+    ],
+
+    'panel_api' => [
+        'key' => env('PANEL_API_KEY'),
+        'employers_url' => env('PANEL_API_EMPLOYERS_URL', 'https://panel.saatlikis.tr/api/external/employers'),
+    ],
+
 ];

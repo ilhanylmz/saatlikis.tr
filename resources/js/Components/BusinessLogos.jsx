@@ -2,16 +2,16 @@ import React from 'react';
 import OptimizedImage from '@/Components/OptimizedImage';
 
 const SelectedLogos = [
-    { name: 'Sokak Fest', src: '/assets/hero/markalar/sokakfest.png' },
-    { name: 'Er Grup', src: '/assets/hero/markalar/ergrup.png' },
-    { name: 'Car Grup', src: '/assets/hero/markalar/cargrup.png' },
-    { name: 'Erbey Lojistik', src: '/assets/hero/markalar/erbeylojistik.png' },
-    { name: 'Zarif Chef', src: '/assets/hero/markalar/zarifchef.png' },
-    { name: 'Erby Tesis', src: '/assets/hero/markalar/erbytesis.png' },
-    { name: 'Erbey Dijital', src: '/assets/hero/markalar/erbeydijital.png' },
-    { name: 'Demirtaş Sistem', src: '/assets/hero/markalar/demirtas.svg' },
-    { name: 'Vardigo', src: '/assets/hero/markalar/vardigo.png' },
-    { name: 'İK İstanbul', src: '/assets/hero/markalar/ikistanbul.png' },
+    { name: 'Sokak Fest', src: '/assets/hero/markalar/sokakfest.webp', fallback: '/assets/hero/markalar/sokakfest.png' },
+    { name: 'Er Grup', src: '/assets/hero/markalar/ergrup.webp', fallback: '/assets/hero/markalar/ergrup.png' },
+    { name: 'Car Grup', src: '/assets/hero/markalar/cargrup.webp', fallback: '/assets/hero/markalar/cargrup.png' },
+    { name: 'Erbey Lojistik', src: '/assets/hero/markalar/erbeylojistik.webp', fallback: '/assets/hero/markalar/erbeylojistik.png' },
+    { name: 'Zarif Chef', src: '/assets/hero/markalar/zarifchef.webp', fallback: '/assets/hero/markalar/zarifchef.png' },
+    { name: 'Erby Tesis', src: '/assets/hero/markalar/erbytesis.webp', fallback: '/assets/hero/markalar/erbytesis.png' },
+    { name: 'Erbey Dijital', src: '/assets/hero/markalar/erbeydijital.webp', fallback: '/assets/hero/markalar/erbeydijital.png' },
+    { name: 'Demirtaş Sistem', src: '/assets/hero/markalar/demirtas.svg', fallback: '/assets/hero/markalar/demirtas.svg' },
+    { name: 'Vardigo', src: '/assets/hero/markalar/vardigo.webp', fallback: '/assets/hero/markalar/vardigo.png' },
+    { name: 'İK İstanbul', src: '/assets/hero/markalar/ikistanbul.webp', fallback: '/assets/hero/markalar/ikistanbul.png' },
 ];
 
 const BusinessLogos = () => {
@@ -39,10 +39,14 @@ const BusinessLogos = () => {
                             key={index}
                             className="relative flex items-center justify-center p-4 md:p-8 bg-white border border-slate-200/50 rounded-3xl md:rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] transition-all duration-500 min-h-[80px] md:min-h-[160px] hover:-translate-y-2"
                         >
-                            <OptimizedImage
-                                src={brand.src}
+                            <img
+                                src={brand.fallback || brand.src}
                                 alt={brand.name}
                                 title={brand.name}
+                                width={140}
+                                height={48}
+                                loading="lazy"
+                                decoding="async"
                                 className="max-h-10 md:max-h-12 w-auto max-w-full object-contain relative z-10 transition-transform duration-500"
                             />
                         </div>

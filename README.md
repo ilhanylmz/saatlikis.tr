@@ -1,4 +1,4 @@
-# Saatlikİş Platform
+# Saatlik İş Platform
 
 **Türkiye'nin en büyük saatlik ve part-time iş platformu**
 

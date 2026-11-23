@@ -13,6 +13,10 @@ class AdminBlogReminderController extends Controller
 {
     public function index()
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $settings = SiteSetting::where('group', 'blog_reminder')->pluck('value', 'key');
         $latestPosts = BlogPost::published()->latest()->take(10)->get(['id', 'title', 'published_at', 'image', 'excerpt', 'category']);
         $subscribers = \App\Models\NewsletterSubscriber::latest()->paginate(20);
@@ -31,6 +35,10 @@ class AdminBlogReminderController extends Controller
 
     public function update(Request $request)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $data = $request->validate([
             'intro' => 'required|string',
             'outro' => 'nullable|string',
@@ -59,6 +67,10 @@ class AdminBlogReminderController extends Controller
 
     public function send(Request $request)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $settings = SiteSetting::where('group', 'blog_reminder')->pluck('value', 'key');
         
         $intro = $settings['reminder_intro'] ?? '';

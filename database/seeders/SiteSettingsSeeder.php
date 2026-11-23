@@ -39,7 +39,7 @@ class SiteSettingsSeeder extends Seeder
             // Contact
             [
                 'key' => 'contact_email',
-                'value' => 'info@saatlikis.tr',
+                'value' => 'bilgi@saatlikis.tr',
                 'group' => 'contact',
                 'type' => 'text'
             ],

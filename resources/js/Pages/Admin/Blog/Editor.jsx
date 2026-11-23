@@ -9,7 +9,19 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import { motion } from 'framer-motion';
 import axios from 'axios';
 
-export default function Editor({ post }) {
+const DEFAULT_CATEGORIES = [
+    'İş Arama Rehberi',
+    'Kariyer Gelişimi',
+    'İş Hayatı İpuçları',
+    'Çalışma Hakları',
+    'Sektör Haberleri',
+    'Mülakat Teknikleri',
+    'CV Hazırlama',
+    'Freelance & Uzaktan Çalışma',
+];
+
+export default function Editor({ post, categories }) {
+    const categoryList = categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
     const isEditing = !!post;
 
     const { data, setData, post: submit, processing, errors } = useForm({
@@ -19,7 +31,7 @@ export default function Editor({ post }) {
         excerpt: post?.excerpt || '',
         category: post?.category || 'İş Arama Rehberi',
         image: post?.image || '',
-        author: post?.author || 'Saatlikİş Admin',
+        author: post?.author || 'Saatlik İş Admin',
         tags: post?.tags || [],
         is_published: post?.is_published || false,
         is_featured: post?.is_featured || false,
@@ -134,7 +146,7 @@ export default function Editor({ post }) {
                         href="/admin/blog"
                         className="flex items-center gap-2 text-slate-400 hover:text-slate-900 font-black text-[10px] uppercase tracking-widest transition-all"
                     >
-                        <ArrowLeft size={16} /> Panole Geri Dön
+                        <ArrowLeft size={16} /> Panele Geri Dön
                     </Link>
                     <div className="flex gap-4">
                         <button
@@ -239,10 +251,9 @@ export default function Editor({ post }) {
                                             onChange={e => setData('category', e.target.value)}
                                             className="px-4 py-2 bg-orange-100 text-orange-600 text-sm font-bold rounded-xl border-2 border-transparent hover:border-orange-300 focus:border-orange-500 focus:ring-0 cursor-pointer transition-all"
                                         >
-                                            <option>İş Arama Rehberi</option>
-                                            <option>Kariyer Gelişimi</option>
-                                            <option>İş Hayatı İpuçları</option>
-                                            <option>Çalışma Hakları</option>
+                                            {categoryList.map(cat => (
+                                                <option key={cat} value={cat}>{cat}</option>
+                                            ))}
                                         </select>
                                         <span className="text-sm text-slate-400 font-medium">
                                             {new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -458,10 +469,9 @@ export default function Editor({ post }) {
                                         onChange={e => setData('category', e.target.value)}
                                         className="w-full h-16 px-6 bg-slate-50 border-slate-100 rounded-2xl font-black text-sm focus:ring-4 focus:ring-orange-500/10 transition-all outline-none"
                                     >
-                                        <option>İş Arama Rehberi</option>
-                                        <option>Kariyer Gelişimi</option>
-                                        <option>İş Hayatı İpuçları</option>
-                                        <option>Çalışma Hakları</option>
+                                        {categoryList.map(cat => (
+                                            <option key={cat} value={cat}>{cat}</option>
+                                        ))}
                                     </select>
                                 </div>
 
@@ -639,76 +649,6 @@ export default function Editor({ post }) {
                         </div>
                     )}
 
-                    {activeTab === 'preview' && (
-                        <div className="bg-white rounded-[3rem] border border-slate-200 overflow-hidden shadow-2xl animate-in zoom-in duration-700">
-                            {/* Browser Header Design */}
-                            <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-3.5 h-3.5 rounded-full bg-red-400 shadow-sm" />
-                                    <div className="w-3.5 h-3.5 rounded-full bg-yellow-400 shadow-sm" />
-                                    <div className="w-3.5 h-3.5 rounded-full bg-green-400 shadow-sm" />
-                                    <div className="ml-6 flex items-center gap-2 bg-white px-6 py-2 rounded-full border border-slate-100 shadow-sm">
-                                        <Globe size={12} className="text-slate-400" />
-                                        <span className="text-[10px] font-black text-slate-500 uppercase tracking-tighter">saatlikis.com / blog / ...</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Actual Preview Content */}
-                            <div className="p-10 md:p-24 max-w-5xl mx-auto space-y-12">
-                                {data.image && (
-                                    <motion.div
-                                        initial={{ y: 50, opacity: 0 }}
-                                        animate={{ y: 0, opacity: 1 }}
-                                        className="aspect-[21/9] w-full rounded-[3rem] overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.1)] relative"
-                                    >
-                                        <img src={data.image} className="w-full h-full object-cover" />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent" />
-                                        <div className="absolute bottom-10 left-10 flex items-center gap-3">
-                                            <div className="px-5 py-2.5 bg-orange-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl">
-                                                {data.category}
-                                            </div>
-                                        </div>
-                                    </motion.div>
-                                )}
-
-                                <div className="space-y-8">
-                                    <motion.div
-                                        initial={{ x: -20, opacity: 0 }}
-                                        animate={{ x: 0, opacity: 1 }}
-                                        className="flex items-center gap-6 text-slate-400 text-xs font-black uppercase tracking-widest"
-                                    >
-                                        <span className="flex items-center gap-2 italic"><User size={14} className="text-orange-500" /> {data.author}</span>
-                                        <div className="w-1.5 h-1.5 rounded-full bg-slate-200" />
-                                        <span>{new Date().toLocaleDateString('tr-TR')}</span>
-                                    </motion.div>
-
-                                    <h1 className="text-6xl font-black text-slate-900 tracking-tighter leading-[1.1]">
-                                        {data.title || 'İçerik Başlığı...'}
-                                    </h1>
-
-                                    <div className="h-1 w-24 bg-orange-600 rounded-full" />
-
-                                    <p className="text-2xl text-slate-400 font-medium leading-relaxed italic border-l-8 border-orange-500/20 pl-10 py-2">
-                                        {data.excerpt || 'Yazı özeti simülasyonu...'}
-                                    </p>
-                                </div>
-
-                                <div
-                                    className="prose prose-slate prose-2xl max-w-none prose-h2:text-4xl prose-h2:font-black prose-h3:text-3xl prose-h3:font-bold prose-h2:tracking-tight prose-orange prose-img:rounded-[3rem] prose-p:leading-relaxed prose-p:text-slate-600"
-                                    dangerouslySetInnerHTML={{ __html: data.content || '<p class="text-slate-300 italic">Zengin içerik oluşturuluyor...</p>' }}
-                                />
-
-                                <div className="pt-20 border-t border-slate-100 flex flex-wrap gap-3">
-                                    {data.tags.map(tag => (
-                                        <span key={tag} className="px-6 py-3 bg-slate-50 text-slate-400 rounded-full text-[10px] font-black uppercase tracking-widest border border-slate-100">
-                                            # {tag}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    )}
                 </div>
             </form>
         </AdminLayout>

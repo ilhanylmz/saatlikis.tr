@@ -1,0 +1,138 @@
+[
+    {
+        "id": "trust-badge",
+        "type": "image",
+        "src": "/images/hero/trust.svg",
+        "label": "Trust Badge",
+        "x": -25,
+        "y": -140,
+        "width": 200,
+        "scale": 1,
+        "rotate": 0,
+        "rotateX": 0,
+        "rotateY": 0,
+        "opacity": 1,
+        "zIndex": 75
+    },
+    {
+        "id": "main-title",
+        "type": "text",
+        "label": "Main Headline",
+        "content": "Yüzlerce İş Fırsatı",
+        "subContentParts": [
+            {
+                "text": "Bir ",
+                "gradient": false
+            },
+            {
+                "text": "Adım",
+                "gradient": true
+            },
+            {
+                "text": " Uzağınızda",
+                "gradient": false
+            }
+        ],
+        "subtitle": "Uygun olduğun saatleri seç, yakındaki kafe/restoranlarda çalış.",
+        "color": "#0F172A",
+        "fontSize": 70,
+        "fontWeight": 900,
+        "x": 0,
+        "y": -450,
+        "scale": 1,
+        "rotate": 0,
+        "rotateX": 0,
+        "rotateY": 0,
+        "opacity": 1,
+        "zIndex": 90
+    },
+    {
+        "id": "search-bar-container",
+        "type": "search-bar",
+        "label": "Search Bar (Full)",
+        "x": 0,
+        "y": -249,
+        "width": 850,
+        "scale": 1,
+        "rotate": 0,
+        "rotateX": 0,
+        "rotateY": 0,
+        "opacity": 1,
+        "zIndex": 80
+    },
+    {
+        "id": "card-starbucks",
+        "type": "image",
+        "src": "/images/hero/card3.svg",
+        "label": "Starbucks Card (Center)",
+        "x": -3,
+        "y": 129,
+        "width": 360,
+        "scale": 1.1,
+        "rotate": 0,
+        "rotateX": 0,
+        "rotateY": 0,
+        "opacity": 1,
+        "zIndex": 50
+    },
+    {
+        "id": "card-left-mid",
+        "type": "image",
+        "src": "/images/hero/card2.svg",
+        "label": "Card Left Mid",
+        "x": -247,
+        "y": 152,
+        "width": 300,
+        "scale": 0.95,
+        "rotate": -8,
+        "rotateX": 0,
+        "rotateY": 0,
+        "opacity": 1,
+        "zIndex": 40
+    },
+    {
+        "id": "card-right-mid",
+        "type": "image",
+        "src": "/images/hero/card4.svg",
+        "label": "Card Right Mid",
+        "x": 234,
+        "y": 173,
+        "width": 300,
+        "scale": 0.95,
+        "rotate": 8,
+        "rotateX": 0,
+        "rotateY": 0,
+        "opacity": 1,
+        "zIndex": 40
+    },
+    {
+        "id": "card-left-back",
+        "type": "image",
+        "src": "/images/hero/card1.svg",
+        "label": "Card Left Back",
+        "x": -356,
+        "y": 174,
+        "width": 250,
+        "scale": 0.9,
+        "rotate": -15,
+        "rotateX": 0,
+        "rotateY": 0,
+        "opacity": 0.8,
+        "zIndex": 30
+    },
+    {
+        "id": "card-right-back",
+        "type": "image",
+        "src": "/images/hero/card5.svg",
+        "label": "Card Right Back",
+        "x": 409,
+        "y": 254,
+        "width": 250,
+        "scale": 0.9,
+        "rotate": 15,
+        "rotateX": 0,
+        "rotateY": 0,
+        "opacity": 0.8,
+        "zIndex": 30
+    }
+]

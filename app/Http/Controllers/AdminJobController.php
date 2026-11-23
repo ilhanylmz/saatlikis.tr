@@ -382,7 +382,7 @@ class AdminJobController extends Controller
             // Test API connection
             $response = \Illuminate\Support\Facades\Http::timeout(10)
                 ->withHeaders($headers)
-                ->withoutVerifying() // SSL sertifika doğrulamasını atla
+                 // SSL sertifika doğrulamasını atla
                 ->get($validated['api_endpoint']);
 
             if ($response->successful()) {

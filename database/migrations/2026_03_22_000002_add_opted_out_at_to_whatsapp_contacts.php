@@ -1,0 +1,22 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('whatsapp_contacts', function (Blueprint $table) {
+            $table->timestamp('opted_out_at')->nullable()->after('is_opted_out');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('whatsapp_contacts', function (Blueprint $table) {
+            $table->dropColumn('opted_out_at');
+        });
+    }
+};

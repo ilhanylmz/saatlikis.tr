@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { router, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import {
     ChevronDown,
     ArrowRight,
@@ -80,50 +80,73 @@ const QuickPicks = ({ categories = [] }) => {
     const [openIndex, setOpenIndex] = useState(0);
 
     const cities = [
-        "İstanbul", "Ankara", "İzmir", "Bursa", "Antalya",
-        "Kocaeli", "Adana", "Gaziantep", "Konya", "Mersin",
-        "Samsun", "Eskişehir", "Denizli", "Sakarya", "Kayseri"
+        { name: "İstanbul", slug: "istanbul" },
+        { name: "Ankara", slug: "ankara" },
+        { name: "İzmir", slug: "izmir" },
+        { name: "Bursa", slug: "bursa" },
+        { name: "Antalya", slug: "antalya" },
+        { name: "Kocaeli", slug: "kocaeli" },
+        { name: "Adana", slug: "adana" },
+        { name: "Gaziantep", slug: "gaziantep" },
+        { name: "Konya", slug: "konya" },
+        { name: "Mersin", slug: "mersin" },
+        { name: "Samsun", slug: "samsun" },
+        { name: "Eskişehir", slug: "eskisehir" },
+        { name: "Denizli", slug: "denizli" },
+        { name: "Sakarya", slug: "sakarya" },
+        { name: "Kayseri", slug: "kayseri" }
     ];
 
     const sectors = [
-        { label: "Restoran & Cafe", value: "restaurant" },
-        { label: "Depo & Lojistik", value: "warehouse" },
-        { label: "Kurye & Dağıtım", value: "delivery" },
-        { label: "Mağaza & Satış", value: "retail" },
-        { label: "Etkinlik & Fuar", value: "event" },
-        { label: "Gıda & Mutfak", value: "food" },
-        { label: "Konaklama & Turizm", value: "hospitality" },
-        { label: "Ofis & Yönetim", value: "office" },
-        { label: "Temizlik", value: "cleaning" },
-        { label: "İnşaat", value: "construction" },
-        { label: "Eğitim", value: "education" },
-        { label: "Hizmet Kesimi", value: "service" }
+        { label: "Restoran & Cafe", slug: "restoran" },
+        { label: "Depo & Lojistik", slug: "depo-lojistik" },
+        { label: "Kurye & Dağıtım", slug: "kurye-dagitim" },
+        { label: "Mağaza & Satış", slug: "magaza-satis" },
+        { label: "Etkinlik & Fuar", slug: "etkinlik-fuar" },
+        { label: "Gıda & Mutfak", slug: "gida-mutfak" },
+        { label: "Konaklama & Turizm", slug: "konaklama-turizm" },
+        { label: "Ofis & Yönetim", slug: "ofis-yonetim" },
+        { label: "Temizlik", slug: "temizlik" },
+        { label: "İnşaat", slug: "insaat" },
+        { label: "Eğitim", slug: "egitim" },
+        { label: "Hizmet Kesimi", slug: "hizmet" }
     ];
 
     const positions = [
-        "Garson", "Motorlu Kurye", "Kasa Sorumlusu", "Karşılama Hostesi",
-        "Saha Elemanı", "Vale Park", "Kat Hizmetleri", "Depo Görevlisi",
-        "Reyon Görevlisi", "Mutfak Komisi", "Bulaşık Yetkilisi",
-        "Promotör", "Temizlik Görevlisi", "Şoför", "Güvenlik Elemanı"
+        { name: "Garson", slug: "garson" },
+        { name: "Motorlu Kurye", slug: "motorlu-kurye" },
+        { name: "Kasa Sorumlusu", slug: "kasa-sorumlusu" },
+        { name: "Karşılama Hostesi", slug: "karsilama-hostesi" },
+        { name: "Saha Elemanı", slug: "saha-elemani" },
+        { name: "Vale Park", slug: "vale-park" },
+        { name: "Kat Hizmetleri", slug: "kat-hizmetleri" },
+        { name: "Depo Görevlisi", slug: "depo-gorevlisi" },
+        { name: "Reyon Görevlisi", slug: "reyon-gorevlisi" },
+        { name: "Mutfak Komisi", slug: "mutfak-komisi" },
+        { name: "Bulaşık Yetkilisi", slug: "bulasik-yetkilisi" },
+        { name: "Promotör", slug: "promotor" },
+        { name: "Temizlik Görevlisi", slug: "temizlik-gorevlisi" },
+        { name: "Şoför", slug: "sofor" },
+        { name: "Güvenlik Elemanı", slug: "guvenlik-elemani" }
     ];
 
     const districts = [
-        "Şişli", "Çankaya", "Bornova", "Kadıköy", "Muratpaşa",
-        "Bakırköy", "Konak", "Nilüfer", "Beşiktaş", "Kepez",
-        "Esenyurt", "Gebze", "Sarıyer", "Ataşehir", "Üsküdar"
+        { name: "Şişli", slug: "sisli", city: "istanbul" },
+        { name: "Çankaya", slug: "cankaya", city: "ankara" },
+        { name: "Bornova", slug: "bornova", city: "izmir" },
+        { name: "Kadıköy", slug: "kadikoy", city: "istanbul" },
+        { name: "Muratpaşa", slug: "muratpasa", city: "antalya" },
+        { name: "Bakırköy", slug: "bakirkoy", city: "istanbul" },
+        { name: "Konak", slug: "konak", city: "izmir" },
+        { name: "Nilüfer", slug: "nilufer", city: "bursa" },
+        { name: "Beşiktaş", slug: "besiktas", city: "istanbul" },
+        { name: "Kepez", slug: "kepez", city: "antalya" },
+        { name: "Esenyurt", slug: "esenyurt", city: "istanbul" },
+        { name: "Gebze", slug: "gebze", city: "kocaeli" },
+        { name: "Sarıyer", slug: "sariyer", city: "istanbul" },
+        { name: "Ataşehir", slug: "atasehir", city: "istanbul" },
+        { name: "Üsküdar", slug: "uskudar", city: "istanbul" }
     ];
-
-    const handleCategoryClick = (value) => {
-        router.get('/ilanlar', { category: value });
-    };
-
-    const handleLocationClick = (loc) => {
-        router.get('/ilanlar', { city: loc });
-    };
-
-    const handleSearchClick = (search) => {
-        router.get('/ilanlar', { search: search });
-    };
 
     return (
         <section className="py-24 px-6 bg-white font-jakarta">
@@ -152,14 +175,14 @@ const QuickPicks = ({ categories = [] }) => {
                         onClick={() => setOpenIndex(openIndex === 0 ? -1 : 0)}
                     >
                         {cities.map((item) => (
-                            <button
-                                key={item}
-                                onClick={() => handleLocationClick(item)}
+                            <Link
+                                key={item.slug}
+                                href={`/${item.slug}-is-ilanlari`}
                                 className="text-[14px] font-bold text-slate-500 hover:text-orange-600 transition-colors flex items-center gap-2 group/item"
                             >
                                 <div className="w-1.5 h-1.5 rounded-full bg-slate-200 group-hover/item:bg-orange-500 transition-colors shrink-0" />
-                                <span className="truncate">{item} İş İlanları</span>
-                            </button>
+                                <span className="truncate">{item.name} İş İlanları</span>
+                            </Link>
                         ))}
                     </AccordionItem>
 
@@ -171,14 +194,14 @@ const QuickPicks = ({ categories = [] }) => {
                         onClick={() => setOpenIndex(openIndex === 1 ? -1 : 1)}
                     >
                         {sectors.map((item) => (
-                            <button
-                                key={item.value}
-                                onClick={() => handleCategoryClick(item.value)}
+                            <Link
+                                key={item.slug}
+                                href={`/${item.slug}-ilanlari`}
                                 className="text-[14px] font-bold text-slate-500 hover:text-orange-600 transition-colors flex items-center gap-2 group/item"
                             >
                                 <div className="w-1.5 h-1.5 rounded-full bg-slate-200 group-hover/item:bg-orange-500 transition-colors shrink-0" />
                                 <span className="truncate">{item.label}</span>
-                            </button>
+                            </Link>
                         ))}
                     </AccordionItem>
 
@@ -190,14 +213,14 @@ const QuickPicks = ({ categories = [] }) => {
                         onClick={() => setOpenIndex(openIndex === 2 ? -1 : 2)}
                     >
                         {positions.map((item) => (
-                            <button
-                                key={item}
-                                onClick={() => handleSearchClick(item)}
+                            <Link
+                                key={item.slug}
+                                href={`/pozisyon/${item.slug}`}
                                 className="text-[14px] font-bold text-slate-500 hover:text-orange-600 transition-colors flex items-center gap-2 group/item"
                             >
                                 <div className="w-1.5 h-1.5 rounded-full bg-slate-200 group-hover/item:bg-orange-500 transition-colors shrink-0" />
-                                <span className="truncate">{item} İlanları</span>
-                            </button>
+                                <span className="truncate">{item.name} İlanları</span>
+                            </Link>
                         ))}
                     </AccordionItem>
 
@@ -209,14 +232,14 @@ const QuickPicks = ({ categories = [] }) => {
                         onClick={() => setOpenIndex(openIndex === 3 ? -1 : 3)}
                     >
                         {districts.map((item) => (
-                            <button
-                                key={item}
-                                onClick={() => handleSearchClick(item)} // Districts use search as they are not in city_name but title/employer
+                            <Link
+                                key={item.slug}
+                                href={`/${item.city}-is-ilanlari/${item.slug}-ilcesi`}
                                 className="text-[14px] font-bold text-slate-500 hover:text-orange-600 transition-colors flex items-center gap-2 group/item"
                             >
                                 <div className="w-1.5 h-1.5 rounded-full bg-slate-200 group-hover/item:bg-orange-500 transition-colors shrink-0" />
-                                <span className="truncate">{item} İş Fırsatları</span>
-                            </button>
+                                <span className="truncate">{item.name} İş Fırsatları</span>
+                            </Link>
                         ))}
                     </AccordionItem>
                 </div>

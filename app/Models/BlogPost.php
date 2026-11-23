@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class BlogPost extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'title', 'slug', 'content', 'excerpt', 'image', 'og_image',
@@ -155,8 +156,17 @@ class BlogPost extends Model
         return max(1, $minutes); // En az 1 dakika
     }
 
-    public function incrementViews()
+    public function incrementViews($ip = null)
     {
+        // Aynı IP 1 saat içinde tekrar sayılmaz
+        if ($ip) {
+            $cacheKey = "blog_view_{$this->id}_{$ip}";
+            if (\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+                return;
+            }
+            \Illuminate\Support\Facades\Cache::put($cacheKey, true, 3600);
+        }
+
         $this->increment('views');
     }
 

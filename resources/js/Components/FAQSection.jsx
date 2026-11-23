@@ -69,31 +69,8 @@ const FAQItem = ({ faq, isOpen, toggle }) => {
 const FAQSection = ({ faqs = [] }) => {
     const [openIndex, setOpenIndex] = useState(0);
 
-    // Fallback to static data if no FAQs from database
-    const defaultFaqs = [
-        {
-            question: "Saatlik İş tam olarak nedir?",
-            answer: "Saatlik İş; işverenlerin belirli saat aralıkları için ilan açabildiği, iş arayanların ise konumuna ve müsaitliğine göre bu ilanlara başvurabildiği saatlik iş ilan platformudur."
-        },
-        {
-            question: "İşveren olarak nasıl ilan verebilirim?",
-            answer: "Ücretsiz hesap oluşturduktan sonra İlan Ver butonuna tıklayarak ilanınızı kolayca oluşturabilirsiniz. İlan oluştururken; iş tanımı, tarih, saat aralığı, ücret ve konum bilgilerini girmeniz yeterlidir. Oluşturulan ilanlar, editör onayından geçtikten sonra yayına alınır ve iş arayanların başvurusuna açılır."
-        },
-        {
-            question: "İş arayanlar nasıl başvuru yapar?",
-            answer: "İş arayanlar ücretsiz üye olur, konumuna en yakın ilanları görüntüler ve uygun olanlara tek tıkla başvuru yapar."
-        },
-        {
-            question: "Üyelik ücretsiz mi?",
-            answer: "İş arayanlar için platform tamamen ücretsizdir. İşverenler için ise farklı ihtiyaçlara yönelik ilan ve görünürlük seçenekleri sunulur."
-        },
-        {
-            question: "Saatlik İş kimler için uygundur?",
-            answer: "Belirli saatlerde iş gücüne ihtiyaç duyan veya esnek çalışmak isteyen herkes için uygundur."
-        }
-    ];
-
-    const displayFaqs = faqs.length > 0 ? faqs : defaultFaqs;
+    // Use FAQs from database, no fallback
+    const displayFaqs = Array.isArray(faqs) ? faqs : [];
 
     return (
         <section className="pt-16 md:pt-24 pb-0 px-4 md:px-6 bg-[#FCFCFD] font-jakarta overflow-x-hidden">
@@ -118,21 +95,28 @@ const FAQSection = ({ faqs = [] }) => {
                 </div>
 
                 {/* FAQ List */}
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="bg-white rounded-[32px] p-8 md:p-10 shadow-xl shadow-slate-200/50 border border-slate-100"
-                >
-                    {displayFaqs.map((faq, index) => (
-                        <FAQItem
-                            key={index}
-                            faq={faq}
-                            isOpen={openIndex === index}
-                            toggle={() => setOpenIndex(openIndex === index ? -1 : index)}
-                        />
-                    ))}
-                </motion.div>
+                {displayFaqs.length > 0 ? (
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="bg-white rounded-[32px] p-8 md:p-10 shadow-xl shadow-slate-200/50 border border-slate-100"
+                    >
+                        {displayFaqs.map((faq, index) => (
+                            <FAQItem
+                                key={faq.id || index}
+                                faq={faq}
+                                isOpen={openIndex === index}
+                                toggle={() => setOpenIndex(openIndex === index ? -1 : index)}
+                            />
+                        ))}
+                    </motion.div>
+                ) : (
+                    <div className="bg-white rounded-[32px] p-12 text-center shadow-xl shadow-slate-200/50 border border-slate-100">
+                        <HelpCircle className="w-16 h-16 mx-auto mb-4 text-slate-300" />
+                        <p className="text-slate-500 text-lg font-medium">Henüz soru eklenmemiş</p>
+                    </div>
+                )}
 
                 {/* Bottom Note */}
                 <div className="text-center mt-12">

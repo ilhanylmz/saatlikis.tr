@@ -1,6 +1,6 @@
 openapi: 3.0.0
 info:
-  title: Saatlikİş API
+  title: Saatlik İş API
   description: Türkiye'nin Saatlik İş Platformu API dökümantasyonu.
   version: 1.0.0
 servers:

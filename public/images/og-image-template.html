@@ -3,88 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            margin: 0;
-            padding: 0;
             width: 1200px;
             height: 630px;
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #FF5A3C 0%, #E11D48 100%);
+            font-family: -apple-system, 'Segoe UI', sans-serif;
+            background: #0F172A;
             display: flex;
-            align-items: center;
-            justify-content: center;
             position: relative;
             overflow: hidden;
         }
-        .pattern {
+        .bg-glow {
             position: absolute;
-            width: 100%;
-            height: 100%;
-            opacity: 0.1;
-            background-image: 
-                repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,255,255,.1) 35px, rgba(255,255,255,.1) 70px);
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+        }
+        .glow-1 { top: -200px; right: -100px; background: #EA580C; }
+        .glow-2 { bottom: -300px; left: -100px; background: #F97316; opacity: 0.2; }
+        .glow-3 { top: 50%; left: 50%; transform: translate(-50%, -50%); background: #EA580C; opacity: 0.08; width: 800px; height: 400px; }
+        .grid-pattern {
+            position: absolute; inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
         }
         .content {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            color: white;
-            padding: 60px;
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 80px 90px;
+            width: 100%; height: 100%;
         }
-        .logo {
-            font-size: 120px;
-            font-weight: 900;
+        .top-bar {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 40px;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #EA580C; }
+        .top-label {
+            font-size: 14px; font-weight: 800; letter-spacing: 4px;
+            text-transform: uppercase; color: #EA580C;
+        }
+        .brand {
+            font-size: 96px; font-weight: 900; color: white;
+            letter-spacing: -3px; line-height: 1;
             margin-bottom: 20px;
-            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
         }
+        .brand span { color: #EA580C; }
         .tagline {
-            font-size: 48px;
-            font-weight: 700;
-            margin-bottom: 30px;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            font-size: 36px; font-weight: 700; color: rgba(255,255,255,0.6);
+            letter-spacing: -0.5px; line-height: 1.3;
+            max-width: 700px;
         }
-        .description {
-            font-size: 32px;
-            font-weight: 400;
-            opacity: 0.95;
-            max-width: 900px;
-            margin: 0 auto;
-            line-height: 1.4;
+        .tagline em { color: #F97316; font-style: normal; }
+        .bottom-bar {
+            position: absolute; bottom: 60px; left: 90px; right: 90px;
+            display: flex; align-items: center; justify-content: space-between;
         }
-        .badge {
-            position: absolute;
-            top: 40px;
-            right: 40px;
-            background: rgba(255,255,255,0.2);
-            backdrop-filter: blur(10px);
-            padding: 15px 30px;
-            border-radius: 50px;
-            font-size: 24px;
-            font-weight: 700;
-            border: 2px solid rgba(255,255,255,0.3);
+        .url {
+            font-size: 20px; font-weight: 700; color: rgba(255,255,255,0.3);
+            letter-spacing: 1px;
+        }
+        .stats {
+            display: flex; gap: 40px;
+        }
+        .stat {
+            text-align: right;
+        }
+        .stat-value {
+            font-size: 28px; font-weight: 900; color: white;
+        }
+        .stat-label {
+            font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.3);
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+        .accent-line {
+            position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+            background: linear-gradient(to bottom, #EA580C, #F97316, transparent);
         }
     </style>
 </head>
 <body>
-    <div class="pattern"></div>
-    <div class="badge">🚀 Yeni Nesil Platform</div>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-glow glow-3"></div>
+    <div class="grid-pattern"></div>
+    <div class="accent-line"></div>
     <div class="content">
-        <div class="logo">Saatlik<span style="font-weight: 400;">İş</span></div>
-        <div class="tagline">Türkiye'nin Part-Time İş Platformu</div>
-        <div class="description">
-            Saatlik iş arayanlar ve işverenler için<br>
-            hızlı, güvenli ve kolay iş bulma deneyimi
+        <div class="top-bar">
+            <div class="dot"></div>
+            <div class="top-label">Türkiye'nin #1 Platformu</div>
+        </div>
+        <div class="brand">Saatlik <span>İş</span></div>
+        <div class="tagline">
+            <em>Part-time</em> ve saatlik iş ilanlarında<br>
+            Türkiye'nin en büyük platformu
+        </div>
+    </div>
+    <div class="bottom-bar">
+        <div class="url">saatlikis.tr</div>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">2.500+</div>
+                <div class="stat-label">Aktif İlan</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">81 İl</div>
+                <div class="stat-label">Türkiye Geneli</div>
+            </div>
         </div>
     </div>
 </body>
 </html>
-
-<!-- 
-KULLANIM:
-1. Bu HTML'i tarayıcıda aç
-2. Tam ekran yap (1200x630)
-3. Screenshot al veya:
-   - Chrome DevTools > Capture Screenshot
-   - Veya online tool: https://www.screenshotmachine.com/
-4. og-default.jpg olarak kaydet
--->

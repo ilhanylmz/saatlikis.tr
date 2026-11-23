@@ -2,44 +2,59 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Faq;
+use Illuminate\Database\Seeder;
 
 class FaqSeeder extends Seeder
 {
     public function run(): void
     {
+        // Mevcut FAQ'ları temizle
+        Faq::truncate();
+
         $faqs = [
             [
-                'question' => 'Saatlik İş tam olarak nedir?',
-                'answer' => 'Saatlik İş; işverenlerin belirli saat aralıkları için ilan açabildiği, iş arayanların ise konumuna ve müsaitliğine göre bu ilanlara başvurabildiği saatlik iş ilan platformudur.',
+                'question' => 'Saatlikİş.tr nedir?',
+                'answer' => 'Saatlikİş.tr, saatlik, günlük ve part-time iş ilanlarını bir araya getiren Türkiye\'nin yeni nesil iş platformudur. Kısa süreli personel ihtiyacı olan işletmeler ile ek gelir arayan bireyleri hızlı ve güvenli şekilde buluşturur. İŞKUR onaylı Özel İstihdam Bürosu\'dur.',
+                'category' => 'Genel',
+                'is_active' => true,
                 'order' => 1,
-                'is_active' => true
             ],
             [
-                'question' => 'İşveren olarak nasıl ilan verebilirim?',
-                'answer' => 'Ücretsiz hesap oluşturduktan sonra İlan Ver butonuna tıklayarak ilanınızı kolayca oluşturabilirsiniz. İlan oluştururken; iş tanımı, tarih, saat aralığı, ücret ve konum bilgilerini girmeniz yeterlidir. Oluşturulan ilanlar, editör onayından geçtikten sonra yayına alınır ve iş arayanların başvurusuna açılır.',
+                'question' => 'İş arayanlardan ücret alınıyor mu?',
+                'answer' => 'Hayır. 4904 sayılı Kanun gereği iş arayanlardan hiçbir ücret alınmaz. Platform tamamen ücretsizdir.',
+                'category' => 'Genel',
+                'is_active' => true,
                 'order' => 2,
-                'is_active' => true
             ],
             [
-                'question' => 'İş arayanlar nasıl başvuru yapar?',
-                'answer' => 'İş arayanlar ücretsiz üye olur, konumuna en yakın ilanları görüntüler ve uygun olanlara tek tıkla başvuru yapar.',
+                'question' => 'Nasıl iş bulurum ve başvuruda bulunurum?',
+                'answer' => "Mobil uygulamayı veya web sitesini indirin/kayıt olun.\nKonumunuzu açın ve yakınınızdaki ilanları görün.\nBeğendiğiniz ilana \"Başvur\" butonuyla anında başvurun.\nİşveren kabul ederse mesajlaşma başlar.",
+                'category' => 'İş Arayanlar',
+                'is_active' => true,
                 'order' => 3,
-                'is_active' => true
             ],
             [
-                'question' => 'Üyelik ücretsiz mi?',
-                'answer' => 'İş arayanlar için platform tamamen ücretsizdir. İşverenler için ise farklı ihtiyaçlara yönelik ilan ve görünürlük seçenekleri sunulur.',
+                'question' => 'Hangi tür işler var?',
+                'answer' => 'Temizlik (ev/ofis), kurye, bulaşıkçı, garson, depo elemanı, organizasyon/staj, bakım, etkinlik host/hostes, kısa süreli ofis işleri ve daha fazlası.',
+                'category' => 'İş Arayanlar',
+                'is_active' => true,
                 'order' => 4,
-                'is_active' => true
             ],
             [
-                'question' => 'Saatlik İş kimler için uygundur?',
-                'answer' => 'Belirli saatlerde iş gücüne ihtiyaç duyan veya esnek çalışmak isteyen herkes için uygundur.',
+                'question' => 'İlan vermek ücretsiz mi?',
+                'answer' => 'Evet, ilk ilan tamamen ücretsizdir. Sonraki ilanlar için panelden fiyatlandırma bilgisine ulaşabilirsiniz.',
+                'category' => 'İşverenler',
+                'is_active' => true,
                 'order' => 5,
-                'is_active' => true
-            ]
+            ],
+            [
+                'question' => 'İlanı nasıl veririm ve ne kadar sürede personel bulurum?',
+                'answer' => "Panelden \"Hemen İlan Verin\" butonuna tıklayın. Yapay zeka size ilan metni önerir. Yayınladıktan sonra başvurular anında gelir. Ortalama eşleşme süresi 5 dakikanın altındadır.",
+                'category' => 'İşverenler',
+                'is_active' => true,
+                'order' => 6,
+            ],
         ];
 
         foreach ($faqs as $faq) {

@@ -43,7 +43,9 @@ export default function Register() {
             title={step === 1 ? "Hemen Aramıza Katılın" : "Neredesiniz?"}
             subtitle={step === 1 ? "Bilgilerinizi girerek en uygun saatlik işleri keşfetmeye başlayın." : "Size en yakın işleri gösterebilmemiz için konum bilgilerinizi girin."}
         >
-            <Head title="Kayıt Ol" />
+            <Head title="Kayıt Ol">
+                <meta name="robots" content="noindex,nofollow" />
+            </Head>
 
             {/* Progress Bars */}
             <div className="flex gap-2 mb-12">
@@ -115,9 +117,10 @@ export default function Register() {
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
+                                aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
                                 className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                             >
-                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
                             </button>
                             <InputError message={errors.password} className="mt-2" />
                         </div>

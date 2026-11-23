@@ -1,15 +1,18 @@
 import React from 'react';
 import LegalLayout from '@/Components/LegalLayout';
-import { Head } from '@inertiajs/react';
 import { ShieldCheckIcon, LockClosedIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
 export default function SSLSertifikasi() {
     return (
-        <LegalLayout>
-            <Head>
-                <title>SSL Sertifikası ve Güvenlik - Saatlikİş</title>
-                <meta name="description" content="Saatlikİş SSL sertifikası ve güvenlik bilgileri" />
-            </Head>
+        <LegalLayout
+            title="SSL Sertifikası ve Güvenlik"
+            subtitle="Güvenlik Bilgilendirmesi"
+            seoTitle="SSL Sertifikası ve Güvenlik | Saatlik İş"
+            seoDescription="Saatlik İş 256-bit SSL şifreleme ile korunmaktadır. Güvenlik önlemlerimiz, veri koruma standartlarımız ve ödeme güvenliği hakkında bilgi edinin."
+            canonical="/ssl-sertifikasi"
+            activePage="ssl"
+            noIndex={true}
+        >
 
             <div className="max-w-4xl mx-auto px-4 py-12">
                 <div className="text-center mb-12">
@@ -207,7 +210,7 @@ export default function SSLSertifikasi() {
                             lütfen derhal bizimle iletişime geçin:
                         </p>
                         <div className="bg-red-50 border-l-4 border-red-500 p-4 mt-4">
-                            <p><strong>Güvenlik Ekibi:</strong> security@saatlikis.com</p>
+                            <p><strong>Güvenlik Ekibi:</strong> security@saatlikis.tr</p>
                             <p className="mt-2 text-sm text-gray-600">
                                 Güvenlik raporlarınız 24 saat içinde değerlendirilir ve gerekli aksiyonlar alınır.
                             </p>

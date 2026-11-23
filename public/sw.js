@@ -1,4 +1,4 @@
-// Service Worker for Saatlikİş PWA
+// Service Worker for Saatlik İş PWA
 const CACHE_NAME = 'saatlikis-v4'; // Version updated to force refresh
 const urlsToCache = [
   '/',
@@ -111,7 +111,7 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification('Saatlikİş', options)
+    self.registration.showNotification('Saatlik İş', options)
   );
 });
 

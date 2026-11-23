@@ -21,27 +21,31 @@ class AdminAnalyticsController extends Controller
             return Redirect::route('admin.login');
         }
 
-        $period = $request->get('period', '7days');
-        $startDate = $this->getStartDate($period);
+        $range = $request->input('range', '7d');
+        $startDate = $this->getStartDate($range);
 
-        // Page Views Over Time
-        $pageViews = AnalyticsEvent::where('event_type', 'page_view')
+        // 1. Page View Trend (Group by Date)
+        // Fix: Use raw date expression for grouping to satisfy full_group_by
+        $pageViews = AnalyticsEvent::select(
+            DB::raw('DATE(created_at) as date'),
+            DB::raw('count(*) as count')
+        )
+            ->where('event_type', 'page_view')
             ->where('created_at', '>=', $startDate)
-            ->select(DB::raw('DATE(created_at) as date'), DB::raw('count(*) as count'))
-            ->groupBy('date')
-            ->orderBy('date')
+            ->groupBy(DB::raw('DATE(created_at)'))
+            ->orderBy('date', 'asc')
             ->get();
 
-        // Top Pages
-        $topPages = AnalyticsEvent::where('event_type', 'page_view')
+        // 2. Top Visited Pages
+        $topPages = AnalyticsEvent::select('page_path', DB::raw('count(*) as count'))
+            ->where('event_type', 'page_view')
             ->where('created_at', '>=', $startDate)
-            ->select('page_path', DB::raw('count(*) as views'))
             ->groupBy('page_path')
-            ->orderByDesc('views')
+            ->orderByDesc('count')
             ->limit(10)
             ->get();
 
-        // Device Stats
+        // 3. Device Statistics
         $deviceStats = [
             'mobile' => AnalyticsEvent::where('event_type', 'page_view')
                 ->where('created_at', '>=', $startDate)
@@ -58,85 +62,87 @@ class AdminAnalyticsController extends Controller
                 ->count(),
         ];
 
-        // Popular Searches
-        $popularSearches = AnalyticsEvent::where('event_type', 'search')
-            ->where('created_at', '>=', $startDate)
+        // 4. Popular Searches
+        $popularSearches = AnalyticsEvent::select('search_term', DB::raw('count(*) as count'))
+            ->where('event_type', 'search')
             ->whereNotNull('search_term')
-            ->select('search_term', DB::raw('count(*) as count'))
+            ->where('search_term', '!=', '')
+            ->where('created_at', '>=', $startDate)
             ->groupBy('search_term')
             ->orderByDesc('count')
             ->limit(10)
             ->get();
 
-        // Blog Performance
-        $blogStats = [
-            'total' => BlogPost::count(),
-            'published' => BlogPost::where('is_published', true)->count(),
-            'views' => BlogPost::sum('views'),
-            'top_posts' => BlogPost::where('is_published', true)
-                ->orderByDesc('views')
-                ->limit(5)
-                ->get(['id', 'title', 'views', 'published_at']),
-        ];
+        // 5. Blog & Job Interaction
+        $blogViews = AnalyticsEvent::where('event_type', 'view_blog')
+             ->where('created_at', '>=', $startDate)
+             ->count();
 
-        // Job Stats
-        $jobStats = [
-            'total' => JobListing::count(),
-            'active' => JobListing::where('is_active', true)->count(),
-            'recent' => JobListing::where('created_at', '>=', $startDate)->count(),
-        ];
+        $jobViews = AnalyticsEvent::where('event_type', 'view_job')
+             ->where('created_at', '>=', $startDate)
+             ->count();
 
-        // Newsletter Growth
-        $newsletterGrowth = NewsletterSubscriber::where('created_at', '>=', $startDate)
-            ->select(DB::raw('DATE(created_at) as date'), DB::raw('count(*) as count'))
-            ->groupBy('date')
-            ->orderBy('date')
-            ->get();
-
-        // Contact Messages
-        $messageStats = [
-            'total' => ContactMessage::where('created_at', '>=', $startDate)->count(),
-            'unread' => ContactMessage::whereNull('read_at')->count(),
-            'replied' => ContactMessage::whereNotNull('replied_at')->count(),
-        ];
-
-        // Hourly Activity (Last 24 hours)
-        $hourlyActivity = AnalyticsEvent::where('event_type', 'page_view')
-            ->where('created_at', '>=', Carbon::now()->subDay())
-            ->select(DB::raw('HOUR(created_at) as hour'), DB::raw('count(*) as count'))
-            ->groupBy('hour')
-            ->orderBy('hour')
-            ->get();
-
-        // Unique Visitors (by IP)
-        $uniqueVisitors = AnalyticsEvent::where('event_type', 'page_view')
+        // 6. Newsletter Growth
+        $newsletterGrowth = NewsletterSubscriber::select(
+            DB::raw('DATE(created_at) as date'),
+            DB::raw('count(*) as count')
+        )
             ->where('created_at', '>=', $startDate)
-            ->distinct('ip_address')
-            ->count('ip_address');
+            ->groupBy(DB::raw('DATE(created_at)'))
+            ->orderBy('date', 'asc')
+            ->get();
+
+        // 7. Message Stats (group by month since no subject column)
+        $messageStats = ContactMessage::select(
+            DB::raw('DATE(created_at) as date'),
+            DB::raw('count(*) as count')
+        )
+             ->where('created_at', '>=', $startDate)
+             ->groupBy(DB::raw('DATE(created_at)'))
+             ->orderBy('date', 'asc')
+             ->get();
+
+        // 8. Hourly Activity Heatmap
+        // Fix: Use raw hour expression for grouping
+        $hourlyActivity = AnalyticsEvent::select(
+            DB::raw('HOUR(created_at) as hour'),
+            DB::raw('count(*) as count')
+        )
+            ->where('created_at', '>=', $startDate)
+            ->groupBy(DB::raw('HOUR(created_at)'))
+            ->orderBy('hour', 'asc')
+            ->get();
+
+        // 9. Unique Visitors
+        $uniqueVisitors = AnalyticsEvent::where('created_at', '>=', $startDate)
+            ->distinct('session_id')
+            ->count('session_id');
 
         return Inertia::render('Admin/Analytics/Advanced', [
-            'period' => $period,
             'pageViews' => $pageViews,
             'topPages' => $topPages,
             'deviceStats' => $deviceStats,
             'popularSearches' => $popularSearches,
-            'blogStats' => $blogStats,
-            'jobStats' => $jobStats,
+            'contentStats' => [
+                'blog_views' => $blogViews,
+                'job_views' => $jobViews
+            ],
             'newsletterGrowth' => $newsletterGrowth,
             'messageStats' => $messageStats,
             'hourlyActivity' => $hourlyActivity,
             'uniqueVisitors' => $uniqueVisitors,
-            'totalPageViews' => $pageViews->sum('count'),
+            'dateRange' => request('range', '7d')
         ]);
     }
 
-    private function getStartDate($period)
+    private function getStartDate($period = '7d')
     {
         return match ($period) {
-            'today' => Carbon::today(),
-            '7days' => Carbon::now()->subDays(7),
-            '30days' => Carbon::now()->subDays(30),
-            '90days' => Carbon::now()->subDays(90),
+            'today', '1d' => Carbon::today(),
+            '7d' => Carbon::now()->subDays(7),
+            '30d' => Carbon::now()->subDays(30),
+            '90d' => Carbon::now()->subDays(90),
+            'all' => Carbon::now()->subYears(5),
             default => Carbon::now()->subDays(7),
         };
     }

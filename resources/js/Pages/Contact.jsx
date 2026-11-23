@@ -65,7 +65,7 @@ export default function Contact() {
                 }, 3000);
             },
             onError: (errors) => {
-                console.error('Form errors:', errors);
+                // Form validation errors handled by Inertia
             }
         });
     };
@@ -76,8 +76,8 @@ export default function Contact() {
             title: "E-Posta Hattı",
             desc: "Kurumsal iş birlikleri ve destek talepleriniz için bize yazın.",
             link: {
-                name: settings.contact_email || "info@saatlikis.tr",
-                href: `mailto:${settings.contact_email || "info@saatlikis.tr"}`
+                name: settings.contact_email || "bilgi@saatlikis.tr",
+                href: `mailto:${settings.contact_email || "bilgi@saatlikis.tr"}`
             },
         },
         {
@@ -103,9 +103,11 @@ export default function Contact() {
     return (
         <div className="min-h-screen bg-[#F8FAFC] font-jakarta antialiased selection:bg-orange-100 selection:text-orange-900 overflow-x-hidden">
             <SEOHead
-                title="Bize Ulaşın"
-                description="Sorularınız, önerileriniz veya iş birlikleri için bizimle iletişime geçin. Saatlik İş ekibi size yardımcı olmaktan memnuniyet duyar."
+                title="Bize Ulaşın | Saatlik İş İletişim"
+                description="Saatlik İş ile iletişime geçin. Sorularınız, önerileriniz veya iş birlikleri için ekibimiz size yardımcı olmaktan memnuniyet duyar."
                 canonical="/iletisim"
+                keywords="iletişim, saatlik iş iletişim, bize ulaşın, destek, müşteri hizmetleri"
+                organizationSchema={true}
                 breadcrumbs={[
                     { name: 'Ana Sayfa', url: '/' },
                     { name: 'Bize Ulaşın', url: '/iletisim' }
@@ -206,68 +208,83 @@ export default function Contact() {
 
                                             <div className="grid md:grid-cols-2 gap-4 md:gap-6">
                                                 <div className="space-y-1 md:space-y-1.5">
-                                                    <label className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Adınız</label>
+                                                    <label htmlFor="contact-first-name" className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Adınız</label>
                                                     <input
+                                                        id="contact-first-name"
                                                         type="text"
                                                         required
+                                                        aria-describedby={errors.first_name ? 'error-first-name' : undefined}
+                                                        aria-invalid={!!errors.first_name}
                                                         value={data.first_name}
                                                         onChange={(e) => setData('first_name', e.target.value)}
-                                                        placeholder="Ahmet"
+                                                        placeholder="Adınız"
                                                         className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-base"
                                                     />
-                                                    {errors.first_name && <p className="text-red-500 text-xs mt-1">{errors.first_name}</p>}
+                                                    {errors.first_name && <p id="error-first-name" role="alert" className="text-red-500 text-xs mt-1">{errors.first_name}</p>}
                                                 </div>
                                                 <div className="space-y-1 md:space-y-1.5">
-                                                    <label className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Soyadınız</label>
+                                                    <label htmlFor="contact-last-name" className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Soyadınız</label>
                                                     <input
+                                                        id="contact-last-name"
                                                         type="text"
                                                         required
+                                                        aria-describedby={errors.last_name ? 'error-last-name' : undefined}
+                                                        aria-invalid={!!errors.last_name}
                                                         value={data.last_name}
                                                         onChange={(e) => setData('last_name', e.target.value)}
-                                                        placeholder="Yılmaz"
+                                                        placeholder="Soyadınız"
                                                         className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-base"
                                                     />
-                                                    {errors.last_name && <p className="text-red-500 text-xs mt-1">{errors.last_name}</p>}
+                                                    {errors.last_name && <p id="error-last-name" role="alert" className="text-red-500 text-xs mt-1">{errors.last_name}</p>}
                                                 </div>
                                             </div>
 
                                             <div className="grid md:grid-cols-2 gap-4 md:gap-6">
                                                 <div className="space-y-1 md:space-y-1.5">
-                                                    <label className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">E-Posta Adresi</label>
+                                                    <label htmlFor="contact-email" className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">E-Posta Adresi</label>
                                                     <input
+                                                        id="contact-email"
                                                         type="email"
                                                         required
+                                                        aria-describedby={errors.email ? 'error-email' : undefined}
+                                                        aria-invalid={!!errors.email}
                                                         value={data.email}
                                                         onChange={(e) => setData('email', e.target.value)}
-                                                        placeholder="ahmet@sirket.com"
+                                                        placeholder="ornek@email.com"
                                                         className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-base"
                                                     />
-                                                    {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+                                                    {errors.email && <p id="error-email" role="alert" className="text-red-500 text-xs mt-1">{errors.email}</p>}
                                                 </div>
                                                 <div className="space-y-1 md:space-y-1.5">
-                                                    <label className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Telefon (Opsiyonel)</label>
+                                                    <label htmlFor="contact-phone" className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Telefon (Opsiyonel)</label>
                                                     <input
+                                                        id="contact-phone"
                                                         type="tel"
+                                                        aria-describedby={errors.phone ? 'error-phone' : undefined}
+                                                        aria-invalid={!!errors.phone}
                                                         value={data.phone}
                                                         onChange={(e) => setData('phone', e.target.value)}
-                                                        placeholder="0532 123 45 67"
+                                                        placeholder="0500 000 00 00"
                                                         className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl outline-none transition-all font-bold text-base"
                                                     />
-                                                    {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+                                                    {errors.phone && <p id="error-phone" role="alert" className="text-red-500 text-xs mt-1">{errors.phone}</p>}
                                                 </div>
                                             </div>
 
                                             <div className="space-y-1 md:space-y-1.5">
-                                                <label className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Mesajınız</label>
+                                                <label htmlFor="contact-message" className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Mesajınız</label>
                                                 <textarea
+                                                    id="contact-message"
                                                     required
                                                     rows={4}
+                                                    aria-describedby={errors.message ? 'error-message' : undefined}
+                                                    aria-invalid={!!errors.message}
                                                     value={data.message}
                                                     onChange={(e) => setData('message', e.target.value)}
                                                     placeholder="Nasıl yardımcı olabiliriz?"
                                                     className="w-full px-4 md:px-5 py-3 md:py-3.5 bg-slate-50 border-transparent border-2 focus:border-orange-500/20 focus:bg-white rounded-xl md:rounded-2xl outline-none transition-all font-bold text-base resize-none"
                                                 />
-                                                {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
+                                                {errors.message && <p id="error-message" role="alert" className="text-red-500 text-xs mt-1">{errors.message}</p>}
                                             </div>
 
                                             <button

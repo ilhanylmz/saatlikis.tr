@@ -47,6 +47,7 @@ export default function GizlilikPolitikasi() {
                 title="Gizlilik Politikası"
                 description="Gizliliğiniz bizim için önemlidir. Verilerinizin nasıl toplandığı, kullanıldığı ve korunduğu hakkında şeffaf bilgiler."
                 canonical="/gizlilik-politikasi"
+                noIndex={true}
             />
             <PremiumNavbar />
 
@@ -227,7 +228,7 @@ export default function GizlilikPolitikasi() {
                                 <div className="mt-12 p-8 rounded-[32px] bg-blue-50 border border-blue-100/50">
                                     <h4 className="font-black text-blue-950 mb-4">Başvuru Yöntemi</h4>
                                     <p className="text-sm font-bold text-blue-900/70 leading-relaxed">
-                                        Haklarınızı kullanmak için <Link href="/iletisim" className="text-blue-600 underline">iletişim sayfamızdan</Link> veya <strong>info@saatlikis.tr</strong> e-posta adresinden talepte bulunabilirsiniz. Talepleriniz en geç 30 gün içinde yanıtlanacaktır.
+                                        Haklarınızı kullanmak için <Link href="/iletisim" className="text-blue-600 underline">iletişim sayfamızdan</Link> veya <strong>bilgi@saatlikis.tr</strong> e-posta adresinden talepte bulunabilirsiniz. Talepleriniz en geç 30 gün içinde yanıtlanacaktır.
                                     </p>
                                 </div>
                             </PolicySection>

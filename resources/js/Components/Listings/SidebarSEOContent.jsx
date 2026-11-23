@@ -35,15 +35,18 @@ const SidebarSEOContent = ({ filters, availableCities = [] }) => {
                     Popüler Bölgeler
                 </h4>
                 <div className="flex flex-wrap gap-2">
-                    {availableCities.slice(0, 8).map(city => (
-                        <Link
-                            key={city}
-                            href={`/ilanlar?city=${city}`}
-                            className="px-3 py-1.5 bg-white border border-slate-100 rounded-xl text-[12px] font-bold text-slate-600 hover:border-orange-200 hover:text-orange-600 hover:shadow-lg hover:shadow-orange-500/5 transition-all"
-                        >
-                            {city}
-                        </Link>
-                    ))}
+                    {Array.isArray(availableCities) && availableCities
+                        .filter(city => city && city.hasJobs !== false)
+                        .slice(0, 8)
+                        .map(city => (
+                            <Link
+                                key={city.value || city.label || city}
+                                href={`/ilanlar?city=${city.value || city.label || city}`}
+                                className="px-3 py-1.5 bg-white border border-slate-100 rounded-xl text-[12px] font-bold text-slate-600 hover:border-orange-200 hover:text-orange-600 hover:shadow-lg hover:shadow-orange-500/5 transition-all"
+                            >
+                                {city.label || city.value || city}
+                            </Link>
+                        ))}
                     <Link href="/ilanlar" className="px-3 py-1.5 bg-orange-50 border border-orange-100 rounded-xl text-[12px] font-black text-orange-600 hover:bg-orange-600 hover:text-white transition-all">Tüm İlanlar</Link>
                 </div>
             </div>

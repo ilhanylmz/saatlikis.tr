@@ -5,7 +5,9 @@ import PremiumFooter from '@/Components/PremiumFooter';
 import { motion } from 'framer-motion';
 import SEOHead from '@/Components/SEOHead';
 import OptimizedImage from '@/Components/OptimizedImage';
+import DOMPurify from 'dompurify';
 import { Calendar, User, ArrowLeft, Share2, Facebook, Twitter, Link as LinkIcon, ArrowRight, Search, Clock, Bookmark, Send, Instagram, Mail, Eye } from 'lucide-react';
+import { slugify } from '@/lib/utils';
 
 const SidebarWidget = ({ title, children }) => (
     <div className="bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-[0_8px_30px_rgba(0,0,0,0.02)] space-y-6">
@@ -18,6 +20,7 @@ const SidebarWidget = ({ title, children }) => (
 );
 
 export default function Show({ post, relatedPosts = [] }) {
+    const [copyFeedback, setCopyFeedback] = React.useState(false);
     // Fallback for missing images/data
     const authorImage = post.author_image || `https://ui-avatars.com/api/?name=${encodeURIComponent(post.author || 'Yazar')}&background=EA580C&color=fff`;
 
@@ -42,11 +45,11 @@ export default function Show({ post, relatedPosts = [] }) {
         "dateModified": post.updated_at,
         "author": {
             "@type": "Person",
-            "name": post.author || 'Saatlikİş Editör'
+            "name": post.author || 'Saatlik İş Editör'
         },
         "publisher": {
             "@type": "Organization",
-            "name": "Saatlikİş",
+            "name": "Saatlik İş",
             "logo": {
                 "@type": "ImageObject",
                 "url": "https://saatlikis.tr/images/logo.png"
@@ -101,11 +104,23 @@ export default function Show({ post, relatedPosts = [] }) {
     return (
         <div className="min-h-screen bg-[#FDFDFD] font-jakarta text-[#0F172A] antialiased">
             <SEOHead
-                title={`${post.seo_title || post.title} - Saatlikİş Blog`}
-                description={post.seo_description || post.excerpt}
+                title={`${post.seo_title || post.title} | Saatlik İş Blog`}
+                description={post.seo_description || post.excerpt || `${post.title} hakkında kapsamlı rehber. Saatlik iş ve kariyer dünyasından güncel bilgiler.`}
                 ogType="article"
                 ogImage={postImage.startsWith('http') ? postImage : `https://saatlikis.tr${postImage}`}
                 canonical={`/blog/${post.slug}`}
+                keywords={post.meta_keywords?.join(', ') || `${post.title}, saatlik iş, kariyer, part time iş, iş arama`}
+                publishedTime={post.published_at || post.created_at}
+                modifiedTime={post.updated_at}
+                author={post.author}
+                article={{
+                    title: post.title,
+                    excerpt: post.excerpt,
+                    image: postImage,
+                    published_at: post.published_at || post.created_at,
+                    updated_at: post.updated_at,
+                    author: post.author
+                }}
                 breadcrumbs={[
                     { name: 'Ana Sayfa', url: '/' },
                     { name: 'Blog', url: '/blog' },
@@ -165,7 +180,7 @@ export default function Show({ post, relatedPosts = [] }) {
                                     </div>
                                     <div className="flex flex-col">
                                         <span className="text-[10px] text-slate-300 uppercase">Yazar</span>
-                                        <span className="text-slate-900 font-black tracking-tight leading-none mt-1">{post.author || 'Saatlikİş Editör'}</span>
+                                        <span className="text-slate-900 font-black tracking-tight leading-none mt-1">{post.author || 'Saatlik İş Editör'}</span>
                                     </div>
                                 </div>
                                 <div className="hidden sm:block h-8 w-px bg-slate-100" />
@@ -208,7 +223,7 @@ export default function Show({ post, relatedPosts = [] }) {
                                 prose-ul:list-disc prose-ul:pl-6
                                 prose-li:text-slate-600 prose-li:font-medium prose-li:mb-2
                                 prose-a:text-orange-600 prose-a:no-underline hover:prose-a:underline font-jakarta"
-                            dangerouslySetInnerHTML={{ __html: post.content }}
+                            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content, { ADD_TAGS: ['iframe'], ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling', 'target'] }) }}
                         />
 
                         {post.tags && Array.isArray(post.tags) && post.tags.length > 0 && (
@@ -216,7 +231,7 @@ export default function Show({ post, relatedPosts = [] }) {
                                 {post.tags.map((tag) => (
                                     <Link
                                         key={tag}
-                                        href={`/blog?tag=${tag}`}
+                                        href={`/blog/etiket/${slugify(tag)}`}
                                         className="px-5 py-2 rounded-xl bg-slate-50 text-slate-500 text-xs font-bold border border-slate-100 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-100 transition-all"
                                     >
                                         #{tag}
@@ -225,29 +240,74 @@ export default function Show({ post, relatedPosts = [] }) {
                             </div>
                         )}
 
+                        {/* Internal Linking: İş İlanları CTA */}
+                        <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-[2rem] p-8 md:p-10 text-white relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-48 h-48 bg-orange-500/10 blur-[80px] rounded-full" />
+                            <div className="relative z-10 space-y-4">
+                                <h3 className="text-2xl font-black tracking-tight">Saatlik İş Arıyorsanız</h3>
+                                <p className="text-slate-300 font-medium leading-relaxed">
+                                    Türkiye genelinde binlerce saatlik, part-time ve günlük iş ilanı sizi bekliyor. Hemen başvurun, bugün işe başlayın.
+                                </p>
+                                <div className="flex flex-wrap gap-3 pt-2">
+                                    <Link href="/ilanlar" className="px-6 py-3 bg-orange-600 text-white rounded-xl font-black text-sm hover:bg-orange-700 transition-all inline-flex items-center gap-2">
+                                        İş İlanlarını Gör <ArrowRight size={16} />
+                                    </Link>
+                                    <Link href="/istanbul-is-ilanlari" className="px-6 py-3 bg-white/10 text-white rounded-xl font-bold text-sm hover:bg-white/20 transition-all">
+                                        İstanbul İlanları
+                                    </Link>
+                                    <Link href="/ankara-is-ilanlari" className="px-6 py-3 bg-white/10 text-white rounded-xl font-bold text-sm hover:bg-white/20 transition-all">
+                                        Ankara İlanları
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+
                         <div className="flex flex-col sm:flex-row items-center gap-6 py-10 px-8 bg-slate-50 rounded-[2.5rem] mt-20 border border-slate-100">
                             <div className="flex-1 text-center sm:text-left">
                                 <h4 className="font-black text-slate-900 text-lg tracking-tight">Bu yazıyı beğendiniz mi?</h4>
                                 <p className="text-slate-500 font-medium text-sm">Arkadaşlarınızla paylaşarak bize destek olabilirsiniz.</p>
                             </div>
                             <div className="flex gap-3">
-                                <button className="w-12 h-12 flex items-center justify-center bg-white text-slate-600 rounded-2xl shadow-sm border border-slate-100 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all">
+                                <a
+                                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://saatlikis.tr/blog/' + post.slug)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Facebook'ta paylaş"
+                                    className="w-12 h-12 flex items-center justify-center bg-white text-slate-600 rounded-2xl shadow-sm border border-slate-100 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all"
+                                >
                                     <Facebook size={20} />
-                                </button>
-                                <button className="w-12 h-12 flex items-center justify-center bg-white text-slate-600 rounded-2xl shadow-sm border border-slate-100 hover:bg-sky-500 hover:text-white hover:border-sky-500 transition-all">
+                                </a>
+                                <a
+                                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent('https://saatlikis.tr/blog/' + post.slug)}&text=${encodeURIComponent(post.title)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Twitter'da paylaş"
+                                    className="w-12 h-12 flex items-center justify-center bg-white text-slate-600 rounded-2xl shadow-sm border border-slate-100 hover:bg-sky-500 hover:text-white hover:border-sky-500 transition-all"
+                                >
                                     <Twitter size={20} />
-                                </button>
-                                <button className="w-12 h-12 flex items-center justify-center bg-white text-slate-600 rounded-2xl shadow-sm border border-slate-100 hover:bg-gradient-to-tr hover:from-orange-500 hover:to-purple-600 hover:text-white transition-all">
-                                    <Instagram size={20} />
-                                </button>
+                                </a>
+                                <a
+                                    href={`mailto:?subject=${encodeURIComponent(post.title)}&body=${encodeURIComponent('https://saatlikis.tr/blog/' + post.slug)}`}
+                                    aria-label="E-posta ile paylaş"
+                                    className="w-12 h-12 flex items-center justify-center bg-white text-slate-600 rounded-2xl shadow-sm border border-slate-100 hover:bg-gradient-to-tr hover:from-orange-500 hover:to-purple-600 hover:text-white transition-all"
+                                >
+                                    <Mail size={20} />
+                                </a>
                                 <button
                                     onClick={() => {
                                         navigator.clipboard.writeText(window.location.href);
-                                        alert('Link kopyalandı!');
+                                        setCopyFeedback(true);
+                                        setTimeout(() => setCopyFeedback(false), 2000);
                                     }}
-                                    className="w-12 h-12 flex items-center justify-center bg-white text-slate-600 rounded-2xl shadow-sm border border-slate-100 hover:bg-orange-600 hover:text-white hover:border-orange-600 transition-all"
+                                    aria-label="Linki kopyala"
+                                    className="w-12 h-12 flex items-center justify-center bg-white text-slate-600 rounded-2xl shadow-sm border border-slate-100 hover:bg-orange-600 hover:text-white hover:border-orange-600 transition-all relative"
                                 >
                                     <LinkIcon size={20} />
+                                    {copyFeedback && (
+                                        <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-2 py-1 rounded-lg whitespace-nowrap">
+                                            Kopyalandı
+                                        </span>
+                                    )}
                                 </button>
                             </div>
                         </div>
@@ -257,8 +317,10 @@ export default function Show({ post, relatedPosts = [] }) {
                     <aside className="lg:col-span-4 space-y-10">
                         <SidebarWidget title="Hızlı Arama">
                             <form action="/blog" method="GET" className="relative group">
+                                <label htmlFor="blog-search" className="sr-only">Blog'da ara</label>
                                 <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#EA580C] transition-colors" size={20} />
                                 <input
+                                    id="blog-search"
                                     type="text"
                                     name="search"
                                     placeholder="Makale ara..."

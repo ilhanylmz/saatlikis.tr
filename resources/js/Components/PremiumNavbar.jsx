@@ -20,7 +20,7 @@ export default function PremiumNavbar({ variant = 'light' }) {
     const mobileButtonBg = isDark ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-900';
 
     // Settings Defaults
-    const navbarTitle = settings.site_name || 'Saatlikİş';
+    const navbarTitle = settings.site_name || 'Saatlik İş';
     const registerUrl = "https://panel.saatlikis.tr/register";
     const loginUrl = "https://panel.saatlikis.tr/login";
 
@@ -47,16 +47,18 @@ export default function PremiumNavbar({ variant = 'light' }) {
                     {/* Logo Area */}
                     <div className="flex-1 flex items-center">
                         <a href="/" className="flex items-center gap-2 group pointer-events-auto">
-                            <OptimizedImage
+                            <img
                                 src="/images/logo.png"
                                 alt="Saatlik İş"
                                 width={32}
                                 height={32}
+                                loading="eager"
+                                fetchpriority="high"
+                                decoding="async"
                                 className={cn(
                                     "h-8 w-auto transition-transform duration-300 group-hover:scale-105",
                                     isDark ? "brightness-0 invert" : ""
                                 )}
-                                priority={true}
                             />
                         </a>
                     </div>
@@ -130,9 +132,11 @@ export default function PremiumNavbar({ variant = 'light' }) {
                     <div className="lg:hidden flex justify-end">
                         <button
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            aria-label={mobileMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+                            aria-expanded={mobileMenuOpen}
                             className={cn("p-2 rounded-lg transition-all active:scale-95 relative z-[10000]", mobileButtonBg)}
                         >
-                            {mobileMenuOpen ? <X size={22} /> : <MenuIcon size={22} />}
+                            {mobileMenuOpen ? <X size={22} aria-hidden="true" /> : <MenuIcon size={22} aria-hidden="true" />}
                         </button>
                     </div>
                 </div>

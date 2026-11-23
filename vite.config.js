@@ -20,8 +20,30 @@ export default defineConfig({
             '@': path.resolve(__dirname, 'resources/js'),
         },
     },
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: {
+                    'vendor-react': ['react', 'react-dom'],
+                    'vendor-inertia': ['@inertiajs/react'],
+                    'vendor-framer': ['framer-motion'],
+                    'vendor-lucide': ['lucide-react'],
+                },
+            },
+        },
+        minify: 'terser',
+        terserOptions: {
+            compress: {
+                drop_console: true,
+                drop_debugger: true,
+                pure_funcs: ['console.log', 'console.warn'],
+            },
+        },
+        cssCodeSplit: true,
+        chunkSizeWarningLimit: 600,
+    },
     server: {
-        host: true, // Listen on all local IPs
+        host: true,
         cors: true,
     }
 });

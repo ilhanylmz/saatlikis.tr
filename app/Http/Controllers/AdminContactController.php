@@ -10,6 +10,10 @@ class AdminContactController extends Controller
 {
     public function index(Request $request)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $query = ContactMessage::query()->latest();
 
         // Filter by status
@@ -47,6 +51,10 @@ class AdminContactController extends Controller
 
     public function show(ContactMessage $message)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         // Mark as read
         if (!$message->is_read) {
             $message->markAsRead();
@@ -59,6 +67,10 @@ class AdminContactController extends Controller
 
     public function markAsRead(ContactMessage $message)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $message->markAsRead();
 
         return back()->with('success', 'Mesaj okundu olarak işaretlendi.');
@@ -66,6 +78,10 @@ class AdminContactController extends Controller
 
     public function markAsUnread(ContactMessage $message)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $message->update([
             'is_read' => false,
             'read_at' => null,
@@ -76,6 +92,10 @@ class AdminContactController extends Controller
 
     public function destroy(ContactMessage $message)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $message->delete();
 
         return back()->with('success', 'Mesaj silindi.');
@@ -83,6 +103,10 @@ class AdminContactController extends Controller
 
     public function bulkDelete(Request $request)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $request->validate([
             'ids' => 'required|array',
             'ids.*' => 'exists:contact_messages,id',

@@ -10,6 +10,10 @@ class AdminSettingsController extends Controller
 {
     public function index()
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $settings = SiteSetting::all()->groupBy('group');
         return Inertia::render('Admin/Settings/Index', [
             'settings' => $settings
@@ -18,6 +22,10 @@ class AdminSettingsController extends Controller
 
     public function update(Request $request)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $data = $request->validate([
             'settings' => 'required|array',
             'settings.*.key' => 'required|string',
@@ -42,6 +50,10 @@ class AdminSettingsController extends Controller
 
     public function updateSingle(Request $request)
     {
+        if (!session('is_admin')) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
         $data = $request->validate([
             'key' => 'required|string',
             'value' => 'nullable',

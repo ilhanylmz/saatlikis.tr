@@ -52,7 +52,7 @@ const TestimonialsSection = () => {
                                     <Sparkles size={24} />
                                 </div>
                                 <div>
-                                    <p className="text-slate-900 font-black text-sm uppercase tracking-wider">Saatlikİş</p>
+                                    <p className="text-slate-900 font-black text-sm uppercase tracking-wider">Saatlik İş</p>
                                     <p className="text-slate-500 text-xs font-bold">Gerçek Deneyimler</p>
                                 </div>
                             </div>
@@ -84,7 +84,7 @@ const TestimonialsSection = () => {
                         >
                             <Quote size={60} className="absolute -top-6 -left-8 text-white/5 -z-10" />
                             <p className="text-xl md:text-2xl lg:text-3xl font-bold text-slate-300 leading-relaxed italic">
-                                "Aradığım personeli <span className="text-white font-black underline decoration-[#FF5A3C] decoration-4 underline-offset-8">Saatlikİş</span> ile bir saat içinde buldum!"
+                                "Aradığım personeli <span className="text-white font-black underline decoration-[#FF5A3C] decoration-4 underline-offset-8">Saatlik İş</span> ile bir saat içinde buldum!"
                             </p>
                         </motion.div>
 

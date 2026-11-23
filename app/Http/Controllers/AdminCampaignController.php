@@ -11,6 +11,10 @@ class AdminCampaignController extends Controller
 {
     public function index()
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $campaigns = Campaign::latest()->get();
         return Inertia::render('Admin/Campaign/Index', [
             'campaigns' => $campaigns
@@ -19,11 +23,19 @@ class AdminCampaignController extends Controller
 
     public function create()
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         return Inertia::render('Admin/Campaign/Editor');
     }
 
     public function store(Request $request)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $data = $request->validate([
             'title' => 'required|string|max:255',
             'subject' => 'required|string|max:255',
@@ -47,6 +59,10 @@ class AdminCampaignController extends Controller
 
     public function edit(Campaign $campaign)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         return Inertia::render('Admin/Campaign/Editor', [
             'campaign' => $campaign
         ]);
@@ -54,6 +70,10 @@ class AdminCampaignController extends Controller
 
     public function update(Request $request, Campaign $campaign)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $data = $request->validate([
             'title' => 'required|string|max:255',
             'subject' => 'required|string|max:255',
@@ -87,12 +107,20 @@ class AdminCampaignController extends Controller
 
     public function destroy(Campaign $campaign)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $campaign->delete();
         return redirect()->back()->with('success', 'Kampanya silindi.');
     }
 
     public function send(Campaign $campaign)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         if ($campaign->status !== 'draft') {
             return redirect()->back()->with('error', 'Bu kampanya zaten gönderilmiş veya gönderim aşamasında.');
         }
@@ -104,6 +132,10 @@ class AdminCampaignController extends Controller
 
     public function sendTest(Request $request, Campaign $campaign)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $request->validate(['email' => 'required|email']);
         
         // Find or create a temporary subscriber object for testing
@@ -116,6 +148,10 @@ class AdminCampaignController extends Controller
 
     public function duplicate(Campaign $campaign)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $newCampaign = $campaign->replicate();
         $newCampaign->title = $campaign->title . ' (Kopya)';
         $newCampaign->status = 'draft';
@@ -128,6 +164,10 @@ class AdminCampaignController extends Controller
 
     public function reset(Campaign $campaign)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $campaign->update([
             'status' => 'draft',
             'total_sent' => 0,

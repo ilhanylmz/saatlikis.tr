@@ -11,7 +11,7 @@ class NewsletterController extends Controller
     public function subscribe(Request $request)
     {
         $request->validate([
-            'email' => 'required|email'
+            'email' => 'required|email|max:255'
         ], [
             'email.required' => 'E-posta adresi gereklidir.',
             'email.email' => 'Geçerli bir e-posta adresi giriniz.'

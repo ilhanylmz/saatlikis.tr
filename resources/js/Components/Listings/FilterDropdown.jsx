@@ -7,10 +7,12 @@ const FilterDropdown = ({ label, icon: Icon = ChevronDown, options = [], value, 
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
 
+    const normalizeTr = (str) => (str || '').toLowerCase().replace(/İ/g, 'i').replace(/I/g, 'ı').replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c');
+
     const filteredOptions = options.filter(opt => {
         // Null/undefined kontrolü
         if (!opt || !opt.label) return false;
-        return opt.label.toLowerCase().includes(searchTerm.toLowerCase());
+        return normalizeTr(opt.label).includes(normalizeTr(searchTerm));
     });
 
     return (
@@ -81,34 +83,56 @@ const FilterDropdown = ({ label, icon: Icon = ChevronDown, options = [], value, 
                                     )}
                                 </div>
 
-                                <div className="max-h-72 overflow-y-auto no-scrollbar space-y-1.5 px-2 pb-2">
-                                    {filteredOptions.length > 0 ? filteredOptions.map((opt) => (
-                                        <motion.button
-                                            whileHover={{ x: 4 }}
-                                            whileTap={{ scale: 0.98 }}
-                                            key={opt.value}
-                                            onClick={() => { onChange(opt.value); setIsOpen(false); setSearchTerm(''); }}
-                                            className={cn(
-                                                "w-full text-left px-4 py-3.5 text-sm transition-all rounded-[1.25rem] flex items-center justify-between group/item",
-                                                value === opt.value
-                                                    ? "bg-orange-600 text-white font-[1000] shadow-lg shadow-orange-600/20"
-                                                    : "text-slate-700 hover:bg-orange-50 hover:text-orange-600 font-bold"
-                                            )}
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <div className={cn(
-                                                    "w-2 h-2 rounded-full transition-all duration-500",
-                                                    value === opt.value ? "bg-white scale-100" : "bg-slate-200 group-hover/item:bg-orange-400 scale-50 group-hover/item:scale-100"
-                                                )} />
-                                                <span className="truncate">{opt.label}</span>
-                                            </div>
-                                            {value === opt.value && (
-                                                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                                                    <CheckCircle2 size={16} strokeWidth={3} />
-                                                </motion.div>
-                                            )}
-                                        </motion.button>
-                                    )) : (
+                                <div className="max-h-72 overflow-y-auto custom-scrollbar overscroll-contain space-y-1.5 px-2 pb-2" style={{ WebkitOverflowScrolling: 'touch' }}>
+                                    {filteredOptions.length > 0 ? filteredOptions.map((opt) => {
+                                        const isDisabled = opt.disabled || false;
+                                        const hasJobs = opt.hasJobs !== undefined ? opt.hasJobs : true;
+                                        
+                                        return (
+                                            <motion.button
+                                                whileHover={!isDisabled ? { x: 4 } : {}}
+                                                whileTap={!isDisabled ? { scale: 0.98 } : {}}
+                                                key={opt.value}
+                                                onClick={() => { 
+                                                    if (!isDisabled) {
+                                                        onChange(opt.value); 
+                                                        setIsOpen(false); 
+                                                        setSearchTerm(''); 
+                                                    }
+                                                }}
+                                                disabled={isDisabled}
+                                                className={cn(
+                                                    "w-full text-left px-4 py-3.5 text-sm transition-all rounded-[1.25rem] flex items-center justify-between group/item",
+                                                    isDisabled && "opacity-40 cursor-not-allowed",
+                                                    value === opt.value
+                                                        ? "bg-orange-600 text-white font-[1000] shadow-lg shadow-orange-600/20"
+                                                        : isDisabled 
+                                                            ? "text-slate-400 font-bold"
+                                                            : "text-slate-700 hover:bg-orange-50 hover:text-orange-600 font-bold"
+                                                )}
+                                            >
+                                                <div className="flex items-center gap-3">
+                                                    <div className={cn(
+                                                        "w-2 h-2 rounded-full transition-all duration-500",
+                                                        value === opt.value 
+                                                            ? "bg-white scale-100" 
+                                                            : isDisabled
+                                                                ? "bg-slate-200 scale-50"
+                                                                : "bg-slate-200 group-hover/item:bg-orange-400 scale-50 group-hover/item:scale-100"
+                                                    )} />
+                                                    <span className="truncate">
+                                                        {opt.label}
+                                                        {isDisabled && <span className="ml-2 text-[10px] opacity-60">(İlan Yok)</span>}
+                                                    </span>
+                                                </div>
+                                                {value === opt.value && (
+                                                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
+                                                        <CheckCircle2 size={16} strokeWidth={3} />
+                                                    </motion.div>
+                                                )}
+                                            </motion.button>
+                                        );
+                                    }) : (
                                         <div className="py-12 flex flex-col items-center justify-center text-center space-y-3">
                                             <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center">
                                                 <Search size={20} className="text-slate-300" />

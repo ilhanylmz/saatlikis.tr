@@ -2,13 +2,19 @@ import React from 'react';
 import { Head } from '@inertiajs/react';
 import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
+import SEOHead from '@/Components/SEOHead';
 import { motion } from 'framer-motion';
 import { FileText, Shield, Lock, ChevronRight } from 'lucide-react';
 
 export default function LegalPage({ pageData }) {
     return (
         <div className="min-h-screen bg-slate-50/50 font-jakarta">
-            <Head title={`${pageData.title} - Saatlikİş`} />
+            <SEOHead
+                title={`${pageData.title} | Yasal Bilgiler - Saatlik İş`}
+                description={`${pageData.title} - İŞBULSAM Yazılım ve İnsan Kaynakları Limited Şirketi yasal bilgilendirme sayfası.`}
+                canonical={`/kullanim-kosullari`}
+                noIndex={true}
+            />
 
             <PremiumNavbar />
 

@@ -367,7 +367,7 @@ export default function Editor({ campaign = null }) {
                                             </div>
                                             <div className="pt-6 border-t border-slate-200">
                                                 <p className="text-[10px] text-slate-400 font-medium">
-                                                    © 2024 Saatlik İş · Profesyonel İş Platformu
+                                                    © {new Date().getFullYear()} Saatlik İş · Profesyonel İş Platformu
                                                 </p>
                                                 <button className="text-[10px] font-black text-red-500 uppercase mt-4 underline decoration-red-200 decoration-4">Abonelikten Ayrıl</button>
                                             </div>

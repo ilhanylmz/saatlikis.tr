@@ -12,7 +12,7 @@ const features = [
     {
         icon: ShieldCheck,
         title: "Güvenli Ödeme",
-        desc: "Paranız Saatlikİş güvencesi altında. İş bitiminde anında ödeme."
+        desc: "Paranız Saatlik İş güvencesi altında. İş bitiminde anında ödeme."
     },
     {
         icon: CheckCircle2,
@@ -83,7 +83,7 @@ export default function AuthLayout({ children, title, subtitle }) {
 
                     {/* Footer */}
                     <div className="flex items-center gap-6 text-xs font-bold text-slate-500 uppercase tracking-widest">
-                        <span>© 2025 Saatlikİş</span>
+                        <span>© 2025 Saatlik İş</span>
                         <div className="w-1 h-1 bg-slate-700 rounded-full" />
                         <Link href="/gizlilik" className="hover:text-white transition-colors">Gizlilik</Link>
                         <Link href="/sartlar" className="hover:text-white transition-colors">Şartlar</Link>

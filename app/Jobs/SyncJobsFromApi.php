@@ -17,6 +17,9 @@ class SyncJobsFromApi implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public $tries = 3;
+    public $backoff = [60, 300];
+
     public function __construct()
     {
         //
@@ -55,7 +58,6 @@ class SyncJobsFromApi implements ShouldQueue
             
             $response = Http::timeout(30)
                 ->withHeaders($headers)
-                ->withoutVerifying() // SSL sertifika doğrulamasını atla
                 ->get($config['api_endpoint']);
 
             if (!$response->successful()) {
@@ -180,5 +182,12 @@ class SyncJobsFromApi implements ShouldQueue
         ];
 
         return $statusMap[strtolower($status)] ?? 'active';
+    }
+
+    public function failed(\Throwable $exception): void
+    {
+        Log::critical('SyncJobsFromApi permanently failed after retries', [
+            'error' => $exception->getMessage(),
+        ]);
     }
 }

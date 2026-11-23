@@ -1,14 +1,17 @@
 import React from 'react';
 import LegalLayout from '@/Components/LegalLayout';
-import { Head } from '@inertiajs/react';
 
 export default function TeslimatIade() {
     return (
-        <LegalLayout>
-            <Head>
-                <title>Teslimat ve İade Şartları - Saatlikİş</title>
-                <meta name="description" content="Saatlikİş teslimat ve iade şartları" />
-            </Head>
+        <LegalLayout
+            title="Teslimat ve İade Şartları"
+            subtitle="Yasal Bilgilendirme"
+            seoTitle="Teslimat ve İade Şartları | Saatlik İş"
+            seoDescription="Saatlik İş teslimat ve iade şartları. Dijital hizmet teslimatı, iptal koşulları ve iade süreçleri hakkında detaylı bilgi."
+            canonical="/teslimat-iade"
+            activePage="teslimat"
+            noIndex={true}
+        >
 
             <div className="max-w-4xl mx-auto px-4 py-12">
                 <h1 className="text-4xl font-bold mb-8">Teslimat ve İade Şartları</h1>
@@ -17,7 +20,7 @@ export default function TeslimatIade() {
                     <section>
                         <h2 className="text-2xl font-semibold mb-4">1. Genel Bilgiler</h2>
                         <p>
-                            Saatlikİş platformu, dijital hizmet sağlayıcısı olarak fiziksel ürün teslimatı yapmamaktadır. 
+                            Saatlik İş platformu, dijital hizmet sağlayıcısı olarak fiziksel ürün teslimatı yapmamaktadır. 
                             Platform üzerinden sunulan tüm hizmetler dijital ortamda gerçekleştirilmektedir.
                         </p>
                     </section>
@@ -55,7 +58,7 @@ export default function TeslimatIade() {
 
                         <h3 className="text-xl font-semibold mb-3 mt-4">3.2. İade Süreci</h3>
                         <ul className="list-disc pl-6 space-y-2">
-                            <li>İade talepleri, iletisim@saatlikis.com adresine yapılmalıdır</li>
+                            <li>İade talepleri, iletisim@saatlikis.tr adresine yapılmalıdır</li>
                             <li>Talepler 3 iş günü içinde değerlendirilir</li>
                             <li>Onaylanan iadeler, 14 iş günü içinde hesaba iade edilir</li>
                             <li>İade, ödemenin yapıldığı yöntemle gerçekleştirilir</li>
@@ -75,7 +78,7 @@ export default function TeslimatIade() {
                         <ul className="list-disc pl-6 space-y-2">
                             <li>Tüm ödemeler güvenli ödeme altyapısı ile alınır</li>
                             <li>E-fatura, ödeme sonrası otomatik olarak gönderilir</li>
-                            <li>Kurumsal faturalar için muhasebe@saatlikis.com ile iletişime geçilebilir</li>
+                            <li>Kurumsal faturalar için muhasebe@saatlikis.tr ile iletişime geçilebilir</li>
                         </ul>
                     </section>
 
@@ -85,8 +88,8 @@ export default function TeslimatIade() {
                             Teslimat ve iade konularında destek için:
                         </p>
                         <ul className="list-disc pl-6 space-y-2 mt-3">
-                            <li><strong>E-posta:</strong> destek@saatlikis.com</li>
-                            <li><strong>Telefon:</strong> 0850 XXX XX XX</li>
+                            <li><strong>E-posta:</strong> destek@saatlikis.tr</li>
+                            <li><strong>Telefon:</strong> 0216 706 05 60</li>
                             <li><strong>Çalışma Saatleri:</strong> Hafta içi 09:00 - 18:00</li>
                         </ul>
                     </section>

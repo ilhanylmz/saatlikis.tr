@@ -19,7 +19,7 @@ class AdminFooterController extends Controller
             'footer_description' => Setting::get('footer_description', 'İş arayanlar ve işverenler için yeni nesil platform. Hızlı, güvenli ve kolay iş bulma deneyimi.'),
             'footer_copyright' => Setting::get('footer_copyright', '© ' . date('Y') . ' Saatlik İş. Tüm hakları saklıdır.'),
             'contact_phone' => Setting::get('contact_phone', '0216 706 05 60'),
-            'contact_email' => Setting::get('contact_email', 'info@saatlikis.tr'),
+            'contact_email' => Setting::get('contact_email', 'bilgi@saatlikis.tr'),
             'contact_address' => Setting::get('contact_address', 'Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul'),
             'social_instagram' => Setting::get('social_instagram', 'https://www.instagram.com/saatlikis.tr/'),
             'social_youtube' => Setting::get('social_youtube', 'https://www.youtube.com/@saatlikis'),
@@ -30,6 +30,8 @@ class AdminFooterController extends Controller
             'company_mersis' => Setting::get('company_mersis', ''),
             'iskur_permit_number' => Setting::get('iskur_permit_number', '1902'),
             'iskur_permit_date' => Setting::get('iskur_permit_date', '16.09.2025'),
+            'app_store_url' => Setting::get('app_store_url', 'https://apps.apple.com/tr/app/saatlik-i-s/id6759008431?l=tr'),
+            'play_store_url' => Setting::get('play_store_url', 'https://play.google.com/store/apps/details?id=com.saatlikis.tr'),
         ];
 
         return Inertia::render('Admin/Settings/Footer', [
@@ -58,6 +60,8 @@ class AdminFooterController extends Controller
             'company_mersis' => 'nullable|string|max:50',
             'iskur_permit_number' => 'nullable|string|max:50',
             'iskur_permit_date' => 'nullable|string|max:50',
+            'app_store_url' => 'nullable|url|max:300',
+            'play_store_url' => 'nullable|url|max:300',
         ]);
 
         foreach ($validated as $key => $value) {

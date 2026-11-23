@@ -17,13 +17,30 @@ class ErrorBoundary extends React.Component {
             errorInfo: errorInfo
         });
 
-        // Log to error reporting service (e.g., Sentry)
         console.error('Error Boundary caught an error:', error, errorInfo);
 
-        // In production, send to error monitoring service
-        if (import.meta.env.PROD) {
-            // window.Sentry?.captureException(error, { extra: errorInfo });
-        }
+        // Backend'e hata logla (production'da stack trace gönderme)
+        try {
+            const payload = {
+                event_type: 'js_error',
+                page_url: window.location.href,
+                page_path: window.location.pathname,
+            };
+
+            // Sadece dev ortamında detaylı hata bilgisi gönder
+            if (!import.meta.env.PROD) {
+                payload.element_text = error?.toString()?.substring(0, 255);
+            }
+
+            fetch('/api/track', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+                },
+                body: JSON.stringify(payload)
+            }).catch(() => {});
+        } catch (e) {}
     }
 
     handleReset = () => {
@@ -48,10 +65,10 @@ class ErrorBoundary extends React.Component {
                             Üzgünüz, bir hata oluştu. Ekibimize bildirim gönderildi ve sorunu en kısa sürede çözeceğiz.
                         </p>
 
-                        {!import.meta.env.PROD && this.state.error && (
-                            <details className="mb-8 text-left bg-slate-50 p-4 rounded-lg">
+                        {this.state.error && (
+                            <details className="mb-8 text-left bg-slate-50 p-4 rounded-lg" open>
                                 <summary className="cursor-pointer font-bold text-sm text-slate-700 mb-2">
-                                    Hata Detayları (Sadece Geliştirme Modunda Görünür)
+                                    Hata Detayları
                                 </summary>
                                 <div className="text-xs text-slate-600 overflow-auto max-h-64">
                                     <p className="font-bold text-red-600 mb-2">

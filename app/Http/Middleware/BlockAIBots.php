@@ -64,8 +64,6 @@ class BlockAIBots
         // Scraping Tools
         'scrapy',
         'python-requests',
-        'curl',
-        'wget',
         'HTTrack',
         'WebCopier',
         'WebZIP',
@@ -128,6 +126,11 @@ class BlockAIBots
     {
         // Skip admin routes completely
         if ($request->is('admin') || $request->is('admin/*')) {
+            return $next($request);
+        }
+        
+        // Skip webhook routes
+        if ($request->is('webhook/*') || $request->is('whatsapp/webhook')) {
             return $next($request);
         }
         

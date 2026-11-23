@@ -38,21 +38,24 @@ class SendCampaignJob implements ShouldQueue
 
         // Bulk send
         $this->campaign->update(['status' => 'sending']);
-        
-        NewsletterSubscriber::where('is_active', true)->chunk(50, function ($subscribers) {
+        $totalFailed = 0;
+
+        NewsletterSubscriber::where('is_active', true)->chunk(50, function ($subscribers) use (&$totalFailed) {
             foreach ($subscribers as $subscriber) {
                 try {
                     Mail::to($subscriber->email)->send(new CampaignMail($this->campaign, $subscriber));
-                    $this->campaign->increment('total_sent');
+                    // Atomik increment — race condition önlenir
+                    Campaign::where('id', $this->campaign->id)->increment('total_sent');
                 } catch (\Exception $e) {
+                    $totalFailed++;
                     \Log::error("Campaign send error (Subscriber ID: {$subscriber->id}): " . $e->getMessage());
                 }
             }
         });
 
         $this->campaign->update([
-            'status' => 'completed',
-            'sent_at' => now()
+            'status' => $totalFailed > 0 && $this->campaign->fresh()->total_sent === 0 ? 'failed' : 'completed',
+            'sent_at' => now(),
         ]);
     }
 }

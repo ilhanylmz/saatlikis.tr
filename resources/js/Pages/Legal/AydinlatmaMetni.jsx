@@ -65,6 +65,7 @@ export default function AydinlatmaMetni() {
                 title="Aydınlatma Metni"
                 description="İŞBULSAM olarak kişisel verilerinizi hangi amaçlarla işlediğimizi ve bu verilerin güvenliğini nasıl sağladığımızı aydınlatma metnimizde bulabilirsiniz."
                 canonical="/aydinlatma-metni"
+                noIndex={true}
             />
             <PremiumNavbar />
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Clock, ArrowRight, Wallet, Star } from 'lucide-react';
+import { MapPin, Clock, ArrowRight, Wallet } from 'lucide-react';
 import { Link } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -21,14 +21,16 @@ const JobCard = ({ job }) => {
     };
 
     const stats = React.useMemo(() => {
-        if (!job.start_time || !job.end_time) return null;
+        // Stats sadece saatlik işler için hesaplanır
+        if (job.rate_period !== 'hourly' || !job.start_time || !job.end_time) return null;
+        
         try {
             const [h1, m1] = job.start_time.split(':').map(Number);
             const [h2, m2] = job.end_time.split(':').map(Number);
             let diffMinutes = (h2 * 60 + m2) - (h1 * 60 + m1);
             if (diffMinutes < 0) diffMinutes += 24 * 60;
             const hours = diffMinutes / 60;
-            const totalWage = hours * (job.hourly_wage || 0);
+            const totalWage = hours * (job.actual_hourly_rate || job.hourly_wage || 0);
             return {
                 hours: hours % 1 === 0 ? hours.toFixed(0) : hours.toFixed(1),
                 total: Math.round(totalWage).toLocaleString('tr-TR')
@@ -36,7 +38,7 @@ const JobCard = ({ job }) => {
         } catch (e) {
             return null;
         }
-    }, [job.start_time, job.end_time, job.hourly_wage]);
+    }, [job.start_time, job.end_time, job.hourly_wage, job.actual_hourly_rate, job.rate_period]);
 
     const [mousePosition, setMousePosition] = React.useState({ x: 0, y: 0 });
 
@@ -53,7 +55,7 @@ const JobCard = ({ job }) => {
 
     return (
         <Link
-            href={`/ilanlar?selected=${job.id}`}
+            href={job.detail_url || `/ilanlar?selected=${job.id}`}
             className="group block relative h-full"
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
@@ -83,15 +85,21 @@ const JobCard = ({ job }) => {
                         <div className="relative w-12 h-12 shrink-0">
                             <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-red-500/10 rounded-xl blur-sm" />
                             <div className="relative w-full h-full rounded-xl bg-white border border-slate-200/60 p-1.5 flex items-center justify-center overflow-hidden">
-                                <img
-                                    src={job.company?.logo_path || '/assets/images/placeholder-company.png'}
-                                    alt={job.company?.name}
-                                    className="w-full h-full object-contain"
-                                    onError={(e) => {
-                                        e.target.style.display = 'none';
-                                        e.target.parentElement.innerHTML = `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-500 to-red-500 text-white font-black text-base rounded-lg">${job.company?.name?.[0] || 'S'}</div>`;
-                                    }}
-                                />
+                                {job.company?.logo_path ? (
+                                    <img
+                                        src={job.company.logo_path}
+                                        alt={job.company?.name}
+                                        className="w-full h-full object-contain"
+                                        onError={(e) => {
+                                            e.target.style.display = 'none';
+                                            e.target.parentElement.innerHTML = `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-500 to-red-500 text-white font-black text-base rounded-lg">${job.company?.name?.[0] || 'S'}</div>`;
+                                        }}
+                                    />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-500 to-red-500 text-white font-black text-base rounded-lg">
+                                        {job.company?.name?.[0] || 'S'}
+                                    </div>
+                                )}
                             </div>
                         </div>
 
@@ -103,12 +111,7 @@ const JobCard = ({ job }) => {
                             <div className="flex items-center gap-1.5 text-[11px]">
                                 <div className="flex items-center gap-0.5 text-slate-500 font-semibold">
                                     <MapPin size={11} className="text-orange-500 shrink-0" />
-                                    <span className="truncate">{job.location_district}</span>
-                                </div>
-                                <span className="text-slate-300">•</span>
-                                <div className="flex items-center gap-0.5 text-amber-500 font-bold">
-                                    <Star size={11} className="fill-amber-400 text-amber-400" />
-                                    <span>4.8</span>
+                                    <span className="truncate">{[job.location_district, job.location_city].filter(Boolean).join(', ') || 'Türkiye'}</span>
                                 </div>
                             </div>
                         </div>
@@ -192,18 +195,29 @@ const JobCard = ({ job }) => {
                             )}
                         </div>
 
-                        {/* Hourly Wage */}
+                        {/* Wage Display - Dynamic based on rate period */}
                         <div className="flex items-center justify-between p-2 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/50 mb-4">
                             <div className="flex items-center gap-1.5">
                                 <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-sm">
                                     <Wallet size={12} className="text-white" />
                                 </div>
                                 <div>
-                                    <span className="text-sm font-black text-slate-900">₺{job.hourly_wage}</span>
-                                    <span className="text-[9px] text-slate-500 font-medium ml-0.5">/saat</span>
+                                    <span className="text-sm font-black text-slate-900">
+                                        ₺{job.hourly_wage?.toLocaleString('tr-TR') || 0}
+                                    </span>
+                                    <span className="text-[9px] text-slate-500 font-medium ml-0.5">
+                                        /{job.wage_period || 'saat'}
+                                    </span>
                                 </div>
                             </div>
-                            {stats && (
+                            {job.wage_label && (
+                                <div className="text-right">
+                                    <div className="text-[8px] font-bold text-emerald-600 uppercase tracking-tight">
+                                        {job.wage_label}
+                                    </div>
+                                </div>
+                            )}
+                            {stats && job.rate_period === 'hourly' && (
                                 <div className="text-right">
                                     <div className="text-[8px] font-bold text-emerald-600 uppercase tracking-tight">Toplam</div>
                                     <div className="text-xs font-black text-emerald-700">₺{stats.total}</div>
@@ -213,7 +227,7 @@ const JobCard = ({ job }) => {
 
                         {/* CTA Button */}
                         <button className="w-full h-10 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-black hover:from-orange-600 hover:to-red-600 transition-all shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/40 active:scale-95 flex items-center justify-center gap-2">
-                            <span>İlan Detayları</span>
+                            <span>İlanı İncele</span>
                             <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
                         </button>
                     </div>
@@ -232,11 +246,24 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
         setIsClient(true);
     }, []);
 
+    // Debug: İlanları konsola yazdır
+    useEffect(() => {
+        console.log('FeaturedJobsSection - jobs count:', jobs?.length || 0);
+        console.log('FeaturedJobsSection - jobs:', jobs);
+    }, [jobs]);
+
     // Ensure jobs is always an array
     const safeJobs = Array.isArray(jobs) ? jobs : [];
-    const [visibleJobs, setVisibleJobs] = useState(safeJobs.slice(0, 10));
+    const [visibleJobs, setVisibleJobs] = useState([]);
     const [flippingIndex, setFlippingIndex] = useState(-1);
     const [lastWasTop, setLastWasTop] = useState(false);
+
+    // Update visibleJobs when jobs prop changes
+    useEffect(() => {
+        if (safeJobs.length > 0) {
+            setVisibleJobs(safeJobs.slice(0, 10)); // 2 sıra için 10 ilan
+        }
+    }, [safeJobs.length]);
 
     // Gerçek istatistikler
     const totalJobs = safeJobs.length;
@@ -307,6 +334,24 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                 <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
             </div>
 
+            {/* Boş durum kontrolü */}
+            {visibleJobs.length === 0 ? (
+                <div className="max-w-[1550px] mx-auto relative z-10 text-center py-20">
+                    <div className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-gradient-to-r from-orange-500 to-red-500 text-white text-[11px] font-bold uppercase tracking-wider shadow-lg shadow-orange-500/25 mb-8">
+                        <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                        </span>
+                        İlanlar Yükleniyor
+                    </div>
+                    <h2 className="text-4xl md:text-5xl font-[1000] text-[#0F172A] tracking-tighter leading-none mb-4">
+                        İlanlar Hazırlanıyor...
+                    </h2>
+                    <p className="text-slate-500 text-lg font-medium opacity-80">
+                        Lütfen birkaç saniye bekleyin.
+                    </p>
+                </div>
+            ) : (
             <div className="max-w-[1550px] mx-auto relative z-10">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 px-4">
                     <div className="space-y-4 text-center md:text-left">
@@ -511,6 +556,7 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                     </div>
                 </motion.div>
             </div>
+            )}
         </section >
     );
 };

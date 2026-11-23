@@ -28,7 +28,9 @@ export default function Login({ status, canResetPassword }) {
             title="Sizi Tekrar Görmek Güzel"
             subtitle="Kariyer yolculuğunuza kaldığınız yerden devam etmek için bilgilerinizi girin."
         >
-            <Head title="Giriş Yap" />
+            <Head title="Giriş Yap">
+                <meta name="robots" content="noindex,nofollow" />
+            </Head>
 
             {status && (
                 <div className="mb-6 p-4 rounded-xl bg-green-50 text-sm font-bold text-green-600 border border-green-100">
@@ -71,9 +73,10 @@ export default function Login({ status, canResetPassword }) {
                     <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
                         className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                     >
-                        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                        {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
                     </button>
                     <InputError message={errors.password} className="mt-2" />
                 </div>

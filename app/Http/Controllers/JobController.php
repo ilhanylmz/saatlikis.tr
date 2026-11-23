@@ -5,441 +5,455 @@ namespace App\Http\Controllers;
 use App\Models\JobListing;
 use App\Models\BlogPost;
 use App\Models\Setting;
+use App\Services\JobService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class JobController extends Controller
 {
+    private JobService $jobService;
+
+    public function __construct(JobService $jobService)
+    {
+        $this->jobService = $jobService;
+    }
+
+    // SEO slug → şehir adı mapping
+    private const CITY_SLUGS = [
+        'istanbul' => 'İstanbul', 'ankara' => 'Ankara', 'izmir' => 'İzmir',
+        'bursa' => 'Bursa', 'antalya' => 'Antalya', 'adana' => 'Adana',
+        'konya' => 'Konya', 'gaziantep' => 'Gaziantep', 'kocaeli' => 'Kocaeli',
+        'mersin' => 'Mersin', 'diyarbakir' => 'Diyarbakır', 'eskisehir' => 'Eskişehir',
+        'samsun' => 'Samsun', 'trabzon' => 'Trabzon', 'kayseri' => 'Kayseri',
+        'denizli' => 'Denizli', 'sakarya' => 'Sakarya', 'manisa' => 'Manisa',
+        'mugla' => 'Muğla', 'balikesir' => 'Balıkesir', 'hatay' => 'Hatay',
+        'kahramanmaras' => 'Kahramanmaraş', 'van' => 'Van', 'malatya' => 'Malatya',
+        'elazig' => 'Elazığ', 'sanliurfa' => 'Şanlıurfa', 'erzurum' => 'Erzurum',
+        'tekirdag' => 'Tekirdağ', 'ordu' => 'Ordu', 'afyon' => 'Afyonkarahisar',
+        'sivas' => 'Sivas', 'tokat' => 'Tokat', 'edirne' => 'Edirne',
+        'isparta' => 'Isparta', 'bolu' => 'Bolu', 'duzce' => 'Düzce',
+        'yalova' => 'Yalova', 'zonguldak' => 'Zonguldak', 'corum' => 'Çorum',
+        'aksaray' => 'Aksaray', 'amasya' => 'Amasya', 'kirikkale' => 'Kırıkkale',
+        'usak' => 'Uşak', 'kutahya' => 'Kütahya', 'rize' => 'Rize',
+        'giresun' => 'Giresun', 'nevsehir' => 'Nevşehir', 'kastamonu' => 'Kastamonu',
+        'batman' => 'Batman', 'mardin' => 'Mardin', 'siirt' => 'Siirt',
+        'nigde' => 'Niğde', 'kirklareli' => 'Kırklareli', 'burdur' => 'Burdur',
+        'karabuk' => 'Karabük', 'osmaniye' => 'Osmaniye', 'sinop' => 'Sinop',
+        'adiyaman' => 'Adıyaman', 'bitlis' => 'Bitlis', 'mus' => 'Muş',
+        'artvin' => 'Artvin', 'bilecik' => 'Bilecik', 'bartin' => 'Bartın',
+        'agri' => 'Ağrı', 'kars' => 'Kars', 'igdir' => 'Iğdır',
+        'ardahan' => 'Ardahan', 'hakkari' => 'Hakkari', 'sirnak' => 'Şırnak',
+        'tunceli' => 'Tunceli', 'bayburt' => 'Bayburt', 'gumushane' => 'Gümüşhane',
+        'kilis' => 'Kilis', 'bingol' => 'Bingöl', 'canakkale' => 'Çanakkale',
+        'aydin' => 'Aydın', 'kirshehir' => 'Kırşehir', 'karaman' => 'Karaman',
+        'cankiri' => 'Çankırı', 'yozgat' => 'Yozgat',
+    ];
+
+    // SEO slug → kategori mapping
+    private const CATEGORY_SLUGS = [
+        'restoran' => 'restaurant', 'depo-lojistik' => 'warehouse', 'kurye-dagitim' => 'delivery',
+        'magaza-satis' => 'retail', 'etkinlik-fuar' => 'event', 'gida-mutfak' => 'food',
+        'konaklama-turizm' => 'hospitality', 'ofis-yonetim' => 'office', 'temizlik' => 'cleaning',
+        'insaat' => 'construction', 'egitim' => 'education', 'hizmet' => 'service',
+        'teknoloji' => 'tech', 'saglik' => 'healthcare', 'pazarlama' => 'marketing',
+    ];
+
+    // Slug → Türkçe kategori label
+    private const CATEGORY_LABELS = [
+        'restoran' => 'Restoran & Cafe', 'depo-lojistik' => 'Depo & Lojistik',
+        'kurye-dagitim' => 'Kurye & Dağıtım', 'magaza-satis' => 'Mağaza & Satış',
+        'etkinlik-fuar' => 'Etkinlik & Fuar', 'gida-mutfak' => 'Gıda & Mutfak',
+        'konaklama-turizm' => 'Konaklama & Turizm', 'ofis-yonetim' => 'Ofis & Yönetim',
+        'temizlik' => 'Temizlik', 'insaat' => 'İnşaat', 'egitim' => 'Eğitim',
+        'hizmet' => 'Hizmet', 'teknoloji' => 'Teknoloji', 'saglik' => 'Sağlık',
+        'pazarlama' => 'Pazarlama',
+    ];
+
+    public static function getAllCitySlugs(): array
+    {
+        return self::CITY_SLUGS;
+    }
+
+    public function getDistrictsPublic(string $city): array
+    {
+        return $this->getDistrictsByCity($city);
+    }
+
+    public static function cityFromSlug(string $slug): ?string
+    {
+        return self::CITY_SLUGS[$slug] ?? null;
+    }
+
+    public static function cityToSlug(string $city): string
+    {
+        $flipped = array_flip(self::CITY_SLUGS);
+        return $flipped[$city] ?? \Illuminate\Support\Str::slug($city);
+    }
+
+    public static function categoryFromSlug(string $slug): ?string
+    {
+        return self::CATEGORY_SLUGS[$slug] ?? null;
+    }
+
+    public static function categoryToSlug(string $category): ?string
+    {
+        $flipped = array_flip(self::CATEGORY_SLUGS);
+        return $flipped[$category] ?? null;
+    }
+
+    public static function districtToSlug(string $district): string
+    {
+        return \Illuminate\Support\Str::slug($district);
+    }
+
+    public static function districtFromSlug(string $slug, string $city): ?string
+    {
+        $controller = app(self::class);
+        $districts = $controller->getDistrictsByCity($city);
+        foreach ($districts as $district) {
+            if (\Illuminate\Support\Str::slug($district) === $slug) {
+                return $district;
+            }
+        }
+        return null;
+    }
+
+    public function indexByCity(Request $request, string $citySlug)
+    {
+        $city = self::cityFromSlug($citySlug);
+        if (!$city) {
+            abort(404);
+        }
+        $request->merge(['city' => $city]);
+        return $this->index($request);
+    }
+
+    public function indexByCityAndDistrict(Request $request, string $citySlug, string $districtSlug)
+    {
+        $city = self::cityFromSlug($citySlug);
+        if (!$city) {
+            abort(404);
+        }
+        $district = self::districtFromSlug($districtSlug, $city);
+        // Even if district not found in our list, still try to use it (API may have it)
+        if (!$district) {
+            $district = mb_convert_case(str_replace('-', ' ', $districtSlug), MB_CASE_TITLE, 'UTF-8');
+        }
+        $request->merge(['city' => $city, 'district' => $district]);
+        return $this->index($request);
+    }
+
+    public function indexByCategory(Request $request, string $categorySlug)
+    {
+        $category = self::categoryFromSlug($categorySlug);
+        if (!$category) {
+            abort(404);
+        }
+        $request->merge(['category' => $category]);
+        return $this->index($request);
+    }
+
+    public function indexByCityAndCategory(Request $request, string $citySlug, string $categorySlug)
+    {
+        $city = self::cityFromSlug($citySlug);
+        $category = self::categoryFromSlug($categorySlug);
+        if (!$city || !$category) {
+            abort(404);
+        }
+        $request->merge(['city' => $city, 'category' => $category]);
+        return $this->index($request);
+    }
+
+    public function indexByPosition(Request $request, string $positionSlug)
+    {
+        $position = str_replace('-', ' ', $positionSlug);
+        $position = mb_convert_case($position, MB_CASE_TITLE, 'UTF-8');
+        $request->merge(['search' => $position]);
+        return $this->index($request);
+    }
+
+    /**
+     * SEO-friendly ilan detay URL'si: /ilanlar/{brandSlug}/{titleSlug}
+     * titleSlug sonundaki -ID kısmından job ID çıkarılır
+     */
+    public function showBySlug(Request $request, string $brandSlug, string $titleSlug)
+    {
+        // Slug'ın sonundaki -ID kısmını çıkar
+        if (preg_match('/-(\d+)$/', $titleSlug, $matches)) {
+            $jobId = $matches[1];
+
+            // Süresi dolmuş ilan kontrolü
+            try {
+                $apiData = $this->getJobsData();
+                if ($apiData && !empty($apiData['data'])) {
+                    $allJobs = collect($apiData['data']);
+                    $job = $allJobs->firstWhere('id', (int)$jobId);
+
+                    if ($job) {
+                        $isExpired = $this->isJobExpired($job);
+                        if ($isExpired) {
+                            $request->merge(['selected' => $jobId]);
+                            // Benzer ilanları bul (aynı şehir veya kategori, max 6)
+                            $similarJobs = $allJobs->filter(function ($j) use ($job) {
+                                if (($j['id'] ?? 0) == ($job['id'] ?? 0)) return false;
+                                if ($this->isJobExpired($j)) return false;
+                                $sameCity = ($j['city_name'] ?? '') === ($job['city_name'] ?? '');
+                                $sameCat = ($j['category'] ?? '') === ($job['category'] ?? '');
+                                return $sameCity || $sameCat;
+                            })->take(6)->map(fn($j) => $this->mapJobData($j))->values()->all();
+
+                            // Normal index render + expired props
+                            $response = $this->index($request);
+                            if ($response instanceof \Inertia\Response) {
+                                $response->with([
+                                    'isExpired' => true,
+                                    'expiredMessage' => 'Bu ilanın süresi dolmuştur. Aşağıdaki benzer ilanları inceleyebilirsiniz.',
+                                    'similarJobs' => $similarJobs,
+                                ]);
+                            }
+                            return $response;
+                        }
+                    }
+                }
+            } catch (\Exception $e) {
+                // Hata durumunda normal akışa devam et
+            }
+
+            $request->merge(['selected' => $jobId]);
+            return $this->index($request);
+        }
+        abort(404);
+    }
+
+    /**
+     * İlanın süresi dolmuş mu kontrol et
+     */
+    private function isJobExpired(array $job): bool
+    {
+        $status = $job['status'] ?? null;
+        if ($status && in_array(strtolower($status), ['expired', 'inactive', 'closed'])) {
+            return true;
+        }
+
+        $expiresAt = $job['expires_at'] ?? null;
+        if ($expiresAt) {
+            try {
+                return \Carbon\Carbon::parse($expiresAt)->isPast();
+            } catch (\Exception $e) {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
     private function translateCategory($category)
     {
-        $translations = [
-            'warehouse' => 'Depo & Lojistik',
-            'restaurant' => 'Restoran & Cafe',
-            'delivery' => 'Kurye & Dağıtım',
-            'tech' => 'Teknoloji',
-            'retail' => 'Mağaza & Satış',
-            'event' => 'Etkinlik & Fuar',
-            'service' => 'Hizmet',
-            'creative' => 'Yaratıcı',
-            'technical' => 'Teknik',
-            'general' => 'Genel Başvuru',
-            'cleaning' => 'Temizlik',
-            'construction' => 'İnşaat',
-            'food' => 'Gıda & Mutfak',
-            'other' => 'Diğer',
-            'office' => 'Ofis & Yönetim',
-            'hospitality' => 'Konaklama & Turizm',
-            'healthcare' => 'Sağlık',
-            'education' => 'Eğitim',
-            'marketing' => 'Pazarlama',
-            'sales' => 'Satış'
-        ];
-
-        return $translations[strtolower($category)] ?? ucfirst($category);
+        return $this->jobService->translateCategory($category);
     }
 
     private function getJobsData()
     {
-        // SADECE API'DEN VERİ ÇEK
-        try {
-            $settings = \App\Models\Setting::where('key', 'job_data_source')->first();
-            
-            if ($settings) {
-                $config = $settings->value;
-                
-                // Eğer string ise JSON decode et
-                if (is_string($config)) {
-                    $config = json_decode($config, true);
-                }
-                
-                // Eğer hala array değilse varsayılan API config kullan
-                if (!is_array($config)) {
-                    $config = [
-                        'data_source' => 'api',
-                        'api_endpoint' => 'https://panel.saatlikis.tr/api/jobs',
-                        'api_key' => null
-                    ];
-                }
-            } else {
-                // Settings yoksa varsayılan API config
-                $config = [
-                    'data_source' => 'api',
-                    'api_endpoint' => 'https://panel.saatlikis.tr/api/jobs',
-                    'api_key' => null
-                ];
-            }
-            
-            \Illuminate\Support\Facades\Log::info('Fetching jobs from API only', [
-                'api_endpoint' => $config['api_endpoint'] ?? 'N/A'
-            ]);
-            
-            return $this->getApiJobs($config);
-            
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('getJobsData error: ' . $e->getMessage());
-            // Hata durumunda bile API'den çekmeyi dene
-            return $this->getApiJobs([
-                'api_endpoint' => 'https://panel.saatlikis.tr/api/jobs',
-                'api_key' => null
-            ]);
-        }
-    }
-
-    private function getDatabaseJobs()
-    {
-        try {
-            $jobs = \App\Models\JobListing::with('company')
-                ->where(function($query) {
-                    // Status kolonu varsa aktif olanları getir
-                    try {
-                        $query->where('status', 'active');
-                    } catch (\Exception $e) {
-                        // Status kolonu yoksa tümünü getir
-                    }
-                })
-                ->orderBy('created_at', 'desc')
-                ->limit(50)
-                ->get();
-
-            // If no jobs in database, return empty array (don't use mock data)
-            if ($jobs->isEmpty()) {
-                \Illuminate\Support\Facades\Log::info('No jobs in database');
-                return ['data' => []];
-            }
-
-            $formattedJobs = $jobs->map(function($job) {
-                return [
-                    'id' => $job->id,
-                    'title' => $job->title,
-                    'description' => $job->description ?? '',
-                    'hourly_rate' => $job->hourly_wage ?? 0,
-                    'category' => $job->work_type ?? 'general',
-                    'city_name' => $job->location_city ?? '',
-                    'district_name' => $job->location_district ?? '',
-                    'address' => $job->location ?? null,
-                    'employer_name' => $job->company->name ?? 'Şirket',
-                    'employer_photo_url' => $job->company->logo_path ?? null,
-                    'work_date' => $job->posted_at ? $job->posted_at->format('Y-m-d') : now()->format('Y-m-d'),
-                    'start_time' => '09:00',
-                    'end_time' => '17:00',
-                    'created_at' => $job->created_at->toIso8601String(),
-                    'employer_rating' => 4.5,
-                    'employer_reviews_count' => 100,
-                    'latitude' => null,
-                    'longitude' => null,
-                    'requirements' => []
-                ];
-            })->toArray();
-
-            return ['data' => $formattedJobs];
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('getDatabaseJobs error: ' . $e->getMessage());
-            return ['data' => []];
-        }
-    }
-
-    private function getApiJobs($config)
-    {
-        // Cache kullanma - her zaman fresh data
-        try {
-            $headers = ['Accept' => 'application/json'];
-            
-            // API key varsa ekle
-            if (!empty($config['api_key'])) {
-                $headers['Authorization'] = 'Bearer ' . $config['api_key'];
-            }
-            
-            \Illuminate\Support\Facades\Log::info('Fetching jobs from API', [
-                'endpoint' => $config['api_endpoint'],
-                'has_api_key' => !empty($config['api_key'])
-            ]);
-            
-            $response = \Illuminate\Support\Facades\Http::timeout(30)
-                ->withHeaders($headers)
-                ->withoutVerifying()
-                ->get($config['api_endpoint']);
-            
-            if ($response->successful()) {
-                $data = $response->json();
-                
-                \Illuminate\Support\Facades\Log::info('API Response received', [
-                    'status' => $response->status(),
-                    'count' => is_array($data) ? (isset($data['data']) ? count($data['data']) : count($data)) : 0
-                ]);
-                
-                // API yanıtını normalize et
-                if (is_array($data)) {
-                    if (isset($data[0])) {
-                        return ['data' => $data];
-                    } elseif (isset($data['data']) && is_array($data['data'])) {
-                        return $data;
-                    } elseif (empty($data)) {
-                        return ['data' => []];
-                    } else {
-                        return ['data' => [$data]];
-                    }
-                }
-                
-                return ['data' => []];
-            }
-            
-            \Illuminate\Support\Facades\Log::error('API request failed', [
-                'status' => $response->status(),
-                'endpoint' => $config['api_endpoint']
-            ]);
-            
-            return ['data' => []];
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error("Jobs API Error", [
-                'message' => $e->getMessage(),
-                'endpoint' => $config['api_endpoint']
-            ]);
-            return ['data' => []];
-        }
-    }
-
-    private function getMockJobs()
-    {
-        // Real company logos from Wikimedia Commons
-        $companyLogos = [
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/200px-Amazon_logo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/200px-Google_2015_logo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Facebook_f_logo_%282019%29.svg/200px-Facebook_f_logo_%282019%29.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/200px-Microsoft_logo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/200px-Apple_logo_black.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/200px-Netflix_2015_logo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Logo_NIKE.svg/200px-Logo_NIKE.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Adidas_logo.svg/200px-Adidas_logo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/McDonald%27s_Golden_Arches.svg/200px-McDonald%27s_Golden_Arches.svg.png',
-            'https://upload.wikimedia.org/wikipedia/en/thumb/d/d3/Starbucks_Corporation_Logo_2011.svg/200px-Starbucks_Corporation_Logo_2011.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Android_O_Preview_Logo.png/200px-Android_O_Preview_Logo.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Airbnb_Logo_B%C3%A9lo.svg/200px-Airbnb_Logo_B%C3%A9lo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/200px-Coca-Cola_logo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Pepsi_logo_2014.svg/200px-Pepsi_logo_2014.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Spotify_logo_with_text.svg/200px-Spotify_logo_with_text.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/H%26M-Logo.svg/200px-H%26M-Logo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Zara_Logo.svg/200px-Zara_Logo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Ikea_logo.svg/200px-Ikea_logo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/200px-Visa_Inc._logo.svg.png',
-            'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/MasterCard_Logo.svg/200px-MasterCard_Logo.svg.png',
-        ];
-
-        $companyNames = [
-            'Amazon Türkiye', 'Google Istanbul', 'Meta Turkey', 'Microsoft Türkiye', 'Apple Store',
-            'Netflix Turkey', 'Nike Store', 'Adidas Türkiye', 'McDonald\'s', 'Starbucks',
-            'Android Development', 'Airbnb Turkey', 'Coca-Cola', 'Pepsi Türkiye', 'Spotify',
-            'H&M Türkiye', 'Zara Store', 'IKEA Turkey', 'Visa Europe', 'Mastercard'
-        ];
-
-        // Real coordinates for Istanbul districts
-        $istanbulLocations = [
-            ['district' => 'Kadıköy', 'lat' => 40.9900, 'lng' => 29.0250],
-            ['district' => 'Beşiktaş', 'lat' => 41.0422, 'lng' => 29.0100],
-            ['district' => 'Şişli', 'lat' => 41.0602, 'lng' => 28.9887],
-            ['district' => 'Beyoğlu', 'lat' => 41.0370, 'lng' => 28.9857],
-            ['district' => 'Üsküdar', 'lat' => 41.0226, 'lng' => 29.0200],
-            ['district' => 'Bakırköy', 'lat' => 40.9833, 'lng' => 28.8667],
-            ['district' => 'Maltepe', 'lat' => 40.9333, 'lng' => 29.1333],
-            ['district' => 'Ataşehir', 'lat' => 40.9833, 'lng' => 29.1167],
-            ['district' => 'Kartal', 'lat' => 40.9000, 'lng' => 29.1833],
-            ['district' => 'Pendik', 'lat' => 40.8764, 'lng' => 29.2331],
-        ];
-
-        $mockJobs = [];
-        $categories = ['warehouse', 'restaurant', 'delivery', 'retail', 'event', 'cleaning', 'tech', 'office'];
-        $titles = ['Depo Sorumlusu', 'Garson', 'Moto Kurye', 'Satış Temsilcisi', 'Host/Hostes', 'Temizlik Görevlisi', 'Teknik Destek', 'Ofis Asistanı'];
-       
-        for ($i = 1; $i <= 50; $i++) {
-            $catIndex = ($i - 1) % count($categories);
-            $logoIndex = ($i - 1) % count($companyLogos);
-            $locationIndex = ($i - 1) % count($istanbulLocations);
-            $location = $istanbulLocations[$locationIndex];
-            
-            $mockJobs[] = [
-                'id' => $i,
-                'title' => $titles[$catIndex % count($titles)] . ' Aranıyor',
-                'description' => 'Mock iş ilanı açıklaması.',
-                'hourly_rate' => 200 + ($i * 5),
-                'category' => $categories[$catIndex],
-                'city_name' => 'İstanbul',
-                'district_name' => $location['district'],
-                'address' => $location['district'] . ', İstanbul',
-                'employer_name' => $companyNames[$logoIndex],
-                'employer_photo_url' => $companyLogos[$logoIndex],
-                'work_date' => now()->addDays($i)->format('Y-m-d'),
-                'start_time' => '09:00',
-                'end_time' => '17:00',
-                'created_at' => now()->subHours($i)->toIso8601String(),
-                'employer_rating' => 4.5,
-                'employer_reviews_count' => 10 + $i,
-                'latitude' => $location['lat'],
-                'longitude' => $location['lng'],
-                'requirements' => []
-            ];
-        }
-        
-        return ['data' => $mockJobs];
+        return $this->jobService->getJobsData();
     }
 
     private function parseLocationFromAddress(&$job)
     {
-        // Fix: Parse address if city/district is missing (API bug workaround)
-        if ((empty($job['city_name']) || empty($job['district_name'])) && !empty($job['address'])) {
-            $parts = array_map('trim', explode(',', $job['address']));
-            $count = count($parts);
-            
-            // Heuristic address parsing
-            // Check from end: Country -> Region -> City -> District
-            $cityIndex = -1;
-            
-            // Iterate backwards to find City
-            for ($i = $count - 1; $i >= 0; $i--) {
-                $part = $parts[$i];
-                
-                // Skip Country
-                if (strtolower($part) === 'türkiye' || strtolower($part) === 'turkey') continue;
-                
-                // Skip Regions (containing "Bölgesi")
-                if (str_contains($part, 'Bölgesi') || str_contains($part, 'Region')) continue;
-                
-                // Found City (first non-country, non-region part from end)
-                $cityIndex = $i;
-                break;
-            }
-            
-            if ($cityIndex !== -1) {
-                // Set City if missing
-                if (empty($job['city_name'])) {
-                    $job['city_name'] = $parts[$cityIndex];
-                }
-                
-                // Set District if missing (part before City)
-                if (empty($job['district_name']) && $cityIndex > 0) {
-                    $job['district_name'] = $parts[$cityIndex - 1];
-                }
-            }
-        }
-    }
-
-    private function translateJobType($type)
-    {
-        $translations = [
-            'specific_days' => 'Belirli Günler',
-            'one_time' => 'Tek Seferlik İş',
-            'steady' => 'Sabit İş',
-            'full_time' => 'Tam Zamanlı',
-            'part_time' => 'Yarı Zamanlı',
-        ];
-
-        return $translations[$type] ?? 'Dönemsel İş';
+        $this->jobService->parseLocationFromAddress($job);
     }
 
     private function mapJobData($job)
     {
-        $id = $job['id'];
-        $title = $job['title'];
-        $slug = \Illuminate\Support\Str::slug($title) . '-' . $id;
+        return $this->jobService->mapJobData($job);
+    }
 
-        // Apply fix for missing location data
-        $this->parseLocationFromAddress($job);
-
+    private function getAllTurkeyCities(): array
+    {
         return [
-            'id' => $id,
-            'slug' => $slug,
-            'title' => $title,
-            'description' => $job['description'],
-            'hourly_wage' => $job['hourly_rate'],
-            'work_type' => $this->translateCategory($job['category']),
-            'job_type_label' => $this->translateJobType($job['job_type'] ?? ''), 
-            'category' => $job['category'],
-            'location_city' => $job['city_name'],
-            'location_district' => $job['district_name'],
-            'address' => $job['address'] ?? null,
-            'latitude' => $job['latitude'] ?? null,
-            'longitude' => $job['longitude'] ?? null,
-            'created_at' => $job['created_at'],
-            'company' => [
-                'name' => \Illuminate\Support\Str::title($job['employer_brand_name'] ?? $job['employer_name']),
-                'logo_path' => $job['employer_photo_url'],
-                'rating' => $job['employer_rating'] ?? 4.8,
-                'review_count' => $job['employer_reviews_count'] ?? 150,
-            ],
-            'application' => [
-                'app' => $job['can_apply_via_app'] ?? false,
-                'phone' => $job['can_apply_via_phone'] ?? false,
-                'phone_number' => $job['application_phone'] ?? null,
-            ],
-            'experience_level' => $job['experience_level_label'] ?? '',
-            'work_date' => $job['display_date'] ?? $job['work_date'] ?? $job['start_date'] ?? null,
-            'start_time' => $job['start_time'],
-            'end_time' => $job['end_time'],
+            "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya",
+            "Ardahan", "Artvin", "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik",
+            "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum",
+            "Denizli", "Diyarbakır", "Düzce", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir",
+            "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Iğdır", "Isparta", "İstanbul",
+            "İzmir", "Kahramanmaraş", "Karabük", "Karaman", "Kars", "Kastamonu", "Kayseri", "Kırıkkale",
+            "Kırklareli", "Kırşehir", "Kilis", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa",
+            "Mardin", "Mersin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Osmaniye",
+            "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Şanlıurfa", "Şırnak",
+            "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak"
         ];
+    }
+
+    /**
+     * Türkçe karakterleri ASCII'ye normalize eder (karşılaştırma için)
+     */
+    private function normalizeTurkish(string $str): string
+    {
+        $str = mb_strtolower(trim($str), 'UTF-8');
+        $map = [
+            'ı' => 'i', 'İ' => 'i', 'ş' => 's', 'Ş' => 's',
+            'ç' => 'c', 'Ç' => 'c', 'ğ' => 'g', 'Ğ' => 'g',
+            'ü' => 'u', 'Ü' => 'u', 'ö' => 'o', 'Ö' => 'o',
+            'â' => 'a', 'î' => 'i', 'û' => 'u',
+        ];
+        return strtr($str, $map);
+    }
+
+    /**
+     * API'den gelen şehir adını doğru Türkçe karşılığına eşleştirir.
+     * Örn: "Izmir" → "İzmir", "Istanbul" → "İstanbul"
+     */
+    private function matchCityName(string $apiCity): ?string
+    {
+        $normalizedApi = $this->normalizeTurkish($apiCity);
+        foreach ($this->getAllTurkeyCities() as $city) {
+            if ($this->normalizeTurkish($city) === $normalizedApi) {
+                return $city;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * API'den gelen ilçe adını doğru Türkçe karşılığına eşleştirir.
+     */
+    private function matchDistrictName(string $apiDistrict, string $city): ?string
+    {
+        $normalizedApi = $this->normalizeTurkish($apiDistrict);
+        foreach ($this->getDistrictsByCity($city) as $district) {
+            if ($this->normalizeTurkish($district) === $normalizedApi) {
+                return $district;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Bir şehre yakın şehirleri döndür (coğrafi yakınlık)
+     */
+    private function getNearbyCities(string $city): array
+    {
+        $nearbyMap = [
+            'İstanbul' => ['Kocaeli', 'Tekirdağ', 'Yalova', 'Bursa'],
+            'Ankara' => ['Kırıkkale', 'Çankırı', 'Kırşehir', 'Aksaray', 'Konya'],
+            'İzmir' => ['Manisa', 'Aydın', 'Balıkesir', 'Denizli'],
+            'Bursa' => ['İstanbul', 'Kocaeli', 'Balıkesir', 'Bilecik'],
+            'Antalya' => ['Isparta', 'Burdur', 'Muğla'],
+            'Adana' => ['Mersin', 'Osmaniye', 'Hatay'],
+            'Konya' => ['Ankara', 'Karaman', 'Aksaray'],
+            'Gaziantep' => ['Şanlıurfa', 'Kilis', 'Adıyaman'],
+            'Kocaeli' => ['İstanbul', 'Sakarya', 'Bursa'],
+            'Mersin' => ['Adana', 'Konya', 'Karaman'],
+        ];
+
+        return $nearbyMap[$city] ?? [];
+    }
+
+    private function getDistrictsByCity(string $city): array
+    {
+        $districts = [
+            "İstanbul" => ["Adalar","Arnavutköy","Ataşehir","Avcılar","Bağcılar","Bahçelievler","Bakırköy","Başakşehir","Bayrampaşa","Beşiktaş","Beykoz","Beylikdüzü","Beyoğlu","Büyükçekmece","Çatalca","Çekmeköy","Esenler","Esenyurt","Eyüpsultan","Fatih","Gaziosmanpaşa","Güngören","Kadıköy","Kağıthane","Kartal","Küçükçekmece","Maltepe","Pendik","Sancaktepe","Sarıyer","Silivri","Sultanbeyli","Sultangazi","Şile","Şişli","Tuzla","Ümraniye","Üsküdar","Zeytinburnu"],
+            "Ankara" => ["Akyurt","Altındağ","Ayaş","Bala","Beypazarı","Çamlıdere","Çankaya","Çubuk","Elmadağ","Etimesgut","Evren","Gölbaşı","Güdül","Haymana","Kalecik","Kazan","Keçiören","Kızılcahamam","Mamak","Nallıhan","Polatlı","Pursaklar","Sincan","Şereflikoçhisar","Yenimahalle"],
+            "İzmir" => ["Aliağa","Balçova","Bayındır","Bayraklı","Bergama","Beydağ","Bornova","Buca","Çeşme","Çiğli","Dikili","Foça","Gaziemir","Güzelbahçe","Karabağlar","Karaburun","Karşıyaka","Kemalpaşa","Kınık","Kiraz","Konak","Menderes","Menemen","Narlıdere","Ödemiş","Seferihisar","Selçuk","Tire","Torbalı","Urla"],
+            "Bursa" => ["Büyükorhan","Gemlik","Gürsu","Harmancık","İnegöl","İznik","Karacabey","Keles","Kestel","Mudanya","Mustafakemalpaşa","Nilüfer","Orhaneli","Orhangazi","Osmangazi","Yenişehir","Yıldırım"],
+            "Antalya" => ["Akseki","Aksu","Alanya","Demre","Döşemealtı","Elmalı","Finike","Gazipaşa","Gündoğmuş","İbradı","Kaş","Kemer","Kepez","Konyaaltı","Korkuteli","Kumluca","Manavgat","Muratpaşa","Serik"],
+            "Adana" => ["Aladağ","Ceyhan","Çukurova","Feke","İmamoğlu","Karaisalı","Karataş","Kozan","Pozantı","Saimbeyli","Sarıçam","Seyhan","Tufanbeyli","Yumurtalık","Yüreğir"],
+            "Konya" => ["Ahırlı","Akören","Akşehir","Altınekin","Beyşehir","Bozkır","Cihanbeyli","Çeltik","Çumra","Derbent","Derebucak","Doğanhisar","Emirgazi","Ereğli","Güneysınır","Hadim","Halkapınar","Hüyük","Ilgın","Kadınhanı","Karapınar","Karatay","Kulu","Meram","Sarayönü","Selçuklu","Seydişehir","Taşkent","Tuzlukçu","Yalıhüyük","Yunak"],
+            "Gaziantep" => ["Araban","İslahiye","Karkamış","Nizip","Nurdağı","Oğuzeli","Şahinbey","Şehitkamil","Yavuzeli"],
+            "Kocaeli" => ["Başiskele","Çayırova","Darıca","Derince","Dilovası","Gebze","Gölcük","İzmit","Kandıra","Karamürsel","Kartepe","Körfez"],
+            "Mersin" => ["Akdeniz","Anamur","Aydıncık","Bozyazı","Çamlıyayla","Erdemli","Gülnar","Mezitli","Mut","Silifke","Tarsus","Toroslar","Yenişehir"],
+            "Diyarbakır" => ["Bağlar","Bismil","Çermik","Çınar","Çüngüş","Dicle","Eğil","Ergani","Hani","Hazro","Kayapınar","Kocaköy","Kulp","Lice","Silvan","Sur","Yenişehir"],
+            "Eskişehir" => ["Alpu","Beylikova","Çifteler","Günyüzü","Han","İnönü","Mahmudiye","Mihalgazi","Mihalıççık","Odunpazarı","Sarıcakaya","Seyitgazi","Sivrihisar","Tepebaşı"],
+            "Samsun" => ["Alaçam","Asarcık","Atakum","Ayvacık","Bafra","Canik","Çarşamba","Havza","İlkadım","Kavak","Ladik","Salıpazarı","Tekkeköy","Terme","Vezirköprü","Yakakent"],
+            "Trabzon" => ["Akçaabat","Araklı","Arsin","Beşikdüzü","Çarşıbaşı","Çaykara","Dernekpazarı","Düzköy","Hayrat","Köprübaşı","Maçka","Of","Ortahisar","Sürmene","Şalpazarı","Tonya","Vakfıkebir","Yomra"],
+            "Kayseri" => ["Akkışla","Bünyan","Develi","Felahiye","Hacılar","İncesu","Kocasinan","Melikgazi","Özvatan","Pınarbaşı","Sarıoğlan","Sarız","Talas","Tomarza","Yahyalı","Yeşilhisar"],
+            "Denizli" => ["Acıpayam","Babadağ","Baklan","Bekilli","Beyağaç","Bozkurt","Buldan","Çal","Çameli","Çardak","Çivril","Güney","Honaz","Kale","Merkezefendi","Pamukkale","Sarayköy","Serinhisar","Tavas"],
+            "Sakarya" => ["Adapazarı","Akyazı","Arifiye","Erenler","Ferizli","Geyve","Hendek","Karapürçek","Karasu","Kaynarca","Kocaali","Pamukova","Sapanca","Serdivan","Söğütlü","Taraklı"],
+            "Manisa" => ["Ahmetli","Akhisar","Alaşehir","Demirci","Gölmarmara","Gördes","Kırkağaç","Köprübaşı","Kula","Salihli","Sarıgöl","Saruhanlı","Selendi","Soma","Şehzadeler","Turgutlu","Yunusemre"],
+            "Muğla" => ["Bodrum","Dalaman","Datça","Fethiye","Kavaklıdere","Köyceğiz","Marmaris","Menteşe","Milas","Ortaca","Seydikemer","Ula","Yatağan"],
+            "Balıkesir" => ["Altıeylül","Ayvalık","Balya","Bandırma","Bigadiç","Burhaniye","Dursunbey","Edremit","Erdek","Gömeç","Gönen","Havran","İvrindi","Karesi","Kepsut","Manyas","Marmara","Savaştepe","Sındırgı","Susurluk"],
+            "Hatay" => ["Altınözü","Antakya","Arsuz","Belen","Defne","Dörtyol","Erzin","Hassa","İskenderun","Kırıkhan","Kumlu","Payas","Reyhanlı","Samandağ","Yayladağı"],
+            "Tekirdağ" => ["Çerkezköy","Çorlu","Ergene","Hayrabolu","Kapaklı","Malkara","Marmaraereğlisi","Muratlı","Saray","Süleymanpaşa","Şarköy"],
+            "Aydın" => ["Bozdoğan","Buharkent","Çine","Didim","Efeler","Germencik","İncirliova","Karacasu","Karpuzlu","Koçarlı","Köşk","Kuşadası","Kuyucak","Nazilli","Söke","Sultanhisar","Yenipazar"],
+            "Kahramanmaraş" => ["Afşin","Andırın","Çağlayancerit","Dulkadiroğlu","Ekinözü","Elbistan","Göksun","Nurhak","Onikişubat","Pazarcık","Türkoğlu"],
+            "Şanlıurfa" => ["Akçakale","Birecik","Bozova","Ceylanpınar","Eyyübiye","Halfeti","Haliliye","Harran","Hilvan","Karaköprü","Siverek","Suruç","Viranşehir"],
+            "Van" => ["Bahçesaray","Başkale","Çaldıran","Çatak","Edremit","Erciş","Gevaş","Gürpınar","İpekyolu","Muradiye","Özalp","Saray","Tuşba"],
+            "Malatya" => ["Akçadağ","Arapgir","Arguvan","Battalgazi","Darende","Doğanşehir","Doğanyol","Hekimhan","Kale","Kuluncak","Pütürge","Yazıhan","Yeşilyurt"],
+            "Elazığ" => ["Ağın","Alacakaya","Arıcak","Baskil","Karakoçan","Keban","Kovancılar","Maden","Palu","Sivrice","Merkez"],
+        ];
+        return $districts[$city] ?? [];
     }
 
     public function home()
     {
         $apiData = $this->getJobsData();
-
         $featuredJobs = collect([]);
         $categories = collect([]);
 
+        \Illuminate\Support\Facades\Log::info('Home - Total jobs from API', ['count' => isset($apiData['data']) ? count($apiData['data']) : 0]);
+
         if ($apiData && !empty($apiData['data'])) {
             $allJobs = collect($apiData['data']);
+            $featuredJobs = $allJobs->sortByDesc('created_at')->take(100)->map(fn($job) => $this->mapJobData($job));
             
-            \Illuminate\Support\Facades\Log::info('Home page jobs loaded', [
-                'total_jobs' => $allJobs->count()
-            ]);
+            \Illuminate\Support\Facades\Log::info('Home - Featured jobs after processing', ['count' => $featuredJobs->count()]);
             
-            // Get latest 50 jobs for featured section
-            $featuredJobs = $allJobs->sortByDesc('created_at')
-                ->take(50)
-                ->map(fn($job) => $this->mapJobData($job));
-
-            // Extract categories and counts
-            $categories = $allJobs->groupBy('category')
-                ->map(function ($jobs, $name) {
-                    return [
-                        'original_name' => $name,
-                        'name' => $this->translateCategory($name),
-                        'count' => number_format($jobs->count()),
-                        'value' => $name,
-                    ];
-                })->values();
-        } else {
-            \Illuminate\Support\Facades\Log::info('No jobs available for home page');
+            $categories = $allJobs->groupBy('category')->map(function ($jobs, $name) {
+                return [
+                    'original_name' => $name,
+                    'name' => $this->translateCategory($name),
+                    'count' => number_format($jobs->count()),
+                    'value' => $name,
+                ];
+            })->values();
         }
-        // Fetch Dynamic Page Content
-        $pageContents = \App\Models\PageContent::where('page_key', 'home')->get()->keyBy('section_key');
-        
-        $homeData = [
-            'hero' => $pageContents['hero']->content ?? [
-                'title' => 'İşin <span class="text-[#FF5A3C] font-semibold">Saati</span> Geldi!',
-                'subtitle' => 'İhtiyacın olan gün ve saat için ilan ver. <br class="hidden md:block" /> <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600">Konumuna en yakın adaylarla</span> hızlıca buluş.',
+
+        $homeStaticData = \Illuminate\Support\Facades\Cache::remember('home_static_data', 300, function () {
+            $defaultHero = [
+                'title' => 'Acil <span class="text-[#FF5A3C]">personel</span> mi lazım?<br/>Yeni işverenlere özel <span class="text-[#FF5A3C]">ilk ilan</span> ücretsiz',
+                'subtitle' => 'İhtiyacın olan gün ve saat için ilan oluştur, yakın adaylardan başvuru al.',
                 'button_primary' => 'Hemen İş Bul',
                 'button_secondary' => 'İlan Ver',
                 'stats' => [
                     ['label' => 'Aktif İlan', 'value' => '2.500+'],
                     ['label' => 'Kayıtlı Aday', 'value' => '10.000+']
                 ]
-            ],
-            'cta' => $pageContents['cta']->content ?? [
+            ];
+            $defaultCta = [
                 'title' => 'İşletmenizi Büyütmeye Hazır mısınız?',
                 'subtitle' => 'En iyi adaylara saniyeler içinde ulaşın.',
                 'button_text' => 'Ücretsiz İlan Ver'
-            ]
-        ];
+            ];
 
-        $latestPosts = BlogPost::published()->latest('published_at')->take(3)->get();
+            $homeData = ['hero' => $defaultHero, 'cta' => $defaultCta];
+            try {
+                $pageContents = \App\Models\PageContent::where('page_key', 'home')->get()->keyBy('section_key');
+                if (isset($pageContents['hero']) && $pageContents['hero']->content) {
+                    $homeData['hero'] = $pageContents['hero']->content;
+                }
+                if (isset($pageContents['cta']) && $pageContents['cta']->content) {
+                    $homeData['cta'] = $pageContents['cta']->content;
+                }
+            } catch (\Exception $e) {
+                // page_contents tablosu yoksa default değerleri kullan
+            }
 
-        // Fetch active FAQs
-        $faqs = \App\Models\Faq::active()->ordered()->get();
+            $latestPosts = [];
+            $faqs = [];
+            try {
+                $latestPosts = BlogPost::published()->latest('published_at')->take(3)->get();
+            } catch (\Exception $e) {}
+            try {
+                $faqs = \App\Models\Faq::active()->ordered()->get();
+            } catch (\Exception $e) {}
+            return compact('homeData', 'latestPosts', 'faqs');
+        });
 
         return Inertia::render('Welcome', [
-            'pageData' => $homeData,
+            'pageData' => $homeStaticData['homeData'],
             'featuredJobs' => $featuredJobs->values()->all(),
             'categories' => $categories->all(),
-            'latestPosts' => $latestPosts,
-            'faqs' => $faqs,
+            'latestPosts' => $homeStaticData['latestPosts'],
+            'faqs' => $homeStaticData['faqs'],
             'canLogin' => \Illuminate\Support\Facades\Route::has('login'),
             'canRegister' => \Illuminate\Support\Facades\Route::has('register'),
         ]);
@@ -447,72 +461,172 @@ class JobController extends Controller
 
     public function index(Request $request)
     {
-        $apiData = $this->getJobsData();
-        
+        // Eski ?selected=ID URL'lerini yeni SEO-friendly URL'ye 301 redirect et
+        if ($request->has('selected') && !$request->header('X-Inertia') && $request->isMethod('GET')) {
+            $selectedId = $request->query('selected');
+            if ($selectedId && is_numeric($selectedId)) {
+                try {
+                    $apiData = $this->getJobsData();
+                    if ($apiData && !empty($apiData['data'])) {
+                        $job = collect($apiData['data'])->firstWhere('id', (int)$selectedId);
+                        if ($job) {
+                            $brandSlug = \Illuminate\Support\Str::slug($job['employer_brand_name'] ?? $job['employer_name'] ?? 'firma') ?: 'firma';
+                            $titleSlug = \Illuminate\Support\Str::slug($job['title'] ?? 'ilan') ?: 'ilan';
+                            return redirect("/ilanlar/{$brandSlug}/{$titleSlug}-{$selectedId}", 301);
+                        }
+                    }
+                } catch (\Exception $e) {}
+            }
+        }
+
+        try {
+            $apiData = $this->getJobsData();
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('index getJobsData error: ' . $e->getMessage());
+            $apiData = ['data' => []];
+        }
+
+        \Illuminate\Support\Facades\Log::info('Index - Total jobs from API', ['count' => isset($apiData['data']) ? count($apiData['data']) : 0]);
+
         $jobsData = collect([]);
         $availableCategories = [];
         $availableCities = [];
+        $availableDistricts = [];
         
         if ($apiData && !empty($apiData['data'])) {
             $jobsData = collect($apiData['data']);
             
-            \Illuminate\Support\Facades\Log::info('Listings page jobs loaded', [
-                'total_jobs' => $jobsData->count()
-            ]);
-            
-            // Extract unique categories and cities BEFORE filtering
-            $availableCategories = $jobsData->pluck('category')->unique()->values()->map(function($cat) {
+            $availableCategories = $jobsData->pluck('category')->unique()->filter()->values()->map(function($cat) {
                 return [
                     'label' => $this->translateCategory($cat),
                     'value' => $cat
                 ];
             })->all();
             
-            $availableCities = $jobsData->pluck('city_name')->unique()->values()->all();
+            $citiesFromApi = $jobsData->pluck('city_name')->unique()->filter()->values()->all();
+            // API'den gelen şehir adlarını normalize ederek doğru Türkçe karşılıklarına eşleştir
+            $citiesWithJobs = [];
+            foreach ($citiesFromApi as $apiCity) {
+                $matched = $this->matchCityName($apiCity);
+                if ($matched) {
+                    $citiesWithJobs[] = $matched;
+                } else {
+                    $citiesWithJobs[] = $apiCity; // Eşleşme yoksa orijinali kullan
+                }
+            }
+            $citiesWithJobs = array_unique($citiesWithJobs);
+            
+            $allCities = $this->getAllTurkeyCities();
+            $availableCities = collect($allCities)->map(function($city) use ($citiesWithJobs) {
+                return [
+                    'label' => $city,
+                    'value' => $city,
+                    'hasJobs' => in_array($city, $citiesWithJobs),
+                    'disabled' => !in_array($city, $citiesWithJobs)
+                ];
+            })->sortByDesc('hasJobs')->values()->all();
 
-            // Apply Filters (Fix: Support both 'search' and 'q' for backward compatibility/home search)
+            $cityParam = $request->input('city') ?: $request->input('loc');
+            if ($cityParam && $cityParam !== 'null' && $cityParam !== 'undefined') {
+                $districtsFromApi = $jobsData->filter(function($job) use ($cityParam) {
+                    // Şehir karşılaştırmasını normalize ederek yap
+                    return $this->normalizeTurkish($job['city_name'] ?? '') === $this->normalizeTurkish($cityParam);
+                })->pluck('district_name')->unique()->filter()->values()->all();
+                
+                // API'den gelen ilçe adlarını normalize ederek doğru Türkçe karşılıklarına eşleştir
+                $districtsWithJobs = [];
+                foreach ($districtsFromApi as $apiDistrict) {
+                    $matched = $this->matchDistrictName($apiDistrict, $cityParam);
+                    if ($matched) {
+                        $districtsWithJobs[] = $matched;
+                    } else {
+                        $districtsWithJobs[] = $apiDistrict;
+                    }
+                }
+                $districtsWithJobs = array_unique($districtsWithJobs);
+                
+                $allDistricts = $this->getDistrictsByCity($cityParam);
+                
+                // Eğer ilçe listemizde bu şehir yoksa, API'den gelen ilçeleri doğrudan kullan
+                if (empty($allDistricts) && !empty($districtsWithJobs)) {
+                    $availableDistricts = collect($districtsWithJobs)->sort()->map(function($district) {
+                        return [
+                            'label' => $district,
+                            'value' => $district,
+                            'hasJobs' => true,
+                            'disabled' => false
+                        ];
+                    })->values()->all();
+                } else {
+                    $availableDistricts = collect($allDistricts)->map(function($district) use ($districtsWithJobs) {
+                        return [
+                            'label' => $district,
+                            'value' => $district,
+                            'hasJobs' => in_array($district, $districtsWithJobs),
+                            'disabled' => !in_array($district, $districtsWithJobs)
+                        ];
+                    })->sortByDesc('hasJobs')->values()->all();
+                    
+                    // API'de olup listemizde olmayan ilçeleri de ekle
+                    $knownDistricts = collect($allDistricts)->map(fn($d) => $this->normalizeTurkish($d))->all();
+                    foreach ($districtsWithJobs as $apiDistrict) {
+                        if (!in_array($this->normalizeTurkish($apiDistrict), $knownDistricts)) {
+                            $availableDistricts[] = [
+                                'label' => $apiDistrict,
+                                'value' => $apiDistrict,
+                                'hasJobs' => true,
+                                'disabled' => false
+                            ];
+                        }
+                    }
+                }
+            }
+
             $searchTerm = $request->input('search') ?: $request->input('q');
+            if ($searchTerm === 'null' || $searchTerm === 'undefined') $searchTerm = null;
             if ($searchTerm) {
-                $search = strtolower($searchTerm);
+                $search = $this->normalizeTurkish($searchTerm);
                 $jobsData = $jobsData->filter(function($job) use ($search) {
-                    return str_contains(strtolower($job['title']), $search) || 
-                           str_contains(strtolower($job['employer_name']), $search);
+                    return str_contains($this->normalizeTurkish($job['title'] ?? ''), $search) || str_contains($this->normalizeTurkish($job['employer_name'] ?? ''), $search);
                 });
             }
             
-            // Supporting both 'city' and 'loc' from home search
             $cityParam = $request->input('city') ?: $request->input('loc');
+            if ($cityParam === 'null' || $cityParam === 'undefined') $cityParam = null;
             if ($cityParam) {
-                $jobsData = $jobsData->filter(fn($job) => $job['city_name'] == $cityParam);
+                $normalizedCityParam = $this->normalizeTurkish($cityParam);
+                $jobsData = $jobsData->filter(fn($job) => $this->normalizeTurkish($job['city_name'] ?? '') === $normalizedCityParam);
             }
 
-            // District filter
-            if ($request->filled('district')) {
+            if ($request->filled('district') && $request->district !== 'null') {
                 $district = $request->district;
-                $jobsData = $jobsData->filter(fn($job) => $job['district_name'] == $district);
+                $normalizedDistrict = $this->normalizeTurkish($district);
+                $jobsData = $jobsData->filter(fn($job) => $this->normalizeTurkish($job['district_name'] ?? '') === $normalizedDistrict);
             }
 
-            if ($request->filled('category')) {
+            if ($request->filled('category') && $request->category !== 'null') {
                 $category = $request->category;
-                $jobsData = $jobsData->filter(fn($job) => $job['category'] == $category);
+                $jobsData = $jobsData->filter(fn($job) => ($job['category'] ?? '') == $category);
             }
 
             if ($request->filled('urgent')) {
-                // Mocking urgency: maybe based on a field or just latest for now if NO explicit field
-                // For demonstration, let's assume jobs with specific IDs or categories are urgent 
-                // In real app, this would be $job['is_urgent']
-                $jobsData = $jobsData->filter(fn($job) => $job['id'] % 5 === 0);
+                $jobsData = $jobsData->filter(fn($job) => ($job['id'] ?? 0) % 5 === 0);
             }
 
             if ($request->filled('wage')) {
                 $minWage = (int)$request->wage;
-                $jobsData = $jobsData->filter(fn($job) => $job['hourly_rate'] >= $minWage);
+                $jobsData = $jobsData->filter(fn($job) => ($job['hourly_rate'] ?? 0) >= $minWage);
             }
 
-            // Map data
-            $jobsData = $jobsData->map(fn($job) => $this->mapJobData($job));
+            $jobsData = $jobsData->map(function($job) {
+                try {
+                    return $this->mapJobData($job);
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error('mapJobData error: ' . $e->getMessage(), ['job_id' => $job['id'] ?? 'unknown']);
+                    return null;
+                }
+            })->filter()->values();
 
-            // Apply Sorting
             $sort = $request->input('sort', 'latest');
             switch ($sort) {
                 case 'oldest':
@@ -531,53 +645,38 @@ class JobController extends Controller
             }
         }
 
-        // Manual Pagination logic
-        $perPage = 15;
+        $perPage = 30;
         $currentPage = (int)$request->input('page', 1);
-        
-        // If a specific job is selected, ensure it's in the results
         $selectedJobId = $request->input('selected');
-        $selectedJob = null;
         
-        if ($selectedJobId && $apiData) {
+        if ($selectedJobId && $apiData && !empty($apiData['data'])) {
             $allJobs = collect($apiData['data']);
             $selectedJobData = $allJobs->firstWhere('id', (int)$selectedJobId);
-            
             if ($selectedJobData) {
-                $selectedJob = $this->mapJobData($selectedJobData);
-                
-                // Check if selected job is already in filtered results
-                $isInResults = $jobsData->contains('id', (int)$selectedJobId);
-                
-                if (!$isInResults) {
-                    // Add selected job to the beginning of results
-                    $jobsData = collect([$selectedJob])->merge($jobsData);
-                }
+                try {
+                    $selectedJob = $this->mapJobData($selectedJobData);
+                    $isInResults = $jobsData->contains('id', (int)$selectedJobId);
+                    if (!$isInResults) {
+                        $jobsData = collect([$selectedJob])->merge($jobsData);
+                    }
+                } catch (\Exception $e) {}
             }
         }
         
         $total = $jobsData->count();
-        $lastPage = max(1, ceil($total / $perPage));
-        
-        // Ensure current page is within bounds
+        $lastPage = max(1, (int)ceil($total / $perPage));
         $currentPage = max(1, min($currentPage, $lastPage));
-        
-        $pagedData = $jobsData->values()->slice(($currentPage - 1) * $perPage, $perPage)->all();
+        $pagedData = $jobsData->values()->slice(($currentPage - 1) * $perPage, $perPage)->values()->all();
 
-        // Build simple pagination links for Inertia
         $links = [];
-        
-        // Previous link
         $links[] = [
             'url' => $currentPage > 1 ? route('jobs.index', array_merge($request->query(), ['page' => $currentPage - 1])) : null,
             'label' => '&laquo; Önceki',
             'active' => false
         ];
 
-        // Page numbers
         for ($i = 1; $i <= $lastPage; $i++) {
             if ($lastPage > 7) {
-                // Show first, last, and pages around current
                 if ($i == 1 || $i == $lastPage || ($i >= $currentPage - 1 && $i <= $currentPage + 1)) {
                     $links[] = [
                         'url' => route('jobs.index', array_merge($request->query(), ['page' => $i])),
@@ -598,97 +697,55 @@ class JobController extends Controller
             }
         }
 
-        // Next link
         $links[] = [
             'url' => $currentPage < $lastPage ? route('jobs.index', array_merge($request->query(), ['page' => $currentPage + 1])) : null,
             'label' => 'Sonraki &raquo;',
             'active' => false
         ];
 
-        $pageContents = \App\Models\PageContent::where('page_key', 'listings')->get()->keyBy('section_key');
-        $listingsData = [
-            'hero' => $pageContents['hero']->content ?? [
-                'title' => 'Size En Uygun İşi Keşfedin',
-                'subtitle' => 'Binlerce saatlik ve part-time iş ilanı arasından filtrelerinizi kullanın.'
-            ]
-        ];
+        $listingsData = ['hero' => [
+            'title' => 'Size En Uygun İşi Keşfedin',
+            'subtitle' => 'Binlerce saatlik ve part-time iş ilanı arasından filtrelerinizi kullanın.'
+        ]];
+        try {
+            $pageContents = \App\Models\PageContent::where('page_key', 'listings')->get()->keyBy('section_key');
+            if (isset($pageContents['hero']) && $pageContents['hero']->content) {
+                $listingsData['hero'] = $pageContents['hero']->content;
+            }
+        } catch (\Exception $e) {}
 
         return Inertia::render('Listings', [
             'pageData' => $listingsData,
             'jobs' => [
-                'data' => array_values($pagedData),
+                'data' => $pagedData,
                 'total' => $total,
                 'current_page' => $currentPage,
                 'last_page' => $lastPage,
                 'links' => $links,
             ],
-            'filters' => $request->only(['search', 'city', 'district', 'category', 'wage', 'urgent', 'sort']),
-            'availableCategories' => $availableCategories ?? [],
-            'availableCities' => $availableCities ?? [],
+            'filters' => collect($request->only(['search', 'city', 'district', 'category', 'wage', 'urgent', 'sort', 'selected']))
+                ->filter(fn($v) => $v !== null && $v !== '' && $v !== 'null' && $v !== 'undefined')
+                ->all(),
+            'availableCategories' => $availableCategories,
+            'availableCities' => $availableCities,
+            'availableDistricts' => $availableDistricts,
         ]);
-    }
 
-    public function show($idOrSlug)
-    {
-        $apiData = $this->getJobsData();
-        
-        if (!$apiData || empty($apiData['data'])) {
-            abort(404);
-        }
-
-        $allJobs = collect($apiData['data']);
-
-        // Try to find by ID first, then by slug
-        $jobRaw = $allJobs->firstWhere('id', $idOrSlug);
-        
-        if (!$jobRaw) {
-            $jobRaw = $allJobs->first(function($item) use ($idOrSlug) {
-                $slug = \Illuminate\Support\Str::slug($item['title']) . '-' . $item['id'];
-                return $slug === $idOrSlug;
-            });
-        }
-
-        if (!$jobRaw) {
-            abort(404);
-        }
-
-        // Apply fix for missing location data
-        $this->parseLocationFromAddress($jobRaw);
-
-        // Get Similar Jobs (Same category, but not the current job)
-        $similarJobs = $allJobs->filter(function($item) use ($jobRaw) {
-            return $item['category'] === $jobRaw['category'] && $item['id'] !== $jobRaw['id'];
-        })->take(3)->map(fn($j) => $this->mapJobData($j))->values()->all();
-
-        $job = (object)[
-            'id' => $jobRaw['id'],
-            'title' => $jobRaw['title'],
-            'description' => $jobRaw['description'],
-            'hourly_wage' => $jobRaw['hourly_rate'],
-            'work_type' => $this->translateCategory($jobRaw['category']),
-            'location_city' => $jobRaw['city_name'],
-            'location_district' => $jobRaw['district_name'],
-            'address' => $jobRaw['address'] ?? null,
-            'latitude' => $jobRaw['latitude'] ?? null,
-            'longitude' => $jobRaw['longitude'] ?? null,
-            'requirements' => isset($jobRaw['requirements']) && is_array($jobRaw['requirements']) ? $jobRaw['requirements'] : [],
-            'created_at' => $jobRaw['created_at'],
-            'company' => (object)[
-                'name' => $jobRaw['employer_name'],
-                'logo_path' => $jobRaw['employer_photo_url'] ?? null,
-                'industry' => $this->translateCategory($jobRaw['category']),
-                'rating' => $jobRaw['employer_rating'] ?? 0,
+        return Inertia::render('Listings', [
+            'pageData' => $listingsData,
+            'jobs' => [
+                'data' => $pagedData,
+                'total' => $total,
+                'current_page' => $currentPage,
+                'last_page' => $lastPage,
+                'links' => $links,
             ],
-            'work_date' => $jobRaw['work_date'],
-            'start_time' => $jobRaw['start_time'],
-            'end_time' => $jobRaw['end_time'],
-            'benefits' => [],
-            'seo_description' => \Illuminate\Support\Str::limit(strip_tags($jobRaw['description']), 160),
-        ];
-
-        return Inertia::render('Jobs/Show', [
-            'job' => $job,
-            'similarJobs' => $similarJobs
+            'filters' => collect($request->only(['search', 'city', 'district', 'category', 'wage', 'urgent', 'sort', 'selected']))
+                ->filter(fn($v) => $v !== null && $v !== '' && $v !== 'null' && $v !== 'undefined')
+                ->all(),
+            'availableCategories' => $availableCategories,
+            'availableCities' => $availableCities,
+            'availableDistricts' => $availableDistricts,
         ]);
     }
 

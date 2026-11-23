@@ -11,6 +11,10 @@ class AdminPromoCardController extends Controller
 {
     public function index()
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $promoCards = PromoCard::orderBy('order')->get();
         
         return Inertia::render('Admin/PromoCards/Index', [
@@ -20,6 +24,10 @@ class AdminPromoCardController extends Controller
 
     public function store(Request $request)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $validated = $request->validate([
             'type' => 'required|string|in:mobile_app,custom,popup',
             'title' => 'required|string|max:255',
@@ -39,6 +47,10 @@ class AdminPromoCardController extends Controller
 
     public function update(Request $request, PromoCard $promoCard)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $validated = $request->validate([
             'type' => 'required|string|in:mobile_app,custom,popup',
             'title' => 'required|string|max:255',
@@ -58,6 +70,10 @@ class AdminPromoCardController extends Controller
 
     public function destroy(PromoCard $promoCard)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $promoCard->delete();
 
         return redirect()->back()->with('success', 'Promo kartı başarıyla silindi!');
@@ -65,6 +81,10 @@ class AdminPromoCardController extends Controller
 
     public function toggleActive(PromoCard $promoCard)
     {
+        if (!session('is_admin')) {
+            return redirect()->route('admin.login');
+        }
+
         $promoCard->update(['is_active' => !$promoCard->is_active]);
 
         return redirect()->back()->with('success', 'Promo kartı durumu güncellendi!');

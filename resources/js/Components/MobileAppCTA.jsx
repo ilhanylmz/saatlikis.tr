@@ -6,6 +6,8 @@ import { Link, usePage } from '@inertiajs/react';
 const MobileAppCTA = () => {
     const { settings = {} } = usePage().props;
     const siteName = settings.site_name || 'Saatlik İş';
+    const appStoreUrl = settings.app_store_url || 'https://apps.apple.com/tr/app/saatlik-i-s/id6759008431?l=tr';
+    const playStoreUrl = settings.play_store_url || 'https://play.google.com/store/apps/details?id=com.saatlikis.tr';
 
     return (
         <section className="pb-24 pt-28 px-4 md:px-6 bg-[#FCFCFD] overflow-hidden">
@@ -41,7 +43,9 @@ const MobileAppCTA = () => {
                         <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
                             {/* App Store Button */}
                             <motion.a
-                                href="#"
+                                href={appStoreUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 whileHover={{ scale: 1.05, y: -2 }}
                                 whileTap={{ scale: 0.98 }}
                                 className="flex items-center gap-3 bg-slate-900 text-white rounded-2xl px-6 py-3 shadow-xl shadow-slate-900/10 hover:bg-[#FF5A3C] transition-all duration-300 group"
@@ -55,7 +59,9 @@ const MobileAppCTA = () => {
 
                             {/* Google Play Button */}
                             <motion.a
-                                href="#"
+                                href={playStoreUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 whileHover={{ scale: 1.05, y: -2 }}
                                 whileTap={{ scale: 0.98 }}
                                 className="flex items-center gap-3 bg-slate-900 text-white rounded-2xl px-6 py-3 shadow-xl shadow-slate-900/10 hover:bg-[#FF5A3C] transition-all duration-300 group"
@@ -79,9 +85,12 @@ const MobileAppCTA = () => {
                             className="absolute left-1/2 lg:left-auto lg:right-0 top-0 lg:-top-44 -translate-x-1/2 lg:translate-x-0"
                         >
                             <motion.img
-
-                                src="/assets/hero/Grup 1.png"
+                                src="/assets/hero/Grup1.webp"
                                 alt="Saatlik İş Ekibi"
+                                width={600}
+                                height={400}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full max-w-[600px] h-auto drop-shadow-[0_40px_80px_rgba(0,0,0,0.15)] pointer-events-none rounded-2xl"
                             />
                         </motion.div>

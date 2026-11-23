@@ -6,19 +6,18 @@ import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
 import FeaturedJobsSection from '@/Components/FeaturedJobsSection';
 import QuickPicks from '@/Components/QuickPicks';
-import MobileAppCTA from '@/Components/MobileAppCTA';
 import FAQSection from '@/Components/FAQSection';
 import BlogSection from '@/Components/BlogSection';
+import MobileAppCTA from '@/Components/MobileAppCTA';
 import BusinessLogos from '@/Components/BusinessLogos';
 import LocationPermissionModal from '@/Components/LocationPermissionModal';
 import { cn } from "@/lib/utils";
 import SEOHead from '@/Components/SEOHead';
+import AIShowcase from '@/Components/AIShowcase';
 import OptimizedImage from '@/Components/OptimizedImage';
+import { popularJobs, locations } from '@/lib/searchData';
 
 const HERO_HEIGHT = 650;
-
-
-import { popularJobs, locations } from '@/lib/searchData';
 
 const SearchBar = ({ featuredJobs, categories = [] }) => {
     const [isClient, setIsClient] = React.useState(false);
@@ -182,7 +181,7 @@ const SearchBar = ({ featuredJobs, categories = [] }) => {
 
     const handleDetectLocation = () => {
         setIsLocating(true);
-        
+
         if ("geolocation" in navigator) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
@@ -190,10 +189,12 @@ const SearchBar = ({ featuredJobs, categories = [] }) => {
                     fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`)
                         .then(r => r.json())
                         .then(data => {
-                            console.log('Geocoding result:', data);
+                            if (!import.meta.env.PROD) {
+                                console.log('Geocoding result:', data);
+                            }
                             const city = data.address?.province || data.address?.city || data.address?.state;
                             const district = data.address?.town || data.address?.district || data.address?.suburb;
-                            
+
                             // Set full location: "İlçe, İl" format
                             if (city && district) {
                                 setLocation(`${district}, ${city}`);
@@ -211,14 +212,14 @@ const SearchBar = ({ featuredJobs, categories = [] }) => {
                 (error) => {
                     console.error('Geolocation error:', error, 'Code:', error.code);
                     setIsLocating(false);
-                    
+
                     // Only show permission modal if permission was denied (code 1)
                     if (error.code === 1) {
                         setShowPermissionModal(true);
                     }
                     // For other errors (timeout, position unavailable), fail silently
                 },
-                { 
+                {
                     enableHighAccuracy: true,
                     timeout: 10000,
                     maximumAge: 0
@@ -234,7 +235,7 @@ const SearchBar = ({ featuredJobs, categories = [] }) => {
     return (
         <div className="flex flex-col gap-5 w-full max-w-[720px] mx-auto pointer-events-none md:pointer-events-auto" ref={searchRef}>
             {/* Location Permission Modal */}
-            <LocationPermissionModal 
+            <LocationPermissionModal
                 isOpen={showPermissionModal}
                 onClose={() => setShowPermissionModal(false)}
                 onAllow={() => {
@@ -242,7 +243,7 @@ const SearchBar = ({ featuredJobs, categories = [] }) => {
                     handleDetectLocation();
                 }}
             />
-            
+
             {/* Unified Apple-Style Search Bar */}
             <div className="group relative flex flex-col md:flex-row items-stretch md:items-center bg-white p-2 md:p-2 rounded-[1.5rem] md:rounded-full shadow-xl border border-slate-200 transition-all duration-300 gap-1 md:gap-0 focus-within:ring-4 focus-within:ring-orange-500/10">
 
@@ -258,6 +259,7 @@ const SearchBar = ({ featuredJobs, categories = [] }) => {
                                 if (keyword.length >= 2 && keywordSuggestions.length > 0) setShowKeywordSuggestions(true);
                                 setShowLocationSuggestions(false);
                             }}
+                            aria-label="Meslek veya pozisyon ara"
                             className="w-full h-full border-none bg-transparent text-slate-800 font-bold placeholder:text-transparent text-[16px] px-3 relative z-10 focus:ring-0"
                             autoComplete="off"
                         />
@@ -285,6 +287,7 @@ const SearchBar = ({ featuredJobs, categories = [] }) => {
                                 if (location.length >= 2 && locationSuggestions.length > 0) setShowLocationSuggestions(true);
                                 setShowKeywordSuggestions(false);
                             }}
+                            aria-label="Şehir veya konum"
                             className="w-full h-full border-none bg-transparent text-slate-800 font-medium placeholder:text-transparent text-[16px] px-3 relative z-10 focus:ring-0"
                             autoComplete="off"
                         />
@@ -295,16 +298,16 @@ const SearchBar = ({ featuredJobs, categories = [] }) => {
                             </div>
                         )}
                     </div>
-                    
+
                     {/* Location Detection Button */}
                     <button
                         onClick={handleDetectLocation}
                         disabled={isLocating}
                         className={cn(
                             "w-9 h-9 flex items-center justify-center rounded-xl transition-all shrink-0 mr-1",
-                            isLocating ? "bg-orange-500 text-white" : 
-                            location ? "bg-emerald-500 text-white" :
-                            "bg-orange-50 text-orange-500 hover:bg-orange-100 border border-orange-200/50"
+                            isLocating ? "bg-orange-500 text-white" :
+                                location ? "bg-emerald-500 text-white" :
+                                    "bg-orange-50 text-orange-500 hover:bg-orange-100 border border-orange-200/50"
                         )}
                         title="Konumumu Tespit Et"
                     >
@@ -387,52 +390,52 @@ const SearchBar = ({ featuredJobs, categories = [] }) => {
             </div>
 
             {/* Mobile-only Download Buttons with Heading - Improved Design */}
-            <div className="lg:hidden flex flex-col items-center mt-8 space-y-4 px-4">
+            <div className="lg:hidden flex flex-col items-center mt-8 space-y-4 px-4 pointer-events-auto">
                 {/* Header Section */}
                 <div className="text-center space-y-3 w-full max-w-md">
                     <h3 className="text-slate-900 text-lg font-black tracking-tight">
-                        Mobil Uygulamamız Çok Yakında!
+                        Mobil Uygulamamızı İndirin
                     </h3>
                     <div className="flex items-center justify-center gap-2.5 bg-slate-50 rounded-2xl p-4 border border-slate-200/50">
                         <Smartphone className="w-6 h-6 text-orange-500 shrink-0" strokeWidth={2.5} />
                         <p className="text-sm text-slate-700 font-semibold leading-relaxed text-left">
-                            Saatlik iş aramayı kolaylaştıracak mobil uygulamamız hazırlanıyor.
+                            Türkiye’nin en büyük part-time iş ilan platformu. Mobil uygulamayı indir.
                         </p>
                     </div>
                 </div>
-                
+
                 {/* Download Buttons */}
                 <div className="flex items-center justify-center gap-3 w-full max-w-md">
-                    <a 
-                        href="https://apps.apple.com/tr/app/saatlik-i%CC%87%C5%9F/id6738407464" 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
+                    <a
+                        href="https://apps.apple.com/tr/app/saatlik-i-s/id6759008431?l=tr"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="flex-1 flex items-center justify-center gap-2.5 bg-[#0F172A] text-white rounded-2xl px-5 py-4 hover:bg-[#FF5A3C] transition-all duration-300 shadow-lg active:scale-95"
                     >
-                        <OptimizedImage 
-                            src="/assets/footer/appstore.png" 
-                            alt="App Store" 
-                            width={28} 
-                            height={28} 
-                            className="h-7 w-auto brightness-0 invert" 
+                        <OptimizedImage
+                            src="/assets/footer/appstore.png"
+                            alt="App Store"
+                            width={28}
+                            height={28}
+                            className="h-7 w-auto brightness-0 invert"
                         />
                         <div className="text-left border-l border-white/20 pl-2.5">
                             <p className="text-[9px] uppercase opacity-60 leading-none mb-1 font-bold tracking-wider">App Store</p>
                             <p className="text-[15px] font-black leading-none tracking-tight">İndir</p>
                         </div>
                     </a>
-                    <a 
-                        href="https://play.google.com/store/apps/details?id=com.saatlikis.app" 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
+                    <a
+                        href="https://play.google.com/store/apps/details?id=com.saatlikis.tr"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="flex-1 flex items-center justify-center gap-2.5 bg-[#0F172A] text-white rounded-2xl px-5 py-4 hover:bg-[#FF5A3C] transition-all duration-300 shadow-lg active:scale-95"
                     >
-                        <OptimizedImage 
-                            src="/assets/footer/playstore.png" 
-                            alt="Play Store" 
-                            width={28} 
-                            height={28} 
-                            className="h-7 w-auto" 
+                        <OptimizedImage
+                            src="/assets/footer/playstore.png"
+                            alt="Play Store"
+                            width={28}
+                            height={28}
+                            className="h-7 w-auto"
                         />
                         <div className="text-left border-l border-white/20 pl-2.5">
                             <p className="text-[9px] uppercase opacity-60 leading-none mb-1 font-bold tracking-wider">Google Play</p>
@@ -448,18 +451,55 @@ const SearchBar = ({ featuredJobs, categories = [] }) => {
 export default function Welcome({ pageData, featuredJobs = [], categories = [], latestPosts = [], faqs = [] }) {
     const hero = pageData?.hero || {};
 
+    // Debug: İlanları konsola yazdır
+    React.useEffect(() => {
+        console.log('Welcome Page - featuredJobs count:', featuredJobs?.length || 0);
+        console.log('Welcome Page - featuredJobs:', featuredJobs);
+    }, [featuredJobs]);
+
+    // JobList Schema for Google rich results
+    const jobListSchema = featuredJobs && featuredJobs.length > 0 ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Güncel Saatlik İş İlanları",
+        "description": "Türkiye genelinde güncel saatlik ve part-time iş ilanları",
+        "url": "https://saatlikis.tr/ilanlar",
+        "numberOfItems": featuredJobs.length,
+        "itemListElement": featuredJobs.slice(0, 10).map((job, index) => ({
+            "@type": "ListItem",
+            "position": index + 1,
+            "url": `https://saatlikis.tr${job.detail_url || '/ilanlar'}`,
+            "name": job.title
+        }))
+    } : null;
+
     return (
         <div className="min-h-screen bg-slate-50/30 font-jakarta selection:bg-orange-100 selection:text-orange-900 overflow-x-hidden">
             <SEOHead
-                title="Saatlik İş"
-                description="Saatlik ve günlük iş ilanlarını tek platformda buluşturan yeni nesil sistem"
+                title="Saatlik İş İlanları | Günlük & Part-Time İş Fırsatları"
+                description="Saatlik, part-time ve günlük iş ilanlarını keşfedin. Konumunuza yakın iş fırsatlarına hemen başvurun. Türkiye geneli güncel ilanlar burada!"
                 canonical="/"
-                ogImage="/images/logo.png"
+                ogImage="/images/og-default.png"
+                keywords="saatlik iş, saatlik iş ilanları, part time iş, yarı zamanlı iş, günlük iş, esnek çalışma, iş ara, iş bul, personel arayan, işveren, iş başvurusu, İstanbul iş ilanları, Ankara iş ilanları, İzmir iş ilanları"
+                faqSchema={faqs && faqs.length > 0 ? {
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    "mainEntity": faqs.slice(0, 5).map(faq => ({
+                        "@type": "Question",
+                        "name": faq.question,
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": faq.answer
+                        }
+                    }))
+                } : null}
+                jobListSchema={jobListSchema}
+                organizationSchema={true}
             />
             <PremiumNavbar />
 
             {/* Background wrapper for both Hero and Trust */}
-            <main className="relative bg-[#F8FAFC] overflow-x-hidden">
+            <main id="main-content" className="relative bg-[#F8FAFC] overflow-x-hidden">
                 {/* Modern Background Decor */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                     <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-orange-500/5 blur-[120px] rounded-full animate-pulse" />
@@ -473,18 +513,23 @@ export default function Welcome({ pageData, featuredJobs = [], categories = [], 
                         {/* Left Side: Content & Search */}
                         <div className="w-full lg:w-[55%] text-center lg:text-left">
                             <motion.div
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ duration: 0.8 }}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.7 }}
                             >
-                                <h1
-                                    className="text-[32px] xs:text-[40px] sm:text-6xl md:text-[68px] lg:text-[84px] font-black font-heading tracking-tighter leading-[0.9] md:leading-[0.95] text-[#0F172A] mb-3 md:mb-4 sm:px-4 lg:px-0"
-                                    dangerouslySetInnerHTML={{ __html: hero.title || 'İşin <span class="text-[#FF5A3C] font-semibold">Saati</span> Geldi!' }}
-                                />
-                                <p
-                                    className="text-[14px] sm:text-base md:text-xl font-bold text-slate-500 mb-6 md:mb-8 tracking-tight max-w-xl mx-auto lg:mx-0 leading-relaxed md:leading-relaxed px-4 lg:px-0"
-                                    dangerouslySetInnerHTML={{ __html: hero.subtitle || 'Konumuna en yakın adaylarla hızlıca buluş.' }}
-                                />
+                                {/* Badge */}
+                                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#FF5A3C]/10 to-orange-50 border border-[#FF5A3C]/20 shadow-[0_0_20px_-4px_rgba(255,90,60,0.15)] mb-5 md:mb-6">
+                                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#FF5A3C] text-white text-[10px] font-black">✓</span>
+                                    <span className="text-[12px] font-extrabold text-[#0F172A] tracking-wide">İlk ilan <span className="text-[#FF5A3C]">ücretsiz</span></span>
+                                </div>
+
+                                <h1 className="text-[36px] xs:text-[44px] sm:text-[56px] md:text-[64px] lg:text-[76px] font-black font-heading tracking-tight leading-[1.05] text-[#0F172A] mb-4 md:mb-5 sm:px-4 lg:px-0">
+                                    İşin <span className="text-[#FF5A3C]">Saati</span> Geldi!
+                                </h1>
+
+                                <p className="text-[15px] sm:text-base md:text-lg font-semibold text-slate-500 mb-7 md:mb-9 tracking-normal max-w-lg mx-auto lg:mx-0 leading-relaxed px-4 lg:px-0">
+                                    Saatlik, günlük ve yarı zamanlı iş ilanı ver; yakın adaylardan hemen başvuru al
+                                </p>
 
                                 <div className="w-full max-w-[640px] mx-auto lg:mx-0">
                                     <SearchBar featuredJobs={featuredJobs} categories={categories} />
@@ -504,13 +549,15 @@ export default function Welcome({ pageData, featuredJobs = [], categories = [], 
                                 <div className="absolute top-[35%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] md:w-[350px] h-[280px] md:h-[350px] bg-blue-500/10 blur-[90px] rounded-full -z-10 lg:translate-x-5 lg:-translate-y-[6rem]" />
 
                                 <motion.div className="relative z-20 mx-auto lg:translate-x-[-1rem] lg:-translate-y-[4rem]">
-                                    <OptimizedImage
-                                        src="/assets/footer/telefon3.png?v=1"
+                                    <img
+                                        src="/assets/footer/telefon3.webp"
                                         alt="Saatlik İş Mobil"
                                         width={420}
                                         height={420}
+                                        loading="eager"
+                                        fetchpriority="high"
+                                        decoding="async"
                                         className="w-auto h-[260px] md:h-[420px] drop-shadow-[0_40px_80px_rgba(0,0,0,0.15)]"
-                                        priority={true}
                                     />
                                 </motion.div>
 
@@ -524,14 +571,14 @@ export default function Welcome({ pageData, featuredJobs = [], categories = [], 
                                         Uygulamayı İndir
                                     </div>
                                     <div className="flex flex-row items-center gap-2.5">
-                                        <a href="https://apps.apple.com/tr/app/saatlik-i%CC%87%C5%9F/id6738407464" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-[#0F172A] text-white rounded-xl px-4 md:px-6 py-2 md:py-3.5 hover:bg-[#FF5A3C] transition-all duration-300 shadow-xl shadow-slate-200 group hover:-translate-y-1">
+                                        <a href="https://apps.apple.com/tr/app/saatlik-i-s/id6759008431?l=tr" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-[#0F172A] text-white rounded-xl px-4 md:px-6 py-2 md:py-3.5 hover:bg-[#FF5A3C] transition-all duration-300 shadow-xl shadow-slate-200 group hover:-translate-y-1">
                                             <OptimizedImage src="/assets/footer/appstore.png" alt="App Store" width={32} height={32} className="h-6 md:h-8 w-auto brightness-0 invert" />
                                             <div className="text-left border-l border-white/20 pl-2.5 md:pl-3">
                                                 <p className="text-[8px] md:text-[10px] uppercase font-bold opacity-60 leading-none mb-0.5 md:mb-1">App Store</p>
                                                 <p className="text-[14px] md:text-[17px] font-black leading-none tracking-tight">İndir</p>
                                             </div>
                                         </a>
-                                        <a href="https://play.google.com/store/apps/details?id=com.saatlikis.app" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-[#0F172A] text-white rounded-xl px-4 md:px-6 py-2 md:py-3.5 hover:bg-[#FF5A3C] transition-all duration-300 shadow-xl shadow-slate-200 group hover:-translate-y-1">
+                                        <a href="https://play.google.com/store/apps/details?id=com.saatlikis.tr" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-[#0F172A] text-white rounded-xl px-4 md:px-6 py-2 md:py-3.5 hover:bg-[#FF5A3C] transition-all duration-300 shadow-xl shadow-slate-200 group hover:-translate-y-1">
                                             <OptimizedImage src="/assets/footer/playstore.png" alt="Play Store" width={32} height={32} className="h-6 md:h-8 w-auto" />
                                             <div className="text-left border-l border-white/20 pl-2.5 md:pl-3">
                                                 <p className="text-[8px] md:text-[10px] uppercase font-bold opacity-60 leading-none mb-0.5 md:mb-1">Google Play</p>
@@ -545,8 +592,8 @@ export default function Welcome({ pageData, featuredJobs = [], categories = [], 
                     </div>
                 </div>
 
-                {/* Featured Jobs Section - Clean transition from hero - Desktop only */}
-                <div className="bg-[#F8FAFC] hidden lg:block">
+                {/* Featured Jobs Section - Clean transition from hero */}
+                <div className="bg-[#F8FAFC]">
                     <FeaturedJobsSection jobs={featuredJobs} />
                 </div>
             </main>
@@ -560,6 +607,10 @@ export default function Welcome({ pageData, featuredJobs = [], categories = [], 
                 </div>
             </div>
 
+
+            <div id="ai-section">
+                <AIShowcase />
+            </div>
 
             <BlogSection posts={latestPosts} />
 

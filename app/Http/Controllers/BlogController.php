@@ -10,7 +10,9 @@ class BlogController extends Controller
 {
     public function index(Request $request)
     {
-        $query = BlogPost::published()->latest('published_at');
+        $query = BlogPost::where('is_published', true)
+                        ->where('published_at', '<=', now())
+                        ->latest('published_at');
         
         // Category filter
         if ($request->filled('category')) {
@@ -34,13 +36,15 @@ class BlogController extends Controller
         
         $posts = $query->paginate(9)->withQueryString();
         
-        // Get unique categories and tags for filters
-        $categories = BlogPost::published()->pluck('category')->unique()->values();
-        $allTags = BlogPost::published()->pluck('tags')
-            ->flatten()
-            ->unique()
-            ->filter()
-            ->values();
+        // Tek sorgudan categories ve tags çıkar (ekstra sorgu yok)
+        $allPublished = BlogPost::where('is_published', true)
+                            ->where('published_at', '<=', now())
+                            ->select('category', 'tags')
+                            ->get();
+        
+        $categories = $allPublished->pluck('category')->unique()->filter()->values();
+        
+        $allTags = $allPublished->pluck('tags')->flatten()->unique()->filter()->values();
         
         return Inertia::render('Blog/Index', [
             'posts' => $posts->items(),
@@ -58,13 +62,22 @@ class BlogController extends Controller
 
     public function show($slug)
     {
-        $post = BlogPost::published()->where('slug', $slug)->firstOrFail();
+        $post = BlogPost::where('is_published', true)
+                      ->where('published_at', '<=', now())
+                      ->where('slug', $slug)
+                      ->firstOrFail();
         
-        // Increment view count
-        $post->incrementViews();
+        // Increment view count (throttled by IP)
+        $post->incrementViews(request()->ip());
         
-        // Get related posts using the model method
-        $relatedPosts = $post->getRelatedPosts(3);
+        // Get related posts
+        $relatedPosts = BlogPost::where('is_published', true)
+                              ->where('published_at', '<=', now())
+                              ->where('id', '!=', $post->id)
+                              ->where('category', $post->category)
+                              ->latest('published_at')
+                              ->take(3)
+                              ->get();
         
         // Format post data for frontend
         $postData = $post->toArray();
@@ -76,6 +89,51 @@ class BlogController extends Controller
         return Inertia::render('Blog/Show', [
             'post' => $postData,
             'relatedPosts' => $relatedPosts
+        ]);
+    }
+
+    public function byTag($tag)
+    {
+        $tagSlug = $tag;
+
+        // Tüm yayınlanmış etiketleri al ve slug eşleşmesi yap
+        $allPublished = BlogPost::where('is_published', true)
+                            ->where('published_at', '<=', now())
+                            ->select('category', 'tags')
+                            ->get();
+
+        $allTags = $allPublished->pluck('tags')->flatten()->unique()->filter()->values();
+        
+        // Slug'dan orijinal etiket adını bul
+        $matchedTag = $allTags->first(function ($t) use ($tagSlug) {
+            return \Illuminate\Support\Str::slug($t) === $tagSlug;
+        });
+
+        if (!$matchedTag) {
+            abort(404);
+        }
+
+        $query = BlogPost::where('is_published', true)
+                    ->where('published_at', '<=', now())
+                    ->whereJsonContains('tags', $matchedTag)
+                    ->latest('published_at');
+
+        $posts = $query->paginate(9)->withQueryString();
+
+        $categories = $allPublished->pluck('category')->unique()->filter()->values();
+
+        return Inertia::render('Blog/Index', [
+            'posts' => $posts->items(),
+            'categories' => $categories,
+            'tags' => $allTags,
+            'filters' => ['tag' => $matchedTag],
+            'activeTag' => $matchedTag,
+            'pagination' => [
+                'current_page' => $posts->currentPage(),
+                'total' => $posts->total(),
+                'per_page' => $posts->perPage(),
+                'last_page' => $posts->lastPage()
+            ]
         ]);
     }
 }

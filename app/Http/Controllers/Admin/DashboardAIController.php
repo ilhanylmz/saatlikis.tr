@@ -13,6 +13,10 @@ class DashboardAIController extends Controller
 {
     public function getSummary()
     {
+        if (!session('is_admin')) {
+            return response()->json(['summary' => 'Yetkisiz erişim.'], 403);
+        }
+
         $apiKey = config('services.openai.key');
         if (!$apiKey) {
             return response()->json(['summary' => 'OpenAI API anahtarı ayarlanmamış (OPENAI_API_KEY).']);
@@ -36,7 +40,7 @@ class DashboardAIController extends Controller
             Bu verilere dayanarak yöneticiye kısa, motive edici ve stratejik bir özet ver (Maksimum 3-4 cümle). 
             Türkiye saati ile şu an: " . now()->format('H:i') . ".";
 
-            $response = Http::withoutVerifying()->timeout(15)->withToken($apiKey)->post('https://api.openai.com/v1/chat/completions', [
+            $response = Http::timeout(15)->withToken($apiKey)->post('https://api.openai.com/v1/chat/completions', [
                 'model' => 'gpt-4o-mini',
                 'messages' => [
                     ['role' => 'system', 'content' => 'Sen profesyonel ve yardımcı bir platform asistanısın.'],

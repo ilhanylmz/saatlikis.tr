@@ -1,5 +1,5 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useEffect, useState } from 'react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/Components/ui/card";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
@@ -20,7 +20,10 @@ import {
     HelpCircle,
     Zap,
     Footprints,
-    Shield
+    Shield,
+    Users,
+    Eye,
+    Phone
 } from 'lucide-react';
 
 const QuickActionCard = ({ icon: Icon, title, description, href, color, gradient }) => (
@@ -66,6 +69,25 @@ const StatCard = ({ label, value, change, icon: Icon, trend }) => (
 );
 
 export default function AdminLayout({ user, title, children }) {
+    const { flash } = usePage().props;
+    const [showFlash, setShowFlash] = useState(false);
+    const [flashMessage, setFlashMessage] = useState({ type: '', text: '' });
+
+    useEffect(() => {
+        if (flash?.success) {
+            setFlashMessage({ type: 'success', text: flash.success });
+            setShowFlash(true);
+            const timer = setTimeout(() => setShowFlash(false), 4000);
+            return () => clearTimeout(timer);
+        }
+        if (flash?.error) {
+            setFlashMessage({ type: 'error', text: flash.error });
+            setShowFlash(true);
+            const timer = setTimeout(() => setShowFlash(false), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [flash?.success, flash?.error]);
+
     const navigation = [
         { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, badge: null },
         { name: 'Gelişmiş Analiz', href: '/admin/analytics/advanced', icon: Activity, badge: 'YENİ' },
@@ -74,8 +96,8 @@ export default function AdminLayout({ user, title, children }) {
         { name: 'FAQ Yönetimi', href: '/admin/faq', icon: HelpCircle, badge: 'Dinamik' },
         { name: 'Promo Kartları', href: '/admin/promo-cards', icon: Zap, badge: null },
         { name: 'AI Rakip Analizi', href: '/admin/analysis', icon: Target, badge: 'AI' },
-        { name: 'Newsletter', href: '/admin/newsletter', icon: Mail, badge: null },
-        { name: 'Kampanyalar', href: '/admin/campaigns', icon: Megaphone, badge: null },
+        { name: 'E-posta Yönetimi', href: '/admin/email', icon: Mail, badge: 'Tümü' },
+        { name: 'WhatsApp Yönetimi', href: '/admin/whatsapp/contacts', icon: Phone, badge: 'YENİ' },
         { name: 'İletişim Mesajları', href: '/admin/contact', icon: MessageSquare, badge: null },
         { name: 'Blog Hatırlatıcı', href: '/admin/blog-reminder', icon: Bell, badge: null },
         { name: 'Yedekleme', href: '/admin/backup', icon: Shield, badge: 'YENİ' },
@@ -88,6 +110,28 @@ export default function AdminLayout({ user, title, children }) {
             <Head title={title} />
 
             <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
+                {/* Flash Messages */}
+                {showFlash && (
+                    <div className={`fixed top-4 right-4 z-[100] max-w-md px-6 py-4 rounded-2xl shadow-2xl border transition-all duration-300 ${
+                        flashMessage.type === 'success'
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                            : 'bg-red-50 border-red-200 text-red-800'
+                    }`}>
+                        <div className="flex items-center gap-3">
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                                flashMessage.type === 'success' ? 'bg-emerald-500' : 'bg-red-500'
+                            }`}>
+                                <span className="text-white text-sm font-bold">
+                                    {flashMessage.type === 'success' ? '✓' : '✕'}
+                                </span>
+                            </div>
+                            <p className="text-sm font-bold flex-1">{flashMessage.text}</p>
+                            <button onClick={() => setShowFlash(false)} className="text-slate-400 hover:text-slate-600">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                )}
                 {/* Premium Navbar */}
                 <nav className="bg-white border-b border-slate-200 sticky top-0 z-50 backdrop-blur-xl bg-white/80">
                     <div className="px-4 sm:px-6 lg:px-8">

@@ -15,7 +15,12 @@ export default function Login() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post(route('admin.authenticate'));
+        post('/admin/login', {
+            preserveScroll: true,
+            onError: (errors) => {
+                console.error('Login errors:', errors);
+            }
+        });
     };
 
     return (

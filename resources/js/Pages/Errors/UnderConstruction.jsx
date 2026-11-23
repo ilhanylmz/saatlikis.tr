@@ -15,7 +15,7 @@ export default function UnderConstruction() {
 
     return (
         <div className="min-h-screen bg-white font-jakarta text-[#0F172A] antialiased flex flex-col">
-            <Head title="Bakım Modu - Saatlikİş" />
+            <Head title="Bakım Modu - Saatlik İş" />
             <PremiumNavbar />
 
             <main className="flex-1 flex items-center justify-center pt-32 pb-20 px-6">

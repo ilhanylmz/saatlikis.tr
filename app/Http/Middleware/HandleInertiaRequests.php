@@ -32,6 +32,8 @@ class HandleInertiaRequests extends Middleware
         return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $request->user(),
+                'is_admin' => fn () => $request->session()->get('is_admin', false),
+                'admin_name' => fn () => $request->session()->get('admin_name'),
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

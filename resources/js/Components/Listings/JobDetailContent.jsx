@@ -8,7 +8,6 @@ import {
     Navigation,
     Wallet,
     Banknote,
-    Star,
     CheckCircle2,
     Briefcase,
     MapPin
@@ -16,8 +15,9 @@ import {
 import { calculateDistance } from '@/lib/geo';
 import CompanyLogo from './CompanyLogo';
 import MapComponent from './MapComponent';
+import ExpiredJobBanner from '@/Components/ExpiredJobBanner';
 
-const JobDetailContent = ({ job, userLocation, locationError }) => {
+const JobDetailContent = ({ job, userLocation, locationError, isExpired = false, expiredMessage = '', similarJobs = [] }) => {
     if (!job) return null;
 
     const [isApplying, setIsApplying] = useState(false);
@@ -36,8 +36,14 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
     };
 
     return (
-        <div id="detail-panel-content" className="flex-1 overflow-y-auto h-full scroll-smooth no-scrollbar bg-white" data-lenis-prevent>
+        <div id="detail-panel-content" className={`flex-1 overflow-y-auto h-full scroll-smooth no-scrollbar bg-white ${isExpired ? 'opacity-75' : ''}`} data-lenis-prevent>
             <div className="p-6 md:p-12">
+                {/* Expired Job Banner */}
+                {isExpired && (
+                    <div className="mb-8">
+                        <ExpiredJobBanner expiredMessage={expiredMessage} similarJobs={similarJobs} />
+                    </div>
+                )}
                 {/* Header Card */}
                 <div className="flex flex-col lg:flex-row justify-between items-start gap-8 mb-12">
                     <div className="flex items-start gap-6 flex-1 min-w-0">
@@ -53,11 +59,6 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                             </h2>
                             <div className="flex flex-wrap items-center gap-3">
                                 <span className="text-[14px] font-black text-orange-600 uppercase tracking-widest">{job.company?.name}</span>
-                                <div className="w-1.5 h-1.5 rounded-full bg-slate-200" />
-                                <div className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 border border-slate-100 rounded-lg text-slate-500 font-bold text-[13px]">
-                                    <Star size={14} className="text-orange-500 fill-orange-500" />
-                                    {(job.company?.rating ?? 0).toFixed(1)}
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -124,12 +125,15 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                 {/* Map Section */}
                 <section className="mb-12">
                     <div className="flex items-center justify-between mb-6">
-                        <h4 className="text-xl font-black text-slate-900 tracking-tight">Konum</h4>
-                        <span className="text-xs font-bold text-slate-400 flex items-center gap-1.5">
-                            <Navigation size={14} /> {job.location_district}, {job.location_city}
+                        <div className="flex items-center gap-3">
+                            <div className="w-1 h-8 bg-orange-600 rounded-full" />
+                            <h4 className="text-xl font-black text-slate-900 tracking-tight">İş Konumu</h4>
+                        </div>
+                        <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-full">
+                            <Navigation size={14} className="text-orange-500" /> {job.location_district}, {job.location_city}
                         </span>
                     </div>
-                    <div className="w-full h-[400px] rounded-[2.5rem] overflow-hidden border-2 border-slate-50 shadow-2xl shadow-slate-200/50 relative z-0">
+                    <div className="w-full h-[450px] rounded-[2.5rem] overflow-hidden border-2 border-slate-100 shadow-2xl shadow-slate-200/50 relative z-0 bg-slate-50">
                         <MapComponent
                             lat={job.latitude}
                             lng={job.longitude}
@@ -146,7 +150,7 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                     <div className="flex-1 text-center md:text-left">
                         <h4 className="text-xl font-[1000] text-slate-900 mb-2 uppercase tracking-tight">Onaylı İlan Rehberi</h4>
                         <p className="text-slate-500 text-sm font-bold leading-relaxed opacity-80">
-                            Bu ilan kurumsal ekibimiz tarafından doğrulanmış bir işletmeye aittir. Güvenli ödeme ve çalışma standartları Saatlikİş güvencesi altındadır.
+                            Bu ilan kurumsal ekibimiz tarafından doğrulanmış bir işletmeye aittir. Güvenli ödeme ve çalışma standartları Saatlik İş güvencesi altındadır.
                         </p>
                     </div>
                     <button className="px-8 py-4 bg-slate-900 text-white rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] hover:bg-orange-600 transition-all whitespace-nowrap shadow-xl">

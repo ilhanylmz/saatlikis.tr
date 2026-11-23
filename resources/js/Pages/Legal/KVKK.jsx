@@ -11,6 +11,7 @@ export default function KVKK() {
             seoDescription="Kişisel Verilerin Korunması Kanunu kapsamında haklarınız ve İŞBULSAM olarak verilerinizi nasıl koruduğumuz hakkında detaylı bilgi edinin."
             canonical="/kvkk"
             activePage="kvkk"
+            noIndex={true}
         >
             <PolicySection title="Kapsam">
                 <p>

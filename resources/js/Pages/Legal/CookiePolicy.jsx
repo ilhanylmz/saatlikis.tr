@@ -47,6 +47,7 @@ export default function CookiePolicy() {
                 title="Çerez Politikası"
                 description="Çerez kullanımımız, türleri ve tercihlerinizi nasıl yönetebileceğiniz hakkında detaylı bilgilendirme."
                 canonical="/cerez-politikasi"
+                noIndex={true}
             />
             <PremiumNavbar />
 

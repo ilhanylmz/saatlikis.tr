@@ -3,15 +3,26 @@ Allow: /
 Disallow: /admin/
 Disallow: /dashboard/
 Disallow: /profile/
-
-# Sitemap (Google artık ping desteklemiyor, manuel Search Console'dan gönder)
-Sitemap: https://heyorbis.com/sitemap.xml
-
-# Crawl-delay
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /kvkk
+Disallow: /aydinlatma-metni
+Disallow: /gizlilik-politikasi
+Disallow: /cerez-politikasi
+Disallow: /mesafeli-satis-sozlesmesi
+Disallow: /teslimat-iade
+Disallow: /ssl-sertifikasi
+Disallow: /kullanim-kosullari
 Crawl-delay: 1
 
+Clean-param: utm_source&utm_medium&utm_campaign&fbclid&gclid&ref&source /
+
+Sitemap: https://saatlikis.tr/sitemap.xml
+
 # ============================================
-# ALLOW: Search Engines (İzin Verilen)
+# ALLOW: Search Engines
 # ============================================
 User-agent: Googlebot
 Allow: /
@@ -25,67 +36,42 @@ Allow: /
 User-agent: DuckDuckBot
 Allow: /
 
-User-agent: Baiduspider
-Allow: /
-
 User-agent: YandexBot
 Allow: /
 
 # ============================================
-# BLOCK: AI Crawlers (Yapay Zeka Botları)
+# BLOCK: AI Crawlers
 # ============================================
-
-# OpenAI (ChatGPT, GPT-4)
 User-agent: GPTBot
 Disallow: /
 
 User-agent: ChatGPT-User
 Disallow: /
 
-# Google AI (Bard, Gemini)
 User-agent: Google-Extended
 Disallow: /
 
-User-agent: GoogleOther
-Disallow: /
-
-# Anthropic (Claude)
 User-agent: anthropic-ai
 Disallow: /
 
 User-agent: Claude-Web
 Disallow: /
 
-# Meta AI
-User-agent: FacebookBot
-Disallow: /
-
 User-agent: Meta-ExternalAgent
 Disallow: /
 
-# Common Crawl (AI training data)
 User-agent: CCBot
 Disallow: /
 
-User-agent: omgili
-Disallow: /
-
-User-agent: omgilibot
-Disallow: /
-
-# Perplexity AI
 User-agent: PerplexityBot
 Disallow: /
 
-# Cohere AI
 User-agent: cohere-ai
 Disallow: /
 
-# AI2 (Allen Institute)
 User-agent: AI2Bot
 Disallow: /
 
-# Diffbot
 User-agent: Diffbot
 Disallow: /
 
@@ -104,440 +90,5 @@ Disallow: /
 User-agent: DotBot
 Disallow: /
 
-User-agent: Mediatoolkitbot
-Disallow: /
-
-User-agent: BLEXBot
-Disallow: /
-
 User-agent: DataForSeoBot
-Disallow: /
-
-User-agent: PetalBot
-Disallow: /
-
-User-agent: MegaIndex
-Disallow: /
-
-User-agent: SeznamBot
-Disallow: /
-
-# ============================================
-# BLOCK: Scraping Bots
-# ============================================
-User-agent: scrapy
-Disallow: /
-
-User-agent: python-requests
-Disallow: /
-
-User-agent: curl
-Disallow: /
-
-User-agent: wget
-Disallow: /
-
-User-agent: HTTrack
-Disallow: /
-
-User-agent: WebCopier
-Disallow: /
-
-User-agent: WebZIP
-Disallow: /
-
-User-agent: WebReaper
-Disallow: /
-
-User-agent: WebStripper
-Disallow: /
-
-User-agent: SiteSnagger
-Disallow: /
-
-User-agent: ProWebWalker
-Disallow: /
-
-User-agent: CheeseBot
-Disallow: /
-
-User-agent: Teleport
-Disallow: /
-
-User-agent: TeleportPro
-Disallow: /
-
-User-agent: MIIxpc
-Disallow: /
-
-User-agent: Offline Explorer
-Disallow: /
-
-User-agent: Wget
-Disallow: /
-
-User-agent: grub-client
-Disallow: /
-
-User-agent: k2spider
-Disallow: /
-
-User-agent: NPBot
-Disallow: /
-
-User-agent: WebReaper
-Disallow: /
-
-# ============================================
-# BLOCK: Content Scrapers
-# ============================================
-User-agent: EmailCollector
-Disallow: /
-
-User-agent: EmailSiphon
-Disallow: /
-
-User-agent: EmailWolf
-Disallow: /
-
-User-agent: ExtractorPro
-Disallow: /
-
-User-agent: CopyRightCheck
-Disallow: /
-
-User-agent: Crescent
-Disallow: /
-
-User-agent: SiteSucker
-Disallow: /
-
-User-agent: Stripper
-Disallow: /
-
-User-agent: Sucker
-Disallow: /
-
-User-agent: Telesoft
-Disallow: /
-
-User-agent: WebAuto
-Disallow: /
-
-User-agent: WebBandit
-Disallow: /
-
-User-agent: WebSauger
-Disallow: /
-
-User-agent: WebSite Quester
-Disallow: /
-
-User-agent: Webster
-Disallow: /
-
-User-agent: WebWhacker
-Disallow: /
-
-User-agent: WWW-Collector-E
-Disallow: /
-
-User-agent: Xenu
-Disallow: /
-
-# ============================================
-# BLOCK: Spam Bots
-# ============================================
-User-agent: asterias
-Disallow: /
-
-User-agent: BackDoorBot
-Disallow: /
-
-User-agent: Black Hole
-Disallow: /
-
-User-agent: BlowFish
-Disallow: /
-
-User-agent: BotALot
-Disallow: /
-
-User-agent: BuiltBotTough
-Disallow: /
-
-User-agent: Bullseye
-Disallow: /
-
-User-agent: BunnySlippers
-Disallow: /
-
-User-agent: Cegbfeieh
-Disallow: /
-
-User-agent: CheeseBot
-Disallow: /
-
-User-agent: CherryPicker
-Disallow: /
-
-User-agent: ChinaClaw
-Disallow: /
-
-User-agent: Collector
-Disallow: /
-
-User-agent: Copier
-Disallow: /
-
-User-agent: CopyRightCheck
-Disallow: /
-
-User-agent: cosmos
-Disallow: /
-
-User-agent: Crescent
-Disallow: /
-
-User-agent: Custo
-Disallow: /
-
-User-agent: DISCo
-Disallow: /
-
-User-agent: DIIbot
-Disallow: /
-
-User-agent: DittoSpyder
-Disallow: /
-
-User-agent: EmailCollector
-Disallow: /
-
-User-agent: EmailSiphon
-Disallow: /
-
-User-agent: EmailWolf
-Disallow: /
-
-User-agent: EroCrawler
-Disallow: /
-
-User-agent: Exabot
-Disallow: /
-
-User-agent: ExtractorPro
-Disallow: /
-
-User-agent: Fasterfox
-Disallow: /
-
-User-agent: FeedBooster
-Disallow: /
-
-User-agent: Foobot
-Disallow: /
-
-User-agent: Gaisbot
-Disallow: /
-
-User-agent: GetRight
-Disallow: /
-
-User-agent: GetWeb
-Disallow: /
-
-User-agent: Go!Zilla
-Disallow: /
-
-User-agent: Go-Ahead-Got-It
-Disallow: /
-
-User-agent: GrabNet
-Disallow: /
-
-User-agent: Grafula
-Disallow: /
-
-User-agent: HMView
-Disallow: /
-
-User-agent: hloader
-Disallow: /
-
-User-agent: humanlinks
-Disallow: /
-
-User-agent: ia_archiver
-Disallow: /
-
-User-agent: InfoNaviRobot
-Disallow: /
-
-User-agent: Iron33
-Disallow: /
-
-User-agent: JennyBot
-Disallow: /
-
-User-agent: JetCar
-Disallow: /
-
-User-agent: JOC
-Disallow: /
-
-User-agent: JustView
-Disallow: /
-
-User-agent: Jyxobot
-Disallow: /
-
-User-agent: Kenjin
-Disallow: /
-
-User-agent: Keyword
-Disallow: /
-
-User-agent: larbin
-Disallow: /
-
-User-agent: LeechFTP
-Disallow: /
-
-User-agent: LexiBot
-Disallow: /
-
-User-agent: lftp
-Disallow: /
-
-User-agent: libWeb
-Disallow: /
-
-User-agent: likse
-Disallow: /
-
-User-agent: LinkextractorPro
-Disallow: /
-
-User-agent: LinkScan
-Disallow: /
-
-User-agent: LNSpiderguy
-Disallow: /
-
-User-agent: Mag-Net
-Disallow: /
-
-User-agent: Magnet
-Disallow: /
-
-User-agent: Mass Downloader
-Disallow: /
-
-User-agent: Memo
-Disallow: /
-
-User-agent: Microsoft.URL
-Disallow: /
-
-User-agent: MIDown tool
-Disallow: /
-
-User-agent: Mirror
-Disallow: /
-
-User-agent: Missigua Locator
-Disallow: /
-
-User-agent: Mister PiX
-Disallow: /
-
-User-agent: moget
-Disallow: /
-
-User-agent: Mozilla/3.Mozilla/2.01
-Disallow: /
-
-User-agent: Mozilla.*NEWT
-Disallow: /
-
-User-agent: Navroad
-Disallow: /
-
-User-agent: NearSite
-Disallow: /
-
-User-agent: NetAnts
-Disallow: /
-
-User-agent: Netcraft
-Disallow: /
-
-User-agent: NetMechanic
-Disallow: /
-
-User-agent: NetSpider
-Disallow: /
-
-User-agent: Net Vampire
-Disallow: /
-
-User-agent: NetZIP
-Disallow: /
-
-User-agent: Nutch
-Disallow: /
-
-User-agent: Octopus
-Disallow: /
-
-User-agent: Openfind
-Disallow: /
-
-User-agent: PageGrabber
-Disallow: /
-
-User-agent: Papa Foto
-Disallow: /
-
-User-agent: pavuk
-Disallow: /
-
-User-agent: pcBrowser
-Disallow: /
-
-User-agent: PHP version tracker
-Disallow: /
-
-User-agent: Pockey
-Disallow: /
-
-User-agent: ProPowerBot
-Disallow: /
-
-User-agent: ProWebWalker
-Disallow: /
-
-User-agent: psbot
-Disallow: /
-
-User-agent: Pump
-Disallow: /
-
-User-agent: QueryN
-Disallow: /
-
-User-agent: Recorder
-Disallow: /
-
-User-agent: ReGet
-Disallow: /
-
-User-agent: RepoMonkey
-Disallow: /
-
-User-agent: RMA
-Disallow: /
-
-User-agent: searchpreview
 Disallow: /

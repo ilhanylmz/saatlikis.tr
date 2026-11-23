@@ -15,13 +15,13 @@ class SecurityHeaders
     {
         $response = $next($request);
         
-        /*
         // HSTS - Force HTTPS for 1 year
-        $response->headers->set(
-            'Strict-Transport-Security',
-            'max-age=31536000; includeSubDomains; preload'
-        );
-        */
+        if (!app()->environment('local')) {
+            $response->headers->set(
+                'Strict-Transport-Security',
+                'max-age=31536000; includeSubDomains; preload'
+            );
+        }
         
         // Prevent clickjacking
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
@@ -41,24 +41,25 @@ class SecurityHeaders
             'geolocation=(self), microphone=(), camera=(), payment=(self)'
         );
         
-        // Content Security Policy
-        $csp = implode('; ', [
-            "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://connect.facebook.net https://www.google-analytics.com https://unpkg.com https://static.cloudflareinsights.com",
-            "style-src 'self' 'unsafe-inline' https://fonts.bunny.net https://fonts.googleapis.com https://unpkg.com",
-            "img-src 'self' data: https: blob:",
-            "font-src 'self' https://fonts.bunny.net https://fonts.gstatic.com",
-            "connect-src 'self' https://api.openai.com https://api.pexels.com https://www.google-analytics.com https://nominatim.openstreetmap.org https://ipapi.co",
-            "frame-src 'self' https://www.google.com https://www.instagram.com",
-            "worker-src 'self' blob:",
-            "object-src 'none'",
-            "base-uri 'self'",
-            "form-action 'self'",
-            "frame-ancestors 'self'",
-            "upgrade-insecure-requests"
-        ]);
-        
-        $response->headers->set('Content-Security-Policy', $csp);
+        // Content Security Policy (local ortamda devre dışı - Vite IPv6 uyumsuzluğu)
+        if (!app()->environment('local')) {
+            $csp = implode('; ', [
+                "default-src 'self'",
+                "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://www.google-analytics.com https://unpkg.com https://static.cloudflareinsights.com",
+                "style-src 'self' 'unsafe-inline' https://fonts.bunny.net https://fonts.googleapis.com https://unpkg.com",
+                "img-src 'self' data: https: blob:",
+                "font-src 'self' https://fonts.bunny.net https://fonts.gstatic.com",
+                "connect-src 'self' https://api.openai.com https://api.pexels.com https://www.google-analytics.com https://nominatim.openstreetmap.org https://ipapi.co https://panel.saatlikis.tr https://unpkg.com",
+                "frame-src 'self' https://www.google.com https://www.instagram.com",
+                "worker-src 'self' blob:",
+                "object-src 'none'",
+                "base-uri 'self'",
+                "form-action 'self'",
+                "frame-ancestors 'self'",
+                "upgrade-insecure-requests"
+            ]);
+            $response->headers->set('Content-Security-Policy', $csp);
+        }
         
         return $response;
     }

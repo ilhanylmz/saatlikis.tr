@@ -3,6 +3,11 @@ import { Head, router, Link } from '@inertiajs/react';
 import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
 import LocationPermissionModal from '@/Components/LocationPermissionModal';
+import SEOHead from '@/Components/SEOHead';
+import Breadcrumb from '@/Components/Breadcrumb';
+import DistrictLinksSection from '@/Components/DistrictLinksSection';
+import RelatedJobsSection from '@/Components/RelatedJobsSection';
+import EmptyJobsState from '@/Components/EmptyJobsState';
 import {
     MapPin,
     Heart,
@@ -29,7 +34,6 @@ import {
     GraduationCap,
     HeartPulse,
     Sparkles,
-    Star,
     Wallet,
     Banknote,
     Smartphone,
@@ -47,7 +51,6 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from "@/lib/utils";
 import MobileAppCTA from '@/Components/MobileAppCTA';
-import { locations } from '@/lib/searchData';
 
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
     if (lat1 === undefined || lon1 === undefined || lat2 === undefined || lon2 === undefined) return null;
@@ -114,7 +117,7 @@ const Pagination = ({ links, className }) => {
     );
 };
 
-const SidebarSEOContent = ({ filters, availableCities = [] }) => {
+const SidebarSEOContent = ({ filters, availableCities = [], onCityClick, onSearchClick }) => {
     const cityName = filters.city || 'Türkiye';
     const categoryName = filters.category || '';
     const searchQuery = filters.search || '';
@@ -165,15 +168,23 @@ const SidebarSEOContent = ({ filters, availableCities = [] }) => {
                     Popüler Bölgeler
                 </h4>
                 <div className="flex flex-wrap gap-2">
-                    {safeCities.slice(0, 8).map(city => (
-                        <Link
-                            key={city}
-                            href={`/ilanlar?city=${city}`}
-                            className="px-3 py-1.5 bg-white border border-slate-100 rounded-xl text-[12px] font-bold text-slate-600 hover:border-orange-200 hover:text-orange-600 hover:shadow-lg hover:shadow-orange-500/5 transition-all"
-                        >
-                            {city}
-                        </Link>
-                    ))}
+                    {safeCities.filter(c => {
+                        const hasJobs = typeof c === 'string' ? true : (c?.hasJobs !== false);
+                        return hasJobs;
+                    }).slice(0, 8).map((city, idx) => {
+                        const cityLabel = typeof city === 'string' ? city : (city?.label || city?.value || '');
+                        const cityValue = typeof city === 'string' ? city : (city?.value || city?.label || '');
+                        if (!cityLabel) return null;
+                        return (
+                            <button
+                                key={cityValue || idx}
+                                onClick={() => onCityClick && onCityClick(cityValue)}
+                                className="px-3 py-1.5 bg-white border border-slate-100 rounded-xl text-[12px] font-bold text-slate-600 hover:border-orange-200 hover:text-orange-600 hover:shadow-lg hover:shadow-orange-500/5 transition-all cursor-pointer"
+                            >
+                                {cityLabel}
+                            </button>
+                        );
+                    })}
                     <Link href="/ilanlar" className="px-3 py-1.5 bg-orange-50 border border-orange-100 rounded-xl text-[12px] font-black text-orange-600 hover:bg-orange-600 hover:text-white transition-all">Tüm İlanlar</Link>
                 </div>
             </div>
@@ -227,11 +238,23 @@ const CompactJobCard = ({ job, isActive, onClick, userLocation, locationError })
         return calculateDistance(userLocation?.lat, userLocation?.lng, job.latitude, job.longitude);
     }, [userLocation, job.latitude, job.longitude]);
 
-    // Mock published time for visual density
+    // Real published time from created_at
     const publishedTime = useMemo(() => {
-        const diff = Math.floor(Math.random() * 24) + 1;
-        return diff > 12 ? 'Dün' : `${diff}s önce`;
-    }, []);
+        if (!job.created_at) return 'Yeni';
+        const now = new Date();
+        const posted = new Date(job.created_at);
+        const diffMs = now - posted;
+        if (diffMs < 0) return 'Yeni';
+        const diffMinutes = Math.floor(diffMs / (1000 * 60));
+        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        if (diffMinutes < 60) return `${diffMinutes}dk önce`;
+        if (diffHours < 24) return `${diffHours}s önce`;
+        if (diffDays === 1) return 'Dün';
+        if (diffDays < 7) return `${diffDays}g önce`;
+        if (diffDays < 30) return `${Math.floor(diffDays / 7)}h önce`;
+        return `${Math.floor(diffDays / 30)}ay önce`;
+    }, [job.created_at]);
 
     return (
         <motion.div
@@ -257,17 +280,6 @@ const CompactJobCard = ({ job, isActive, onClick, userLocation, locationError })
 
             {/* Job Image or Company Logo */}
             {(() => {
-                // Debug: Log what we have (only for first job)
-                if (job.id === 1) {
-                    console.log('First job data:', {
-                        id: job.id,
-                        title: job.title,
-                        image_url: job.image_url,
-                        company: job.company,
-                        company_logo_path: job.company?.logo_path
-                    });
-                }
-
                 if (job.image_url) {
                     return (
                         <div className="w-12 h-12 rounded-xl overflow-hidden border border-slate-100/50 shadow-sm transition-transform group-hover:scale-105 shrink-0">
@@ -311,11 +323,6 @@ const CompactJobCard = ({ job, isActive, onClick, userLocation, locationError })
                     <span className="text-[13px] font-semibold text-slate-600 truncate max-w-[140px]">
                         {job.company?.name}
                     </span>
-                    <span className="text-slate-300 text-[12px]">•</span>
-                    <div className="flex items-center gap-1 text-[12px] text-slate-500 font-bold">
-                        <Star size={12} className="text-orange-400 fill-orange-400" />
-                        {(job.company?.rating ?? 0).toFixed(1)}
-                    </div>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -327,7 +334,7 @@ const CompactJobCard = ({ job, isActive, onClick, userLocation, locationError })
                         {distance ? `${distance} km` : '...'}
                     </span>
                     <span className="text-[12px] font-semibold text-slate-500 truncate">
-                        {job.location_district}
+                        {[job.location_district, job.location_city].filter(Boolean).join(', ') || 'Konum belirtilmemiş'}
                     </span>
                 </div>
             </div>
@@ -352,7 +359,7 @@ const CompactJobCard = ({ job, isActive, onClick, userLocation, locationError })
     );
 };
 
-const InListPromoCard = ({ promo, onAction }) => {
+const InListPromoCard = ({ promo, onAction, onSearchClick }) => {
     if (!promo) return null;
 
     if (promo.type === 'suggestions') {
@@ -454,7 +461,8 @@ const InListPromoCard = ({ promo, onAction }) => {
                         <motion.button
                             whileTap={{ scale: 0.95 }}
                             key={i}
-                            className="px-3.5 py-1.5 bg-white text-[11px] font-semibold rounded-lg whitespace-nowrap text-slate-600 border border-slate-100 shadow-sm hover:border-blue-200 hover:text-blue-600 transition-all"
+                            onClick={() => onSearchClick && onSearchClick(t)}
+                            className="px-3.5 py-1.5 bg-white text-[11px] font-semibold rounded-lg whitespace-nowrap text-slate-600 border border-slate-100 shadow-sm hover:border-blue-200 hover:text-blue-600 transition-all cursor-pointer"
                         >
                             {t}
                         </motion.button>
@@ -499,7 +507,7 @@ const InListPromoCard = ({ promo, onAction }) => {
             <div className="flex-1 min-w-0 flex flex-col justify-center relative z-10 py-1">
                 <div className="mb-1.5">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[7px] font-black uppercase tracking-[0.2em] bg-white border border-slate-100/50 text-orange-600 shadow-sm">
-                        Saatlikİş <div className="ml-1 w-1 h-1 bg-orange-400 rounded-full animate-ping" />
+                        Saatlik İş <div className="ml-1 w-1 h-1 bg-orange-400 rounded-full animate-ping" />
                     </span>
                 </div>
                 <h3 className={cn("font-[1000] text-[16px] md:text-[18px] tracking-tight mb-0.5 leading-tight transition-transform duration-500 group-hover:-translate-y-0.5", promo.textColor)}>
@@ -708,11 +716,6 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
                 </div>
             </div>
 
-            {/* Bottom Navigation Badge - More elegant */}
-            <div className="absolute bottom-3 right-3 bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 backdrop-blur-xl px-3.5 py-2 rounded-xl shadow-[0_8px_32px_rgba(59,130,246,0.4)] z-[1000] flex items-center gap-2 text-white border border-blue-400/20 hover:scale-105 transition-transform cursor-pointer">
-                <Navigation size={13} className="fill-white" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.08em]">Yol Tarifi</span>
-            </div>
 
             {/* Custom Zoom Control Styling */}
             <style jsx>{`
@@ -811,7 +814,7 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                                         <div className="relative">
                                             <div className="absolute inset-0 bg-orange-500/20 blur-3xl rounded-full scale-150" />
                                             <img
-                                                src="/assets/footer/telefon3.png"
+                                                src="/assets/footer/telefon3.webp"
                                                 alt="Mobil Uygulama"
                                                 className="relative w-32 h-auto drop-shadow-2xl"
                                             />
@@ -847,7 +850,9 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                                         className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6"
                                     >
                                         <a
-                                            href="#"
+                                            href="https://apps.apple.com/tr/app/saatlik-i-s/id6759008431?l=tr"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                             className="group relative flex items-center gap-3 px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl transition-all shadow-lg hover:shadow-xl hover:scale-105"
                                         >
                                             <svg className="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
@@ -859,7 +864,9 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                                             </div>
                                         </a>
                                         <a
-                                            href="#"
+                                            href="https://play.google.com/store/apps/details?id=com.saatlikis.tr"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                             className="group relative flex items-center gap-3 px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl transition-all shadow-lg hover:shadow-xl hover:scale-105"
                                         >
                                             <svg className="w-7 h-7" viewBox="0 0 24 24">
@@ -961,12 +968,7 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                                     <span className="text-slate-300">•</span>
                                     <div className="flex items-center gap-1.5 text-slate-600 font-semibold">
                                         <MapPin size={14} className="text-slate-400" />
-                                        {job.location_district}, {job.location_city}
-                                    </div>
-                                    <span className="text-slate-300">•</span>
-                                    <div className="flex items-center gap-1 text-slate-600 font-bold bg-[#F5F5F7] px-2.5 py-1 rounded-lg">
-                                        <Star size={12} className="text-orange-400 fill-orange-400" />
-                                        {(job.company?.rating ?? 0).toFixed(1)}
+                                        {[job.location_district, job.location_city].filter(Boolean).join(', ') || 'Konum belirtilmemiş'}
                                     </div>
                                 </div>
                             </div>
@@ -986,27 +988,77 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                     {/* Info Grid: Higher Scanability */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
                         {[
-                            { icon: Wallet, val: `₺${job.hourly_wage}`, label: "Saatlik Ücret", color: "text-blue-600" },
-                            { icon: Clock, val: `${job.start_time?.substring(0, 5)} - ${job.end_time?.substring(0, 5)}`, label: "Çalışma Saatleri", color: "text-slate-600" },
-                            {
+                            { 
+                                icon: Wallet, 
+                                val: `₺${job.hourly_wage?.toLocaleString('tr-TR') || 0}`, 
+                                label: job.wage_label || "Ücret",
+                                sublabel: job.wage_period ? `/${job.wage_period}` : '',
+                                color: "text-blue-600" 
+                            },
+                            { 
+                                icon: Clock, 
+                                val: `${job.start_time?.substring(0, 5)} - ${job.end_time?.substring(0, 5)}`, 
+                                label: "Çalışma Saatleri", 
+                                color: "text-slate-600" 
+                            },
+                            ...(job.rate_period === 'hourly' ? [{
                                 icon: Banknote,
-                                val: `₺${(job.hourly_wage * 8).toLocaleString('tr-TR')}`,
+                                val: (() => {
+                                    try {
+                                        const [h1, m1] = (job.start_time || '00:00').split(':').map(Number);
+                                        const [h2, m2] = (job.end_time || '00:00').split(':').map(Number);
+                                        let diffMinutes = (h2 * 60 + m2) - (h1 * 60 + m1);
+                                        if (diffMinutes < 0) diffMinutes += 24 * 60;
+                                        const hours = diffMinutes / 60;
+                                        const total = hours * (job.actual_hourly_rate || job.hourly_wage || 0);
+                                        return `₺${Math.round(total).toLocaleString('tr-TR')}`;
+                                    } catch (e) {
+                                        return '₺0';
+                                    }
+                                })(),
                                 label: "Günlük Kazanç",
                                 color: "text-emerald-600"
                             },
                             {
                                 icon: Calendar,
-                                val: "8 Saat",
+                                val: (() => {
+                                    try {
+                                        const [h1, m1] = (job.start_time || '00:00').split(':').map(Number);
+                                        const [h2, m2] = (job.end_time || '00:00').split(':').map(Number);
+                                        let diffMinutes = (h2 * 60 + m2) - (h1 * 60 + m1);
+                                        if (diffMinutes < 0) diffMinutes += 24 * 60;
+                                        const hours = diffMinutes / 60;
+                                        return hours % 1 === 0 ? `${hours} Saat` : `${hours.toFixed(1)} Saat`;
+                                    } catch (e) {
+                                        return '8 Saat';
+                                    }
+                                })(),
                                 label: "Toplam Süre",
                                 color: "text-orange-600"
-                            }
+                            }] : [
+                                {
+                                    icon: Banknote,
+                                    val: job.payment_type || 'Ödeme Bilgisi',
+                                    label: "Ödeme Şekli",
+                                    color: "text-emerald-600"
+                                },
+                                {
+                                    icon: Calendar,
+                                    val: job.job_type_label || 'İş Tipi',
+                                    label: "Çalışma Tipi",
+                                    color: "text-orange-600"
+                                }
+                            ])
                         ].map((item, idx) => (
                             <div key={idx} className="p-5 bg-white border-2 border-slate-100 rounded-lg hover:shadow-sm transition-all group">
                                 <div className="flex items-center gap-2 mb-2 opacity-60">
                                     <item.icon size={14} className="text-slate-500" />
                                     <span className="text-[12px] font-bold uppercase tracking-wide text-slate-500">{item.label}</span>
                                 </div>
-                                <span className={cn("text-[16px] font-bold tracking-tight truncate block", item.color)}>{item.val}</span>
+                                <span className={cn("text-[16px] font-bold tracking-tight truncate block", item.color)}>
+                                    {item.val}
+                                    {item.sublabel && <span className="text-xs opacity-60">{item.sublabel}</span>}
+                                </span>
                             </div>
                         ))}
                     </div>
@@ -1030,8 +1082,8 @@ const JobDetailContent = ({ job, userLocation, locationError }) => {
                                     <p className="text-[13px] text-slate-500 font-medium">Ulaşım ve ulaşılabilirlik</p>
                                 </div>
                                 <div className="text-right">
-                                    <span className="text-[15px] font-bold text-[#1D1D1F] block">{job.location_district}</span>
-                                    <span className="text-[13px] font-medium text-slate-500">{job.location_city}</span>
+                                    <span className="text-[15px] font-bold text-[#1D1D1F] block">{job.location_district || 'Belirtilmemiş'}</span>
+                                    <span className="text-[13px] font-medium text-slate-500">{job.location_city || ''}</span>
                                 </div>
                             </div>
                             <div className="w-full h-[280px] rounded-2xl overflow-hidden border-2 border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.06)] relative z-0">
@@ -1117,22 +1169,49 @@ const FilterDropdown = ({ label, icon: Icon = ChevronDown, options = [], value, 
                             exit={{ opacity: 0, y: 8, scale: 0.98 }}
                             className="absolute top-full left-0 mt-2 w-56 bg-white rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] border border-slate-100 z-[111] overflow-hidden p-1.5"
                         >
-                            <div className="max-h-[300px] overflow-y-auto no-scrollbar">
+                            {safeOptions.length > 8 && (
+                                <div className="px-2 pb-1.5">
+                                    <input
+                                        type="text"
+                                        placeholder="Ara..."
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="w-full px-3 py-2 text-[13px] border border-slate-200 rounded-xl outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-500/10 placeholder:text-slate-400"
+                                        autoFocus
+                                    />
+                                </div>
+                            )}
+                            <div className="max-h-[300px] overflow-y-auto overscroll-contain custom-scrollbar">
+                                {value && (
+                                    <button
+                                        onClick={() => { onChange(null); setIsOpen(false); setSearchTerm(''); }}
+                                        className="w-full text-left px-4 py-2.5 text-[13px] rounded-xl transition-colors text-slate-400 hover:bg-red-50 hover:text-red-500 font-medium"
+                                    >
+                                        Filtreyi Kaldır
+                                    </button>
+                                )}
                                 {(filteredOptions || []).map((opt) => (
                                     <button
                                         key={opt.value}
-                                        onClick={() => { onChange(opt.value); setIsOpen(false); }}
+                                        onClick={() => { onChange(opt.value); setIsOpen(false); setSearchTerm(''); }}
                                         className={cn(
                                             "w-full text-left px-4 py-2.5 text-[13px] rounded-xl transition-colors flex items-center justify-between group",
                                             value === opt.value
                                                 ? "bg-slate-50 text-[#1D1D1F] font-bold"
+                                                : opt.disabled
+                                                ? "text-slate-300 cursor-default"
                                                 : "text-slate-600 hover:bg-slate-50 font-medium"
                                         )}
+                                        disabled={opt.disabled}
                                     >
                                         <span className="truncate">{opt.label}</span>
                                         {value === opt.value && <CheckCircle2 size={14} className="text-orange-600" />}
                                     </button>
                                 ))}
+                                {filteredOptions.length === 0 && (
+                                    <div className="px-4 py-3 text-[13px] text-slate-400 text-center">Sonuç bulunamadı</div>
+                                )}
                             </div>
                         </motion.div>
                     </>
@@ -1142,7 +1221,38 @@ const FilterDropdown = ({ label, icon: Icon = ChevronDown, options = [], value, 
     );
 };
 
-export default function Listings({ pageData, jobs, filters = {}, availableCategories = [], availableCities = [] }) {
+export default function Listings({ pageData, jobs, filters: rawFilters = {}, availableCategories = [], availableCities = [], availableDistricts: serverDistricts = [], isExpired = false, expiredMessage = '', similarJobs = [] }) {
+    // "null", "undefined" string değerlerini temizle
+    const filters = useMemo(() => {
+        const clean = {};
+        for (const [k, v] of Object.entries(rawFilters)) {
+            if (v && v !== 'null' && v !== 'undefined') {
+                clean[k] = v;
+            }
+        }
+        return clean;
+    }, [rawFilters]);
+
+    // Selected job ID from URL (works with both Inertia and direct navigation)
+    const selectedIdFromUrl = useMemo(() => {
+        // First check rawFilters (Inertia passes query params here)
+        if (rawFilters?.selected) return String(rawFilters.selected);
+        // Fallback to window.location
+        if (typeof window !== 'undefined') {
+            const params = new URLSearchParams(window.location.search);
+            const sel = params.get('selected');
+            if (sel) return String(sel);
+        }
+        return null;
+    }, [rawFilters?.selected]);
+
+    // Mobil kullanıcıları ana sayfaya yönlendir (client-side fallback)
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+            router.visit('/');
+        }
+    }, []);
+
     const hero = pageData?.hero || {
         title: 'İlanları Keşfet',
         subtitle: 'Binlerce saatlik iş fırsatı seni bekliyor.'
@@ -1155,22 +1265,19 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
     // Sort jobs to show selected job first
     const displayJobs = useMemo(() => {
         const jobsData = jobs?.data || [];
-        const urlParams = new URLSearchParams(window.location.search);
-        const selectedId = urlParams.get('selected');
 
-        if (selectedId) {
-            const selectedIndex = jobsData.findIndex(j => String(j.id) === String(selectedId));
+        if (selectedIdFromUrl) {
+            const selectedIndex = jobsData.findIndex(j => String(j.id) === String(selectedIdFromUrl));
             if (selectedIndex > 0) {
-                // Move selected job to the top
                 const sortedJobs = [...jobsData];
-                const [selectedJob] = sortedJobs.splice(selectedIndex, 1);
-                sortedJobs.unshift(selectedJob);
+                const [selJob] = sortedJobs.splice(selectedIndex, 1);
+                sortedJobs.unshift(selJob);
                 return sortedJobs;
             }
         }
 
         return jobsData;
-    }, [jobs?.data]);
+    }, [jobs?.data, selectedIdFromUrl]);
 
     const [selectedJob, setSelectedJob] = useState(null);
     const [showDetailOnMobile, setShowDetailOnMobile] = useState(false);
@@ -1178,13 +1285,25 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
     const [videoModalOpen, setVideoModalOpen] = useState(false);
     const [currentVideoUrl, setCurrentVideoUrl] = useState('');
 
-    // District filtering state
-    const [availableDistricts, setAvailableDistricts] = useState([]);
-
     const handlePromoAction = (promo) => {
         if (promo.type === 'testimonial' && promo.videoUrl) {
             setCurrentVideoUrl(promo.videoUrl);
             setVideoModalOpen(true);
+        } else if (promo.type === 'phone_qr') {
+            const isAndroid = /android/i.test(navigator.userAgent);
+            if (isAndroid) {
+                window.open('https://play.google.com/store/apps/details?id=com.saatlikis.tr', '_blank');
+            } else {
+                window.open('https://apps.apple.com/tr/app/saatlik-i-s/id6759008431?l=tr', '_blank');
+            }
+        } else if (promo.type === 'employer') {
+            window.open('https://panel.saatlikis.tr/register', '_blank');
+        } else if (promo.type === 'banner') {
+            window.location.href = '/iletisim';
+        } else if (promo.type === 'trust') {
+            window.location.href = '/hakkimizda';
+        } else if (promo.type === 'tips') {
+            window.location.href = '/blog';
         }
     };
 
@@ -1267,7 +1386,7 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
             {
                 type: 'trust',
                 title: "Güvenli Çalış, Güvenle Kazan",
-                desc: "Tüm ödemeler Saatlikİş güvencesi altındadır.",
+                desc: "Tüm ödemeler Saatlik İş güvencesi altındadır.",
                 action: "Detayları Gör",
                 bg: "bg-transparent",
                 textColor: "text-yellow-700",
@@ -1290,7 +1409,7 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
             {
                 type: 'testimonial',
                 title: "İşverenler Ne Diyor?",
-                desc: "\"Aradığım personeli Saatlikİş ile hızla buldum!\"",
+                desc: "\"Aradığım personeli Saatlik İş ile hızla buldum!\"",
                 action: "İzle",
                 bg: "bg-transparent",
                 textColor: "text-[#1D1D1F]",
@@ -1337,23 +1456,29 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
         ];
 
         let result = [];
-        let lastPromoIndex = -5;
-        let usedPromoTypes = new Set(); // Reset unique types tracker for this list run
+        let lastPromoIndex = -3; // Start closer to 0
+        let usedPromoTypes = new Set();
 
         displayJobs.forEach((job, index) => {
             result.push({ type: 'job', data: job });
 
             // Ensure we don't put promos too close to each other
+            // Decrease gap to 3 to make them appear more often
             const gap = index - lastPromoIndex;
-            if (gap >= 5) {
-                if (Math.random() < 0.3) { // ~30% chance for a promo to appear
-                    // Filter out already used types to ensure uniqueness per page/scroll
+            if (gap >= 3) {
+                if (Math.random() < 0.6) { // Increased chance to 60%
                     const availablePromos = promoContent.filter(p => !usedPromoTypes.has(p.type));
 
-                    if (availablePromos.length > 0) {
-                        // Truly random pick from available ones
-                        const promoIndex = Math.floor(Math.random() * availablePromos.length);
-                        const selectedPromo = availablePromos[promoIndex];
+                    // Reset if we ran out of promos
+                    if (availablePromos.length === 0) {
+                        usedPromoTypes.clear();
+                    }
+
+                    const promosToUse = availablePromos.length > 0 ? availablePromos : promoContent;
+
+                    if (promosToUse.length > 0) {
+                        const promoIndex = Math.floor(Math.random() * promosToUse.length);
+                        const selectedPromo = promosToUse[promoIndex];
 
                         result.push({ type: 'promo', data: selectedPromo, key: `p-${index}-${selectedPromo.type}` });
                         usedPromoTypes.add(selectedPromo.type);
@@ -1386,10 +1511,14 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                     fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`)
                         .then(r => r.json())
                         .then(data => {
-                            console.log('Geocoding result:', data);
+                            if (!import.meta.env.PROD) {
+                                console.log('Geocoding result:', data);
+                            }
                             const city = data.address?.province || data.address?.city || data.address?.state;
                             const district = data.address?.town || data.address?.district || data.address?.suburb;
-                            console.log('Detected city:', city, 'district:', district);
+                            if (!import.meta.env.PROD) {
+                                console.log('Detected city:', city, 'district:', district);
+                            }
 
                             // Set full location: "İlçe, İl" format
                             let fullLocation = '';
@@ -1401,17 +1530,23 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
 
                             if (fullLocation) {
                                 // Find matching city in availableCities for filter
-                                const matchedCity = safeCities.find(c =>
-                                    c.toLowerCase().includes(city.toLowerCase()) ||
-                                    city.toLowerCase().includes(c.toLowerCase())
-                                );
+                                const matchedCity = safeCities.find(c => {
+                                    const cityLabel = typeof c === 'string' ? c : (c.label || c.value);
+                                    return cityLabel && (
+                                        cityLabel.toLowerCase().includes(city.toLowerCase()) ||
+                                        city.toLowerCase().includes(cityLabel.toLowerCase())
+                                    );
+                                });
 
-                                console.log('Matched city from list:', matchedCity);
+                                if (!import.meta.env.PROD) {
+                                    console.log('Matched city from list:', matchedCity);
+                                }
 
                                 if (matchedCity) {
+                                    const cityValue = typeof matchedCity === 'string' ? matchedCity : (matchedCity.value || matchedCity.label);
                                     setDetectedCity(fullLocation);
                                     setSearchKeyword(fullLocation);
-                                    handleFilterChange('city', matchedCity);
+                                    handleFilterChange('city', cityValue);
                                 } else {
                                     setDetectedCity(fullLocation);
                                     setSearchKeyword(fullLocation);
@@ -1477,52 +1612,188 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
     // Initial Selection and Scroll to Selected Job
     useEffect(() => {
         if (displayJobs.length > 0 && !selectedJob) {
-            const urlParams = new URLSearchParams(window.location.search);
-            const id = urlParams.get('selected');
-            const target = id ? displayJobs.find(j => String(j.id) === String(id)) : displayJobs[0];
+            const target = selectedIdFromUrl
+                ? displayJobs.find(j => String(j.id) === String(selectedIdFromUrl))
+                : null;
             setSelectedJob(target || displayJobs[0]);
 
-            // Scroll to selected job card after a short delay
-            if (id && target) {
+            // When coming from Öne Çıkan Fırsatlar, scroll to top and highlight
+            if (selectedIdFromUrl && target) {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+
                 setTimeout(() => {
-                    const jobCard = document.querySelector(`[data-job-id="${id}"]`);
+                    const jobCard = document.querySelector(`[data-job-id="${selectedIdFromUrl}"]`);
                     if (jobCard) {
-                        jobCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        jobCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     }
-                }, 100);
+                    const detailPanel = document.getElementById('detail-panel-content');
+                    if (detailPanel) {
+                        detailPanel.scrollTo({ top: 0, behavior: 'instant' });
+                    }
+                }, 400);
             }
         }
-    }, [displayJobs]);
+    }, [displayJobs, selectedIdFromUrl]);
+
+    // Kategori → slug mapping (temiz URL canonical için)
+    const categorySlugs = {
+        'restaurant': 'restoran', 'warehouse': 'depo-lojistik', 'delivery': 'kurye-dagitim',
+        'retail': 'magaza-satis', 'event': 'etkinlik-fuar', 'food': 'gida-mutfak',
+        'hospitality': 'konaklama-turizm', 'office': 'ofis-yonetim', 'cleaning': 'temizlik',
+        'construction': 'insaat', 'education': 'egitim', 'service': 'hizmet',
+        'tech': 'teknoloji', 'healthcare': 'saglik', 'marketing': 'pazarlama',
+    };
+
+    // Şehir → slug mapping (temiz URL canonical için)
+    const cityToSlug = (city) => {
+        const map = {
+            'İstanbul': 'istanbul', 'Ankara': 'ankara', 'İzmir': 'izmir', 'Bursa': 'bursa',
+            'Antalya': 'antalya', 'Adana': 'adana', 'Konya': 'konya', 'Gaziantep': 'gaziantep',
+            'Kocaeli': 'kocaeli', 'Mersin': 'mersin', 'Diyarbakır': 'diyarbakir',
+            'Eskişehir': 'eskisehir', 'Samsun': 'samsun', 'Trabzon': 'trabzon',
+            'Kayseri': 'kayseri', 'Denizli': 'denizli', 'Sakarya': 'sakarya',
+        };
+        return map[city] || city.toLowerCase().replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[çÇ]/g, 'c').replace(/[ğĞ]/g, 'g').replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o');
+    };
 
     const handleFilterChange = (key, value) => {
-        const newFilters = { ...filters, [key]: value };
-        if (!value) delete newFilters[key];
+        // "null"/"undefined" string temizliği
+        const cleanValue = (value && value !== 'null' && value !== 'undefined') ? value : null;
+        const newFilters = { ...filters, [key]: cleanValue };
+        if (!newFilters[key]) delete newFilters[key];
+
+        // Tüm filtrelerde null/undefined string temizliği
+        Object.keys(newFilters).forEach(k => {
+            if (!newFilters[k] || newFilters[k] === 'null' || newFilters[k] === 'undefined') {
+                delete newFilters[k];
+            }
+        });
 
         // If city changes, clear district filter
         if (key === 'city') {
             delete newFilters.district;
         }
 
-        router.get(route('jobs.index'), newFilters, { preserveScroll: true });
+        // Slug-based URL routing for city/district/category
+        const city = newFilters.city;
+        const district = newFilters.district;
+        const category = newFilters.category;
+
+        if (city) {
+            const slug = cityToSlug(city);
+            if (district) {
+                const districtSlug = district.toLowerCase()
+                    .replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[çÇ]/g, 'c')
+                    .replace(/[ğĞ]/g, 'g').replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o')
+                    .replace(/\s+/g, '-');
+                const { city: _c, district: _d, ...rest } = newFilters;
+                router.get(`/${slug}-is-ilanlari/${districtSlug}-ilcesi`, rest, { preserveScroll: true });
+            } else if (category && categorySlugs[category]) {
+                const { city: _c, category: _cat, ...rest } = newFilters;
+                router.get(`/${slug}-is-ilanlari/${categorySlugs[category]}`, rest, { preserveScroll: true });
+            } else {
+                const { city: _c, ...rest } = newFilters;
+                router.get(`/${slug}-is-ilanlari`, rest, { preserveScroll: true });
+            }
+        } else if (category && categorySlugs[category] && !newFilters.search) {
+            const { category: _cat, ...rest } = newFilters;
+            router.get(`/${categorySlugs[category]}-ilanlari`, rest, { preserveScroll: true });
+        } else if (newFilters.search && !category) {
+            const searchSlug = newFilters.search.toLowerCase()
+                .replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[çÇ]/g, 'c')
+                .replace(/[ğĞ]/g, 'g').replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o')
+                .replace(/\s+/g, '-');
+            const { search: _s, ...rest } = newFilters;
+            router.get(`/pozisyon/${searchSlug}`, rest, { preserveScroll: true });
+        } else {
+            router.get(route('jobs.index'), newFilters, { preserveScroll: true });
+        }
     };
 
-    // Update available districts when city filter changes
+    // İlçeler backend'den dinamik geliyor (ilanlardan çekiliyor)
+    const [availableDistricts, setAvailableDistricts] = useState(serverDistricts);
+
     useEffect(() => {
-        if (filters.city) {
-            const cityData = locations.find(loc => loc.city === filters.city);
-            if (cityData && cityData.districts) {
-                setAvailableDistricts(cityData.districts.map(d => ({ label: d, value: d })));
-            } else {
-                setAvailableDistricts([]);
-            }
-        } else {
-            setAvailableDistricts([]);
+        setAvailableDistricts(serverDistricts);
+    }, [serverDistricts]);
+
+    // Kategori çevirisi (SEO için Türkçe label)
+    const categoryTranslations = {
+        'warehouse': 'Depo & Lojistik', 'restaurant': 'Restoran & Cafe', 'delivery': 'Kurye & Dağıtım',
+        'tech': 'Teknoloji', 'retail': 'Mağaza & Satış', 'event': 'Etkinlik & Fuar', 'service': 'Hizmet',
+        'creative': 'Yaratıcı', 'technical': 'Teknik', 'general': 'Genel', 'cleaning': 'Temizlik',
+        'construction': 'İnşaat', 'food': 'Gıda & Mutfak', 'other': 'Diğer', 'office': 'Ofis & Yönetim',
+        'hospitality': 'Konaklama & Turizm', 'healthcare': 'Sağlık', 'education': 'Eğitim',
+        'marketing': 'Pazarlama', 'sales': 'Satış'
+    };
+    const categoryLabel = filters.category ? (categoryTranslations[filters.category] || filters.category) : '';
+
+    // SEO canonical URL oluştur - temiz URL'lere yönlendir
+    const seoCanonical = useMemo(() => {
+        // Şehir + İlçe filtresi varsa temiz URL
+        if (filters.city && filters.district && !filters.category && !filters.search) {
+            const districtSlug = filters.district.toLowerCase()
+                .replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[çÇ]/g, 'c')
+                .replace(/[ğĞ]/g, 'g').replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o')
+                .replace(/\s+/g, '-');
+            return `/${cityToSlug(filters.city)}-is-ilanlari/${districtSlug}-ilcesi`;
         }
-    }, [filters.city]);
+        // Şehir + kategori
+        if (filters.city && filters.category && categorySlugs[filters.category]) {
+            return `/${cityToSlug(filters.city)}-is-ilanlari/${categorySlugs[filters.category]}`;
+        }
+        // Sadece şehir filtresi varsa temiz URL
+        if (filters.city && !filters.category && !filters.search) {
+            return `/${cityToSlug(filters.city)}-is-ilanlari`;
+        }
+        // Sadece kategori filtresi varsa temiz URL
+        if (filters.category && !filters.city && !filters.search && categorySlugs[filters.category]) {
+            return `/${categorySlugs[filters.category]}-ilanlari`;
+        }
+        // Sadece search filtresi varsa pozisyon URL
+        if (filters.search && !filters.city && !filters.category) {
+            const slug = filters.search.toLowerCase().replace(/\s+/g, '-').replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[çÇ]/g, 'c').replace(/[ğĞ]/g, 'g').replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o');
+            return `/pozisyon/${slug}`;
+        }
+        return '/ilanlar';
+    }, [filters.city, filters.category, filters.search, filters.district]);
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] font-jakarta antialiased flex flex-col overflow-x-hidden">
-            <Head title="İş İlanları - Saatlikİş" />
+            <SEOHead
+                title={
+                    filters.city && filters.category
+                        ? `${filters.city} ${categoryLabel} İş İlanları | Saatlik İş`
+                        : filters.city
+                        ? `${filters.city} Saatlik İş İlanları | Part-Time İş Fırsatları - Saatlik İş`
+                        : filters.category
+                        ? `${categoryLabel} Saatlik İş İlanları | Türkiye Geneli - Saatlik İş`
+                        : filters.search
+                        ? `${filters.search} İş İlanları | Saatlik İş Ara - Saatlik İş`
+                        : "Saatlik İş İlanları | Türkiye'nin En Büyük Part-Time İş Platformu - Saatlik İş"
+                }
+                description={
+                    filters.city && filters.category
+                        ? `${filters.city} ${categoryLabel} iş ilanları. ${filters.city}'de ${categoryLabel} alanında saatlik ve part-time iş fırsatları. Hemen başvur!`
+                        : filters.city
+                        ? `${filters.city} saatlik iş ilanları. ${filters.city}'de part-time, yarı zamanlı ve günlük iş fırsatları. Hemen başvur, bugün işe başla!`
+                        : filters.category
+                        ? `${categoryLabel} saatlik iş ilanları. Türkiye genelinde ${categoryLabel} alanında part-time ve günlük iş fırsatları. Hemen başvur!`
+                        : filters.search
+                        ? `${filters.search} ile ilgili saatlik iş ilanları. Türkiye genelinde ${filters.search} pozisyonunda part-time iş fırsatları.`
+                        : "Türkiye'nin en büyük saatlik iş platformu. Binlerce part-time, yarı zamanlı ve günlük iş ilanı. İstanbul, Ankara, İzmir ve tüm Türkiye'de iş fırsatları."
+                }
+                canonical={seoCanonical}
+                keywords={`saatlik iş ilanları, part time iş, yarı zamanlı iş${filters.city ? `, ${filters.city} iş ilanları, ${filters.city} part time iş` : ''}${filters.category ? `, ${categoryLabel} iş ilanları, ${categoryLabel} saatlik iş` : ''}${filters.search ? `, ${filters.search} iş ilanları, ${filters.search} saatlik iş` : ''}, günlük iş, esnek çalışma, iş ara`}
+                ogImage="/images/og-default.png"
+                breadcrumbs={[
+                    { name: 'Ana Sayfa', url: '/' },
+                    { name: 'İş İlanları', url: '/ilanlar' },
+                    ...(filters.city ? [{ name: `${filters.city} İlanları`, url: `/ilanlar?city=${filters.city}` }] : []),
+                    ...(filters.category ? [{ name: `${categoryLabel} İlanları`, url: `/ilanlar?category=${filters.category}` }] : []),
+                    ...(filters.search ? [{ name: `${filters.search} Araması`, url: `/ilanlar?search=${filters.search}` }] : [])
+                ]}
+            />
             <PremiumNavbar />
 
             {/* Location Permission Modal */}
@@ -1542,6 +1813,18 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
             />
 
             <div className="flex-1 flex flex-col pt-4 md:pt-6">
+                {/* Breadcrumb Navigation */}
+                {(filters.city || filters.category || filters.search) && (
+                    <div className="max-w-[1440px] mx-auto px-4 md:px-8 w-full">
+                        <Breadcrumb items={[
+                            { name: 'Ana Sayfa', url: '/' },
+                            { name: 'İş İlanları', url: '/ilanlar' },
+                            ...(filters.city ? [{ name: `${filters.city} İş İlanları`, url: `/${cityToSlug(filters.city)}-is-ilanlari` }] : []),
+                            ...(filters.category ? [{ name: `${categoryLabel} İlanları`, url: filters.city ? `/${cityToSlug(filters.city)}-is-ilanlari/${categorySlugs[filters.category] || ''}` : `/${categorySlugs[filters.category] || ''}-ilanlari` }] : []),
+                            ...(filters.search ? [{ name: `${filters.search}` }] : []),
+                        ]} />
+                    </div>
+                )}
                 {/* Unified Filters & Stats Row: Transparent */}
                 <div className="sticky top-[76px] z-[1000] py-2 mb-4">
                     <div className="max-w-[1440px] mx-auto px-4 md:px-8 flex flex-col lg:flex-row items-center gap-4">
@@ -1590,7 +1873,7 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                             />
                             <FilterDropdown
                                 label="Şehir"
-                                options={safeCities.map(c => ({ label: c, value: c }))}
+                                options={safeCities}
                                 value={filters.city}
                                 onChange={(val) => handleFilterChange('city', val)}
                             />
@@ -1670,13 +1953,24 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                                                         setShowDetailOnMobile(true);
                                                         const content = document.getElementById('detail-panel-content');
                                                         if (content) content.scrollTo({ top: 0 });
+                                                        // URL'yi SEO-friendly formata güncelle
+                                                        if (job.detail_url) {
+                                                            window.history.replaceState({}, '', job.detail_url);
+                                                        }
                                                     }}
                                                     userLocation={userLocation}
                                                     locationError={locationError}
                                                 />
                                             );
                                         } else {
-                                            return <InListPromoCard key={item.key} promo={item.data} onAction={() => handlePromoAction(item.data)} />;
+                                            return <InListPromoCard key={item.key} promo={item.data} onAction={() => handlePromoAction(item.data)} onSearchClick={(term) => {
+                                                const cities = ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya', 'Adana', 'Konya', 'Gaziantep'];
+                                                if (cities.includes(term)) {
+                                                    handleFilterChange('city', term);
+                                                } else {
+                                                    handleFilterChange('search', term);
+                                                }
+                                            }} />;
                                         }
                                     })
                                 ) : (
@@ -1684,18 +1978,71 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                                         <div className="w-20 h-20 rounded-full bg-white shadow-xl flex items-center justify-center mb-6">
                                             <Search size={40} className="text-slate-200" />
                                         </div>
-                                        <p className="font-[1000] text-slate-900 text-xl uppercase tracking-tighter">İlan Bulunmadı</p>
-                                        <p className="text-slate-400 font-bold text-[13px] mt-2 max-w-[220px] mx-auto leading-relaxed">Aradığın kriterlere uygun ilan bulamadık. Filtreleri temizleyerek daha fazla sonuç görebilirsin.</p>
-                                        <button
-                                            onClick={() => router.get(route('jobs.index'))}
-                                            className="mt-8 px-6 py-3 bg-white border border-slate-200 rounded-2xl text-[11px] font-black uppercase tracking-widest hover:border-orange-600 hover:text-orange-600 transition-all shadow-sm"
-                                        >
-                                            Filtreleri Sıfırla
-                                        </button>
+                                        <p className="font-[1000] text-slate-900 text-xl uppercase tracking-tighter mb-2">İlan Bulunmadı</p>
+                                        <p className="text-slate-400 font-bold text-[13px] mt-2 max-w-[280px] mx-auto leading-relaxed mb-6">
+                                            {filters.city && filters.category ? (
+                                                `${filters.city} şehrinde ${filters.category} kategorisinde aktif ilan bulunmuyor.`
+                                            ) : filters.city ? (
+                                                `${filters.city} şehrinde seçtiğiniz kriterlerde ilan bulunmuyor.`
+                                            ) : filters.search ? (
+                                                `"${filters.search}" aramanız için sonuç bulunamadı.`
+                                            ) : (
+                                                'Aradığın kriterlere uygun ilan bulamadık. Filtreleri temizleyerek daha fazla sonuç görebilirsin.'
+                                            )}
+                                        </p>
+                                        
+                                        <div className="flex flex-col gap-3 w-full max-w-xs">
+                                            <button
+                                                onClick={() => router.get(route('jobs.index'))}
+                                                className="px-6 py-3 bg-orange-600 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest hover:bg-orange-700 transition-all shadow-sm"
+                                            >
+                                                Tüm İlanları Gör
+                                            </button>
+                                            
+                                            {(filters.city || filters.category || filters.search) && (
+                                                <button
+                                                    onClick={() => {
+                                                        const newFilters = { ...filters };
+                                                        if (filters.category) delete newFilters.category;
+                                                        else if (filters.district) delete newFilters.district;
+                                                        else if (filters.search) delete newFilters.search;
+                                                        router.get(route('jobs.index'), newFilters);
+                                                    }}
+                                                    className="px-6 py-3 bg-white border border-slate-200 rounded-2xl text-[11px] font-black uppercase tracking-widest hover:border-orange-600 hover:text-orange-600 transition-all shadow-sm"
+                                                >
+                                                    Filtreleri Genişlet
+                                                </button>
+                                            )}
+                                        </div>
+                                        
+                                        {filters.city && (
+                                            <div className="mt-8 pt-8 border-t border-slate-100 w-full max-w-md">
+                                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-4">Yakın Şehirler</p>
+                                                <div className="flex flex-wrap gap-2 justify-center">
+                                                    {['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya'].filter(c => c !== filters.city).slice(0, 4).map(city => (
+                                                        <button
+                                                            key={city}
+                                                            onClick={() => handleFilterChange('city', city)}
+                                                            className="px-4 py-2 bg-white border border-slate-100 rounded-xl text-[12px] font-bold text-slate-600 hover:border-orange-200 hover:text-orange-600 transition-all"
+                                                        >
+                                                            {city}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                 )}
                                 <Pagination links={jobs.links} className="border-t border-slate-50 py-6" />
-                                {displayJobs.length > 0 && <SidebarSEOContent filters={filters} availableCities={availableCities} />}
+                                {displayJobs.length > 0 && <SidebarSEOContent filters={filters} availableCities={availableCities} onCityClick={(city) => handleFilterChange('city', city)} onSearchClick={(term) => handleFilterChange('search', term)} />}
+                                {/* Şehir sayfalarında ilçe bağlantıları */}
+                                {filters.city && availableDistricts.length > 0 && (
+                                    <DistrictLinksSection
+                                        citySlug={cityToSlug(filters.city)}
+                                        cityName={filters.city}
+                                        districts={availableDistricts.filter(d => d.hasJobs !== false).map(d => typeof d === 'string' ? d : d.label || d.value)}
+                                    />
+                                )}
                             </div>
                         </div>
 
@@ -1705,7 +2052,48 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                             !showDetailOnMobile && "hidden lg:flex"
                         )}>
                             <AnimatePresence mode="wait">
-                                {selectedJob ? (
+                                {jobs.total === 0 && jobs.data.length === 0 ? (
+                                    <div className="h-full overflow-y-auto p-8 flex flex-col items-center justify-center">
+                                        <div className="w-32 h-32 bg-gradient-to-br from-orange-100 to-orange-50 rounded-full flex items-center justify-center mb-6">
+                                            <Search size={48} className="text-orange-400" strokeWidth={1.5} />
+                                        </div>
+                                        <h3 className="text-2xl font-bold text-slate-900 mb-3">
+                                            Aradığınız kriterlerde ilan bulunamadı
+                                        </h3>
+                                        <p className="text-slate-600 text-sm leading-relaxed mb-6 text-center max-w-md">
+                                            {filters.city && filters.category ? (
+                                                `${filters.city} şehrinde ${filters.category} kategorisinde aktif ilan bulunmuyor.`
+                                            ) : filters.city ? (
+                                                `${filters.city} şehrinde seçtiğiniz kriterlerde ilan bulunmuyor.`
+                                            ) : filters.search ? (
+                                                `"${filters.search}" aramanız için sonuç bulunamadı.`
+                                            ) : (
+                                                'Seçtiğiniz filtrelere uygun ilan bulunmuyor.'
+                                            )}
+                                        </p>
+                                        <div className="flex gap-3">
+                                            <Link
+                                                href="/ilanlar"
+                                                className="px-6 py-3 bg-orange-600 text-white rounded-xl font-bold hover:bg-orange-700 transition-colors"
+                                            >
+                                                Tüm İlanları Gör
+                                            </Link>
+                                            {filters.city && (
+                                                <button
+                                                    onClick={() => {
+                                                        const newFilters = { ...filters };
+                                                        delete newFilters.category;
+                                                        delete newFilters.district;
+                                                        router.get(route('jobs.index'), newFilters);
+                                                    }}
+                                                    className="px-6 py-3 bg-white border-2 border-slate-200 text-slate-700 rounded-xl font-bold hover:border-orange-300 hover:text-orange-600 transition-colors"
+                                                >
+                                                    {filters.city} Tüm İlanlar
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ) : selectedJob ? (
                                     <motion.div
                                         key={selectedJob.id}
                                         initial={{ opacity: 0, scale: 0.98 }}
@@ -1730,6 +2118,9 @@ export default function Listings({ pageData, jobs, filters = {}, availableCatego
                                         <JobDetailContent
                                             job={selectedJob}
                                             userLocation={userLocation}
+                                            isExpired={isExpired}
+                                            expiredMessage={expiredMessage}
+                                            similarJobs={similarJobs}
                                         />
                                     </motion.div>
                                 ) : (

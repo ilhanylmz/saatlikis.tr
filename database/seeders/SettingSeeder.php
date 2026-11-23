@@ -14,12 +14,12 @@ class SettingSeeder extends Seeder
     {
         $settings = [
             // General
-            ['key' => 'site_name', 'value' => 'Saatlikİş', 'group' => 'general', 'type' => 'text'],
+            ['key' => 'site_name', 'value' => 'Saatlik İş', 'group' => 'general', 'type' => 'text'],
             ['key' => 'site_title', 'value' => 'Türkiye\'nin Saatlik İş Platformu', 'group' => 'general', 'type' => 'text'],
             ['key' => 'site_description', 'value' => 'Saatlik ve günlük iş ilanlarını tek platformda buluşturan yeni nesil sistem.', 'group' => 'general', 'type' => 'textarea'],
             
             // Contact
-            ['key' => 'contact_email', 'value' => 'info@saatlikis.tr', 'group' => 'contact', 'type' => 'text'],
+            ['key' => 'contact_email', 'value' => 'bilgi@saatlikis.tr', 'group' => 'contact', 'type' => 'text'],
             ['key' => 'contact_phone', 'value' => '0216 706 05 60', 'group' => 'contact', 'type' => 'text'],
             ['key' => 'contact_address', 'value' => 'Atakent, Mithatpaşa Cd. No:116, 34670 Ümraniye / İstanbul', 'group' => 'contact', 'type' => 'textarea'],
             

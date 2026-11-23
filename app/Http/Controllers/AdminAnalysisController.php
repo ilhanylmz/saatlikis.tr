@@ -13,7 +13,7 @@ class AdminAnalysisController extends Controller
     {
         return [
             'url' => 'https://saatlikis.tr',
-            'title' => 'Saatlikİş - Part-Time İş İlanları ve Saatlik Çalışma Fırsatları',
+            'title' => 'Saatlik İş - Part-Time İş İlanları ve Saatlik Çalışma Fırsatları',
             'description' => 'Türkiye\'nin en kapsamlı part-time iş ilanları platformu. Saatlik iş, yarı zamanlı çalışma ve esnek iş fırsatları.',
             'pages' => [
                 '/' => 'Ana Sayfa',
@@ -154,8 +154,7 @@ class AdminAnalysisController extends Controller
 
     private function analyzeUrl($url)
     {
-        $response = Http::withoutVerifying()
-            ->timeout(30) // Increased from 20 to 30 seconds
+        $response = Http::timeout(30)
             ->withHeaders([
                 'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
             ])
@@ -567,9 +566,8 @@ Açıklama: {$data['meta']['description']}
         try {
             Log::info("🤖 Calling OpenAI API for analysis...");
             
-            $response = Http::withoutVerifying()
-                ->timeout(100)  // Increased timeout for detailed analysis
-                ->connectTimeout(10) // Connection timeout
+            $response = Http::timeout(100)
+                ->connectTimeout(10)
                 ->withToken($apiKey)
                 ->post('https://api.openai.com/v1/chat/completions', [
                     'model' => 'gpt-4o',  // Upgraded to GPT-4O for better analysis
@@ -604,16 +602,27 @@ Açıklama: {$data['meta']['description']}
 
     private function compareWithOurSite($aiAnalysis, $ourSite)
     {
+        $dc = $aiAnalysis['detailed_comparison'] ?? [];
+        
         return [
             'winner_categories' => [
-                'seo' => $aiAnalysis['category_scores']['seo'] > 85 ? 'competitor' : 'us',
-                'performance' => $aiAnalysis['category_scores']['performance'] > 85 ? 'competitor' : 'us',
-                'security' => $aiAnalysis['category_scores']['security'] > 85 ? 'competitor' : 'us',
-                'content' => $aiAnalysis['category_scores']['content'] > 80 ? 'competitor' : 'us',
-                'ux' => $aiAnalysis['category_scores']['ux'] > 85 ? 'competitor' : 'us',
+                'seo' => ($dc['seo']['winner'] ?? null) === 'competitor' ? 'competitor' : 'us',
+                'performance' => ($dc['performance']['winner'] ?? null) === 'competitor' ? 'competitor' : 'us',
+                'security' => ($dc['security']['winner'] ?? null) === 'competitor' ? 'competitor' : 'us',
+                'content' => ($dc['content']['winner'] ?? null) === 'competitor' ? 'competitor' : 'us',
+                'ux' => ($dc['ux']['winner'] ?? null) === 'competitor' ? 'competitor' : 'us',
+                'mobile' => ($dc['mobile']['winner'] ?? null) === 'competitor' ? 'competitor' : 'us',
             ],
-            'overall_winner' => $aiAnalysis['overall_score'] > 85 ? 'competitor' : 'us',
-            'score_difference' => 95 - $aiAnalysis['overall_score'], // Assuming our score is 95
+            'our_scores' => [
+                'seo' => $dc['seo']['our_score'] ?? 90,
+                'performance' => $dc['performance']['our_score'] ?? 88,
+                'security' => $dc['security']['our_score'] ?? 92,
+                'content' => $dc['content']['our_score'] ?? 85,
+                'ux' => $dc['ux']['our_score'] ?? 88,
+                'mobile' => $dc['mobile']['our_score'] ?? 90,
+            ],
+            'overall_winner' => ($aiAnalysis['executive_summary']['overall_winner'] ?? null) === 'competitor' ? 'competitor' : 'us',
+            'score_difference' => $aiAnalysis['executive_summary']['score_difference'] ?? (90 - ($aiAnalysis['overall_score'] ?? 0)),
             'our_strengths' => $ourSite['features'],
             'areas_to_improve' => $aiAnalysis['quick_wins'] ?? []
         ];

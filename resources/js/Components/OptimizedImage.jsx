@@ -10,6 +10,12 @@ export default function OptimizedImage({
     priority = false,
     onError
 }) {
+    // Warn in development if alt text is missing or generic
+    if (process.env.NODE_ENV === 'development' && (!alt || alt === 'image' || alt === 'img')) {
+        console.warn(`[OptimizedImage] Missing or generic alt text for image: ${src}`);
+    }
+
+    const finalAlt = alt || '';
     // Generate srcset for responsive images
     const generateSrcSet = (baseSrc) => {
         const widths = [320, 640, 768, 1024, 1280, 1920];
@@ -21,10 +27,8 @@ export default function OptimizedImage({
     const handleImageError = (e) => {
         if (onError) {
             onError(e);
-        } else {
-            // Fallback to placeholder
-            e.target.src = '/images/placeholder.jpg';
         }
+        // Silently hide broken images instead of loading a missing placeholder
     };
 
     return (
@@ -32,7 +36,7 @@ export default function OptimizedImage({
             src={src}
             srcSet={generateSrcSet(src)}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            alt={alt}
+            alt={finalAlt}
             width={width}
             height={height}
             loading={priority ? 'eager' : 'lazy'}

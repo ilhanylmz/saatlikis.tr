@@ -194,7 +194,7 @@ class AdminExportController extends Controller
         $messageStats = [
             'total' => ContactMessage::where('created_at', '>=', $startDate)->count(),
             'unread' => ContactMessage::whereNull('read_at')->count(),
-            'replied' => ContactMessage::whereNotNull('replied_at')->count(),
+            'read' => ContactMessage::whereNotNull('read_at')->count(),
         ];
 
         // Unique Visitors

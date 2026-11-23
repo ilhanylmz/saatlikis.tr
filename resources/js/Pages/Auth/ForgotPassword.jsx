@@ -22,7 +22,9 @@ export default function ForgotPassword({ status }) {
             title="Şifrenizi mi Unuttunuz?"
             subtitle="E-posta adresinizi girin, size şifre sıfırlama bağlantısı gönderelim."
         >
-            <Head title="Şifremi Unuttum" />
+            <Head title="Şifremi Unuttum">
+                <meta name="robots" content="noindex,nofollow" />
+            </Head>
 
             {status && (
                 <div className="mb-6 p-4 rounded-xl bg-green-50 text-sm font-bold text-green-600 border border-green-100">

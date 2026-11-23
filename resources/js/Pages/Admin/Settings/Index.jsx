@@ -14,7 +14,7 @@ export default function SettingsIndex({ auth, settings }) {
     const { data, setData, post, processing, recentlySuccessful } = useForm({
         settings: [
             // General
-            { key: 'site_name', value: settings['general']?.find(i => i.key === 'site_name')?.value || 'Saatlikİş', group: 'general' },
+            { key: 'site_name', value: settings['general']?.find(i => i.key === 'site_name')?.value || 'Saatlik İş', group: 'general' },
             { key: 'site_title', value: settings['general']?.find(i => i.key === 'site_title')?.value || '', group: 'general' },
             { key: 'site_description', value: settings['general']?.find(i => i.key === 'site_description')?.value || '', group: 'general' },
             { key: 'footer_description', value: settings['general']?.find(i => i.key === 'footer_description')?.value || '', group: 'general' },
@@ -47,7 +47,7 @@ export default function SettingsIndex({ auth, settings }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('admin.settings.update'), {
+        post('/admin/settings', {
             preserveScroll: true
         });
     };

@@ -31,13 +31,14 @@ export const PolicySection = ({ id, title, children }) => (
     </section>
 );
 
-export default function LegalLayout({ title, subtitle, seoTitle, seoDescription, canonical, activePage, children }) {
+export default function LegalLayout({ title, subtitle, seoTitle, seoDescription, canonical, activePage, noIndex, children }) {
     return (
         <div className="min-h-screen bg-white font-jakarta text-slate-900 antialiased">
             <SEOHead
                 title={seoTitle}
                 description={seoDescription}
                 canonical={canonical}
+                noIndex={noIndex}
             />
             <PremiumNavbar />
 

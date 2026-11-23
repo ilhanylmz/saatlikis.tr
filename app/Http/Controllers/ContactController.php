@@ -19,7 +19,7 @@ class ContactController extends Controller
         ]);
 
         // Save to database
-        ContactMessage::create([
+        $contactMessage = ContactMessage::create([
             'first_name' => $validated['first_name'],
             'last_name' => $validated['last_name'],
             'email' => $validated['email'],
@@ -29,8 +29,13 @@ class ContactController extends Controller
             'user_agent' => $request->userAgent(),
         ]);
 
-        // TODO: Send email notification to admin
-        // Mail::to('info@saatlikis.tr')->send(new ContactMail($validated));
+        // Admin'e bildirim gönder
+        try {
+            $adminEmail = \App\Models\SiteSetting::where('key', 'contact_email')->value('value') ?? 'bilgi@saatlikis.tr';
+            Mail::to($adminEmail)->queue(new \App\Mail\ContactNotificationMail($contactMessage));
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Contact notification mail failed: ' . $e->getMessage());
+        }
 
         return back()->with('success', 'Mesajınız başarıyla gönderildi!');
     }

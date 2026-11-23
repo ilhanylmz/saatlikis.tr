@@ -33,29 +33,30 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
                 touchZoom: L.Browser.mobile
             }).setView([lat, lng], 14);
 
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                maxZoom: 20
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: ''
             }).addTo(map);
 
             const orangeIcon = L.divIcon({
                 className: 'custom-div-icon',
                 html: `
-                    <div class="flex flex-col items-center -translate-y-9 transition-transform hover:scale-110 duration-300">
-                        <div class="bg-slate-900 text-white text-[9px] px-3 py-1.5 rounded-xl mb-1.5 shadow-2xl font-black uppercase tracking-widest border border-slate-700 whitespace-nowrap">
+                    <div class="flex flex-col items-center -translate-y-12 transition-transform hover:scale-110 duration-300">
+                        <div class="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-[10px] px-4 py-2 rounded-2xl mb-2 shadow-2xl font-black uppercase tracking-widest whitespace-nowrap border-2 border-white">
                             İş Konumu
                         </div>
                         <div class="relative">
-                            <div class="absolute inset-0 bg-orange-500 blur-xl opacity-40 scale-150 animate-pulse"></div>
-                            <div class="relative w-10 h-10 bg-white p-1.5 rounded-full shadow-2xl border-2 border-orange-600 flex items-center justify-center">
-                                <div class="w-full h-full bg-orange-600 rounded-full flex items-center justify-center text-white">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            <div class="absolute inset-0 bg-orange-500 blur-2xl opacity-50 scale-150 animate-pulse"></div>
+                            <div class="relative w-12 h-12 bg-white p-2 rounded-full shadow-2xl border-3 border-orange-600 flex items-center justify-center">
+                                <div class="w-full h-full bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                                 </div>
                             </div>
                         </div>
                     </div>
                 `,
-                iconSize: [40, 60],
-                iconAnchor: [20, 60]
+                iconSize: [48, 72],
+                iconAnchor: [24, 72]
             });
 
             L.marker([lat, lng], { icon: orangeIcon }).addTo(map);
@@ -108,10 +109,10 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
 
     return (
         <div className="w-full h-full relative group cursor-grab active:cursor-grabbing">
-            <div ref={mapContainerRef} className="w-full h-full grayscale-[15%] group-hover:grayscale-0 transition-all duration-1000" />
-            <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_120px_rgba(0,0,0,0.03)]" />
-            <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-100 shadow-sm text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                <Navigation size={12} className="text-orange-600" /> Canlı Harita
+            <div ref={mapContainerRef} className="w-full h-full grayscale-0 transition-all duration-1000" />
+            <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_60px_rgba(0,0,0,0.02)]" />
+            <div className="absolute bottom-4 left-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white px-4 py-2 rounded-xl shadow-lg text-[11px] font-black uppercase tracking-widest flex items-center gap-2">
+                <Navigation size={14} className="animate-pulse" /> Canlı Konum
             </div>
         </div>
     );

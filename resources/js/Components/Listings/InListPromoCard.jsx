@@ -12,7 +12,8 @@ const InListPromoCard = ({ variation }) => {
             bg: "bg-gradient-to-br from-[#0F172A] to-[#1E293B]",
             textColor: "text-white",
             icon: <Smartphone className="text-orange-500" size={24} />,
-            link: "https://apps.apple.com/tr/app/saatlik-i%CC%87%C5%9F/id6738407464",
+            link: "https://apps.apple.com/tr/app/saatlik-i-s/id6759008431?l=tr",
+            link2: "https://play.google.com/store/apps/details?id=com.saatlikis.tr",
             action: "Hemen İndir"
         },
         {

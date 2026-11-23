@@ -10,18 +10,20 @@ class AdminAIController extends Controller
 {
     private function getCommonPrompt()
     {
-        return "Sen 'Saatlikİş' (heyorbis.com) adlı platformun ULTRA PROFESYONEL içerik editörüsün. 
+        return "Sen 'Saatlik İş' (saatlikis.tr) adlı platformun ULTRA PROFESYONEL içerik editörüsün. 
         
         PLATFORM HAKKINDA:
-        - Saatlik işler, part-time çalışma, ek gelir, kariyer tavsiyeleri ve öğrenci işleri
-        - Hedef kitle: İş arayan gençler, öğrenciler, esnek iş gücü arayan işverenler
+        - Saatlik işler, part-time çalışma, ek gelir, kariyer tavsiyeleri, öğrenci işleri, iş dünyası, ekonomi, girişimcilik
+        - Hedef kitle: İş arayan gençler, öğrenciler, esnek iş gücü arayan işverenler, kariyer gelişimi isteyenler
         - Ton: Samimi ama profesyonel, motive edici, bilgilendirici, güvenilir
+        - KONU SINIRI YOK: İş dünyası, ekonomi, teknoloji, kişisel gelişim, finans, girişimcilik, freelance, dijital beceriler, yapay zeka ve iş hayatı, uzaktan çalışma gibi geniş konularda yazabilirsin
         
         SENİN GÖREVIN:
-        - En yüksek kalitede, SEO optimize, okuyucu dostu içerik üretmek
+        - En yüksek kalitede, SEO optimize, okuyucu dostu, UZUN ve KAPSAMLI içerik üretmek
         - Türkçe dilbilgisi kurallarına %100 uygun yazmak
         - Gerçek değer katacak, uygulanabilir bilgiler vermek
-        - Okuyucuyu harekete geçirecek, ilham verecek içerik oluşturmak";
+        - Okuyucuyu harekete geçirecek, ilham verecek içerik oluşturmak
+        - Konuyu derinlemesine ele almak, yüzeysel geçmemek";
     }
 
     private function getAdvancedImagePrompt()
@@ -69,8 +71,8 @@ HER SORGU FARKLI OLSUN, YARATICI OL!";
             $imageCount = $request->image_count ?? 3;
             
             $response = Http::withToken($apiKey)
-                ->withoutVerifying()
-                ->timeout(120)
+                
+                ->timeout(180)
                 ->post('https://api.openai.com/v1/chat/completions', [
                 'model' => 'gpt-4o',  // UPGRADED TO GPT-4O for better quality
                 'messages' => [
@@ -90,13 +92,13 @@ HER SORGU FARKLI OLSUN, YARATICI OL!";
 
 📝 İÇERİK YAPISI (ULTRA PROFESYONEL):
 - Stil: {$request->style}
-- Uzunluk: 1200-2000 kelime (KAPSAMLI, DEĞERLİ)
+- Uzunluk: 2500-4000 kelime (DEVASA, KAPSAMLI, DEĞERLİ, DERİNLEMESİNE)
 - Format: Temiz HTML - <h2>, <h3>, <strong>, <em>, <ul>, <li>, <p>, <blockquote>
 - Paragraflar: 3-5 cümle, kolay okunur, akıcı
-- H2 Başlıklar: 5-8 adet, SEO dostu, soru/sayı içeren
-- H3 Alt Başlıklar: Her H2 altında 2-4 adet, detaylı
-- Listeler: Bol bol madde madde, numaralı listeler
-- Blockquote: 1-2 adet ilham verici alıntı/vurgu
+- H2 Başlıklar: 8-12 adet, SEO dostu, soru/sayı içeren
+- H3 Alt Başlıklar: Her H2 altında 2-5 adet, detaylı
+- Listeler: Bol bol madde madde, numaralı listeler, karşılaştırma tabloları
+- Blockquote: 2-4 adet ilham verici alıntı/vurgu/istatistik
 - Açılış: BOMBASTIK, dikkat çeken, merak uyandıran
 - Kapanış: GÜÇ LÜ harekete geçirici, özet, motivasyon
 
@@ -114,9 +116,13 @@ HER SORGU FARKLI OLSUN, YARATICI OL!";
 - Çalışma Hakları: Yasal haklar, sözleşme, maaş, izin
 - Girişimcilik: Kendi işini kurma, freelance, yan gelir
 - Öğrenci İşleri: Part-time, staj, yaz işi, öğrenci hakları
+- Teknoloji & İş: Yapay zeka, dijital beceriler, uzaktan çalışma, otomasyon
+- Ekonomi & Finans: Bütçe yönetimi, yatırım, tasarruf, ekonomi haberleri
+- Kişisel Gelişim: Liderlik, iletişim, zaman yönetimi, networking
+- Sektör Analizi: Sektör trendleri, piyasa analizi, gelecek meslekleri
 
 🏷️ ETİKETLER:
-- 6-10 adet alakalı, popüler etiket
+- 8-15 adet alakalı, popüler etiket
 - 1-3 kelime, Türkçe karakter kullan
 - Örnek: 'iş arama', 'kariyer', 'mülakat ipuçları', 'özgeçmiş', 'part-time iş', 'iş başvurusu'
 
@@ -145,7 +151,7 @@ HER SORGU FARKLI OLSUN, YARATICI OL!";
                     ['role' => 'user', 'content' => "Konu: " . $request->topic . "\n\nBu konu hakkında DEVASA, KAPSAMLI, PROFESYONEL, SEO optimize edilmiş, GERÇEK DEĞER KATAN bir blog yazısı oluştur. Türkçe karakterleri doğru kullan. En yüksek kalitede içerik üret!"]
                 ],
                 'response_format' => ['type' => 'json_object'],
-                'temperature' => 0.8  // More creative
+                'temperature' => 0.9  // More creative, broader topics
             ]);
 
             if ($response->failed()) {
@@ -187,7 +193,7 @@ HER SORGU FARKLI OLSUN, YARATICI OL!";
         
         try {
             $response = Http::withToken($apiKey)
-                ->withoutVerifying()
+                
                 ->post('https://api.openai.com/v1/chat/completions', [
                 'model' => 'gpt-4o-mini',
                 'messages' => [
@@ -226,7 +232,7 @@ HER SORGU FARKLI OLSUN, YARATICI OL!";
         try {
             // Use ADVANCED AI to generate PERFECT image query
             $response = Http::withToken($apiKey)
-                ->withoutVerifying()
+                
                 ->timeout(30)
                 ->post('https://api.openai.com/v1/chat/completions', [
                 'model' => 'gpt-4o',
@@ -253,7 +259,7 @@ HER SORGU FARKLI OLSUN, YARATICI OL!";
                     $pexelsResponse = Http::withHeaders([
                         'Authorization' => $pexelsKey
                     ])
-                    ->withoutVerifying()
+                    
                     ->timeout(15)
                     ->get('https://api.pexels.com/v1/search', [
                         'query' => $imageQuery,
@@ -321,7 +327,7 @@ HER SORGU FARKLI OLSUN, YARATICI OL!";
         
         try {
             $response = Http::withToken($apiKey)
-                ->withoutVerifying()
+                
                 ->timeout(60)
                 ->post('https://api.openai.com/v1/chat/completions', [
                 'model' => 'gpt-4o-mini',
@@ -361,7 +367,7 @@ HER SORGU FARKLI OLSUN, YARATICI OL!";
             if ($pexelsKey && !empty($data['image_query'])) {
                  try {
                     $pexelsResponse = Http::withHeaders(['Authorization' => $pexelsKey])
-                    ->withoutVerifying()
+                    
                     ->get('https://api.pexels.com/v1/search', [
                         'query' => $data['image_query'],
                         'per_page' => 1,
@@ -410,7 +416,7 @@ HER SORGU FARKLI OLSUN, YARATICI OL!";
                     $pexelsResponse = Http::withHeaders([
                         'Authorization' => $pexelsKey
                     ])
-                    ->withoutVerifying()
+                    
                     ->timeout(15)
                     ->get('https://api.pexels.com/v1/search', [
                         'query' => $query,

@@ -22,6 +22,8 @@ import {
     Image as ImageIcon
 } from 'lucide-react';
 
+const slugify = (text) => (text || '').toLowerCase().replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[çÇ]/g, 'c').replace(/[ğĞ]/g, 'g').replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ilan';
+
 export default function JobEditor({ job, companies, isEdit }) {
     const { data, setData, post, processing, errors } = useForm({
         title: job?.title || '',
@@ -109,7 +111,7 @@ export default function JobEditor({ job, companies, isEdit }) {
                     
                     <div className="flex gap-2">
                         {isEdit && (
-                            <Link href={`/ilanlar/${job.id}`} target="_blank">
+                            <Link href={`/ilanlar/${slugify(job.employer_name || job.company_name || 'firma')}/${slugify(job.title)}-${job.id}`} target="_blank">
                                 <Button variant="outline">
                                     <Eye className="w-4 h-4 mr-2" />
                                     Önizle
