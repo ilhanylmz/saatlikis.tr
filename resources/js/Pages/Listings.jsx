@@ -1912,10 +1912,12 @@ export default function Listings({ pageData, jobs, filters: rawFilters = {}, ava
 
                         {/* Sort & Stats (Unified) */}
                         <div className="flex items-center gap-4 w-full lg:w-auto">
+                            {/* Toplam ilan sayısı ziyaretçilere gösterilmiyor; geri açmak için yorumu kaldırın.
                             <div className="hidden xl:flex items-center gap-3 px-4 py-2 bg-white/40 border border-slate-100 rounded-xl">
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Toplam İlan</span>
                                 <span className="text-[15px] font-black text-slate-900 leading-none">{jobs.total || 0}</span>
                             </div>
+                            */}
                             <FilterDropdown
                                 label="Yeni İlanlar"
                                 options={[

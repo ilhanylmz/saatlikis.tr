@@ -464,7 +464,8 @@ export default function Welcome({ pageData, featuredJobs = [], categories = [], 
         "name": "Güncel Saatlik İş İlanları",
         "description": "Türkiye genelinde güncel saatlik ve part-time iş ilanları",
         "url": "https://saatlikis.tr/ilanlar",
-        "numberOfItems": featuredJobs.length,
+        // İlan sayısı sayfa kaynağında da görünmesin diye çıkarıldı (alan isteğe bağlı).
+        // "numberOfItems": featuredJobs.length,
         "itemListElement": featuredJobs.slice(0, 10).map((job, index) => ({
             "@type": "ListItem",
             "position": index + 1,

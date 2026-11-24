@@ -372,7 +372,7 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                             En güncel part-time ve saatlik iş fırsatları burada! Hemen başvurun.
                         </p>
 
-                        {/* Gerçek İstatistikler */}
+                        {/* Gerçek İstatistikler: ilan sayıları şimdilik gizlendi, geri açmak için yorumu kaldırın.
                         <div className="flex items-center gap-6 pt-2">
                             <div className="flex items-center gap-2">
                                 <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -387,6 +387,7 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
                                 </span>
                             </div>
                         </div>
+                        */}
                     </div>
 
                     <div className="flex items-center justify-center gap-3 shrink-0">
