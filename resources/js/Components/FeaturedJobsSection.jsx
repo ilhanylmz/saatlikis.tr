@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Clock, ArrowRight, Wallet } from 'lucide-react';
 import { Link } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -256,7 +256,9 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
     const safeJobs = Array.isArray(jobs) ? jobs : [];
     const [visibleJobs, setVisibleJobs] = useState([]);
     const [flippingIndex, setFlippingIndex] = useState(-1);
-    const [lastWasTop, setLastWasTop] = useState(false);
+    // Zamanlayıcı her turda en güncel kartları görsün diye ref'te tutuluyor.
+    const visibleJobsRef = useRef(visibleJobs);
+    visibleJobsRef.current = visibleJobs;
 
     // Update visibleJobs when jobs prop changes
     useEffect(() => {
@@ -270,26 +272,33 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
     const activeJobs = safeJobs.filter(j => j.is_active !== false).length;
 
     // Flip animasyonu - 15 saniyede bir, alternatif üst/alt ama random pozisyon
+    //
+    // Önceden efekt visibleJobs ve lastWasTop durumuna bağlıydı: kart dönmeye
+    // başlarken durum değişiyor, efekt baştan kuruluyor ve eski turun "600 ms
+    // sonra ilanı değiştir" zamanlayıcısı geçersiz sayılıp atlanıyordu. Kart
+    // dönüyor ama ilan hiç değişmiyordu. Artık efekt yalnızca ilan listesi
+    // değişince kuruluyor; tur durumu efektin içinde, güncel kartlar ref'te.
     useEffect(() => {
         if (!isClient || safeJobs.length <= 10) return;
 
-        let isMounted = true;
+        let lastWasTop = false;
+        const timers = new Set();
+        const later = (fn, ms) => {
+            const t = setTimeout(() => {
+                timers.delete(t);
+                fn();
+            }, ms);
+            timers.add(t);
+        };
 
         const changeCard = () => {
-            if (!isMounted) return;
+            // Alternatif ama random: bir üstten random (0-4), bir alttan random (5-9)
+            const randomIndex = lastWasTop
+                ? Math.floor(Math.random() * 5) + 5
+                : Math.floor(Math.random() * 5);
+            lastWasTop = !lastWasTop;
 
-            // Alternatif ama random: bir üstten random, bir alttan random
-            let randomIndex;
-            if (lastWasTop) {
-                // Alttan random seç (5-9)
-                randomIndex = Math.floor(Math.random() * 5) + 5;
-            } else {
-                // Üstten random seç (0-4)
-                randomIndex = Math.floor(Math.random() * 5);
-            }
-            setLastWasTop(!lastWasTop);
-
-            const currentVisibleIds = new Set(visibleJobs.filter(Boolean).map(j => j.id));
+            const currentVisibleIds = new Set(visibleJobsRef.current.filter(Boolean).map(j => j.id));
             const availablePool = safeJobs.filter(j => !currentVisibleIds.has(j.id));
 
             if (availablePool.length === 0) return;
@@ -299,9 +308,8 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
             // Flip animasyonu başlat
             setFlippingIndex(randomIndex);
 
-            // 600ms sonra kartı değiştir (180° ortasında)
-            setTimeout(() => {
-                if (!isMounted) return;
+            // 600ms sonra kartı değiştir (dönüşün ortasında)
+            later(() => {
                 setVisibleJobs(prev => {
                     const next = [...prev];
                     next[randomIndex] = newJob;
@@ -310,21 +318,16 @@ const FeaturedJobsSection = ({ jobs = [] }) => {
             }, 600);
 
             // 1200ms sonra flip animasyonunu bitir
-            setTimeout(() => {
-                if (!isMounted) return;
-                setFlippingIndex(-1);
-            }, 1200);
+            later(() => setFlippingIndex(-1), 1200);
         };
 
-        const initialTimeout = setTimeout(changeCard, 15000); // İlk değişim 15 saniye sonra
         const interval = setInterval(changeCard, 15000); // Her 15 saniyede bir
 
         return () => {
-            isMounted = false;
-            clearTimeout(initialTimeout);
             clearInterval(interval);
+            timers.forEach(clearTimeout);
         };
-    }, [safeJobs, isClient, visibleJobs, lastWasTop]);
+    }, [safeJobs, isClient]);
 
     return (
         <section className="py-12 px-4 md:px-6 bg-[#F8FAFC] font-jakarta relative overflow-hidden">
