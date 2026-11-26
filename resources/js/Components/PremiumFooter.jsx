@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { Instagram, Youtube, ExternalLink, Phone, ChevronDown, Mail, MapPin, ArrowRight } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import { useSectors } from '@/lib/sectors';
 
 const Accordion = ({ title, children }) => {
     const [open, setOpen] = React.useState(false);
@@ -28,6 +29,7 @@ const FLink = ({ href, children, external }) => {
 
 const PremiumFooter = () => {
     const { settings = {} } = usePage().props;
+    const sectors = useSectors();
     const year = new Date().getFullYear();
     const siteName = settings.site_name || 'Saatlik İş';
     const phone = settings.contact_phone || '0216 706 05 60';
@@ -152,17 +154,8 @@ const PremiumFooter = () => {
                             <div>
                                 <h4 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.15em] mb-4">Popüler Kategoriler</h4>
                                 <div className="flex flex-wrap gap-x-4 gap-y-1">
-                                    {[
-                                        { name: 'Restoran & Cafe', slug: 'restoran' },
-                                        { name: 'Depo & Lojistik', slug: 'depo-lojistik' },
-                                        { name: 'Kurye & Dağıtım', slug: 'kurye-dagitim' },
-                                        { name: 'Mağaza & Satış', slug: 'magaza-satis' },
-                                        { name: 'Temizlik', slug: 'temizlik' },
-                                        { name: 'Gıda & Mutfak', slug: 'gida-mutfak' },
-                                        { name: 'Etkinlik & Fuar', slug: 'etkinlik-fuar' },
-                                        { name: 'Konaklama & Turizm', slug: 'konaklama-turizm' },
-                                    ].map(cat => (
-                                        <FLink key={cat.slug} href={`/${cat.slug}-ilanlari`}>{cat.name}</FLink>
+                                    {sectors.slice(0, 8).map(cat => (
+                                        <FLink key={cat.code} href={`/${cat.url}-ilanlari`}>{cat.name}</FLink>
                                     ))}
                                 </div>
                             </div>

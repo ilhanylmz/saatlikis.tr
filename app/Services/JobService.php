@@ -9,29 +9,6 @@ use Illuminate\Support\Str;
 
 class JobService
 {
-    private const CATEGORY_TRANSLATIONS = [
-        'warehouse' => 'Depo & Lojistik',
-        'restaurant' => 'Restoran & Cafe',
-        'delivery' => 'Kurye & Dağıtım',
-        'tech' => 'Teknoloji',
-        'retail' => 'Mağaza & Satış',
-        'event' => 'Etkinlik & Fuar',
-        'service' => 'Hizmet',
-        'creative' => 'Yaratıcı',
-        'technical' => 'Teknik',
-        'general' => 'Genel Başvuru',
-        'cleaning' => 'Temizlik',
-        'construction' => 'İnşaat',
-        'food' => 'Gıda & Mutfak',
-        'other' => 'Diğer',
-        'office' => 'Ofis & Yönetim',
-        'hospitality' => 'Konaklama & Turizm',
-        'healthcare' => 'Sağlık',
-        'education' => 'Eğitim',
-        'marketing' => 'Pazarlama',
-        'sales' => 'Satış',
-    ];
-
     private const JOB_TYPE_TRANSLATIONS = [
         'specific_days' => 'Belirli Günler',
         'one_time' => 'Tek Seferlik İş',
@@ -40,9 +17,10 @@ class JobService
         'part_time' => 'Yarı Zamanlı',
     ];
 
+    /** Sektör adı panelden (adminden yönetilir), bkz. SectorService. */
     public function translateCategory(string $category): string
     {
-        return self::CATEGORY_TRANSLATIONS[strtolower($category)] ?? ucfirst($category);
+        return app(SectorService::class)->name($category);
     }
 
     public function translateJobType(string $type): string
@@ -351,6 +329,7 @@ class JobService
             'detail_url' => $detailUrl,
             'title' => $title,
             'description' => $job['description'] ?? '',
+            'benefits' => $job['benefits'] ?? null, // yan haklar (panelden)
             'hourly_wage' => $displayWage, // Artık dönem bazlı ücret
             'wage_label' => $wageLabel, // Yeni: Aylık/Günlük/Saatlik
             'wage_period' => $wagePeriod, // Yeni: ay/gün/saat

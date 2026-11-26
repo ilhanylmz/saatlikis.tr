@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Head, router, Link } from '@inertiajs/react';
+import { Head, router, Link, usePage } from '@inertiajs/react';
 import PremiumNavbar from '@/Components/PremiumNavbar';
 import PremiumFooter from '@/Components/PremiumFooter';
 import LocationPermissionModal from '@/Components/LocationPermissionModal';
@@ -1635,14 +1635,9 @@ export default function Listings({ pageData, jobs, filters: rawFilters = {}, ava
         }
     }, [displayJobs, selectedIdFromUrl]);
 
-    // Kategori → slug mapping (temiz URL canonical için)
-    const categorySlugs = {
-        'restaurant': 'restoran', 'warehouse': 'depo-lojistik', 'delivery': 'kurye-dagitim',
-        'retail': 'magaza-satis', 'event': 'etkinlik-fuar', 'food': 'gida-mutfak',
-        'hospitality': 'konaklama-turizm', 'office': 'ofis-yonetim', 'cleaning': 'temizlik',
-        'construction': 'insaat', 'education': 'egitim', 'service': 'hizmet',
-        'tech': 'teknoloji', 'healthcare': 'saglik', 'marketing': 'pazarlama',
-    };
+    // Sektör kodu → sayfa adresi (yiyecek-ve-icecek); panelden gelir, adminden yönetilir.
+    const { categoryUrls = {}, categoryNames = {} } = usePage().props;
+    const categorySlugs = categoryUrls;
 
     // Şehir → slug mapping (temiz URL canonical için)
     const cityToSlug = (city) => {
@@ -1717,15 +1712,8 @@ export default function Listings({ pageData, jobs, filters: rawFilters = {}, ava
         setAvailableDistricts(serverDistricts);
     }, [serverDistricts]);
 
-    // Kategori çevirisi (SEO için Türkçe label)
-    const categoryTranslations = {
-        'warehouse': 'Depo & Lojistik', 'restaurant': 'Restoran & Cafe', 'delivery': 'Kurye & Dağıtım',
-        'tech': 'Teknoloji', 'retail': 'Mağaza & Satış', 'event': 'Etkinlik & Fuar', 'service': 'Hizmet',
-        'creative': 'Yaratıcı', 'technical': 'Teknik', 'general': 'Genel', 'cleaning': 'Temizlik',
-        'construction': 'İnşaat', 'food': 'Gıda & Mutfak', 'other': 'Diğer', 'office': 'Ofis & Yönetim',
-        'hospitality': 'Konaklama & Turizm', 'healthcare': 'Sağlık', 'education': 'Eğitim',
-        'marketing': 'Pazarlama', 'sales': 'Satış'
-    };
+    // Sektör adları panelden (adminden yönetilir).
+    const categoryTranslations = categoryNames;
     const categoryLabel = filters.category ? (categoryTranslations[filters.category] || filters.category) : '';
 
     // SEO canonical URL oluştur - temiz URL'lere yönlendir

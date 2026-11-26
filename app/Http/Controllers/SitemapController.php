@@ -46,11 +46,8 @@ class SitemapController extends Controller
         }
 
         // Kategori bazlı iş ilanları sayfaları - TEMİZ URL'ler
-        $categories = [
-            'restoran', 'depo-lojistik', 'kurye-dagitim', 'magaza-satis',
-            'etkinlik-fuar', 'gida-mutfak', 'konaklama-turizm', 'ofis-yonetim',
-            'temizlik', 'insaat', 'egitim', 'hizmet', 'teknoloji', 'saglik', 'pazarlama',
-        ];
+        // Sektör sayfaları: panelden gelen aktif sektörler (adminden yönetilir).
+        $categories = array_values(app(\App\Services\SectorService::class)->urlMap());
         foreach ($categories as $cat) {
             $xml .= $this->addUrl("/{$cat}-ilanlari", 'daily', '0.8', $now);
         }
@@ -130,11 +127,8 @@ class SitemapController extends Controller
         }
 
         // Kategori bazlı sayfalar
-        $categories = [
-            'restoran', 'depo-lojistik', 'kurye-dagitim', 'magaza-satis',
-            'etkinlik-fuar', 'gida-mutfak', 'konaklama-turizm', 'ofis-yonetim',
-            'temizlik', 'insaat', 'egitim', 'hizmet', 'teknoloji', 'saglik', 'pazarlama',
-        ];
+        // Sektör sayfaları: panelden gelen aktif sektörler (adminden yönetilir).
+        $categories = array_values(app(\App\Services\SectorService::class)->urlMap());
         foreach ($categories as $cat) {
             $xml .= $this->addUrl("/{$cat}-ilanlari", 'daily', '0.8', $now);
         }

@@ -17,6 +17,7 @@ import {
     HardHat
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import { useSectors } from '@/lib/sectors';
 
 const AccordionItem = ({ title, icon: Icon, children, isOpen, onClick }) => {
     return (
@@ -97,20 +98,8 @@ const QuickPicks = ({ categories = [] }) => {
         { name: "Kayseri", slug: "kayseri" }
     ];
 
-    const sectors = [
-        { label: "Restoran & Cafe", slug: "restoran" },
-        { label: "Depo & Lojistik", slug: "depo-lojistik" },
-        { label: "Kurye & Dağıtım", slug: "kurye-dagitim" },
-        { label: "Mağaza & Satış", slug: "magaza-satis" },
-        { label: "Etkinlik & Fuar", slug: "etkinlik-fuar" },
-        { label: "Gıda & Mutfak", slug: "gida-mutfak" },
-        { label: "Konaklama & Turizm", slug: "konaklama-turizm" },
-        { label: "Ofis & Yönetim", slug: "ofis-yonetim" },
-        { label: "Temizlik", slug: "temizlik" },
-        { label: "İnşaat", slug: "insaat" },
-        { label: "Eğitim", slug: "egitim" },
-        { label: "Hizmet Kesimi", slug: "hizmet" }
-    ];
+    // Sektörler panelden (adminden yönetilir).
+    const sectors = useSectors().slice(0, 12).map((s) => ({ label: s.name, slug: s.url }));
 
     const positions = [
         { name: "Garson", slug: "garson" },

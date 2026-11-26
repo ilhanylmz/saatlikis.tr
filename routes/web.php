@@ -32,7 +32,7 @@ Route::get('/{citySlug}-is-ilanlari/{districtSlug}-ilcesi', [JobController::clas
 
 // SEO-friendly temiz URL'ler: Şehir + Kategori bazlı iş ilanları
 Route::get('/{citySlug}-is-ilanlari/{categorySlug}', [JobController::class, 'indexByCityAndCategory'])->name('jobs.city.category')
-    ->where(['citySlug' => '[a-z]+', 'categorySlug' => 'restoran|depo-lojistik|kurye-dagitim|magaza-satis|etkinlik-fuar|gida-mutfak|konaklama-turizm|ofis-yonetim|temizlik|insaat|egitim|hizmet|teknoloji|saglik|pazarlama']);
+    ->where(['citySlug' => '[a-z]+', 'categorySlug' => '[a-z0-9-]+']);
 
 // SEO-friendly temiz URL'ler: Şehir bazlı iş ilanları
 Route::get('/{citySlug}-is-ilanlari', [JobController::class, 'indexByCity'])->name('jobs.city')
@@ -40,7 +40,7 @@ Route::get('/{citySlug}-is-ilanlari', [JobController::class, 'indexByCity'])->na
 
 // SEO-friendly temiz URL'ler: Kategori bazlı iş ilanları
 Route::get('/{categorySlug}-ilanlari', [JobController::class, 'indexByCategory'])->name('jobs.category')
-    ->where('categorySlug', 'restoran|depo-lojistik|kurye-dagitim|magaza-satis|etkinlik-fuar|gida-mutfak|konaklama-turizm|ofis-yonetim|temizlik|insaat|egitim|hizmet|teknoloji|saglik|pazarlama');
+    ->where('categorySlug', '[a-z0-9-]+'); // sektörler panelden; bilinmeyen adres 404, eski adres 301
 
 // SEO-friendly temiz URL'ler: Pozisyon bazlı iş ilanları
 Route::get('/pozisyon/{positionSlug}', [JobController::class, 'indexByPosition'])->name('jobs.position');

@@ -40,6 +40,22 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
                 'analysis' => fn () => $request->session()->get('analysis'),
             ],
+            // Sektör kodu => sayfa adresi (yiyecek-ve-icecek); filtre bağlantıları için.
+            'categoryUrls' => function () {
+                try {
+                    return app(\App\Services\SectorService::class)->urlMap();
+                } catch (\Throwable $e) {
+                    return [];
+                }
+            },
+            // Sektör kodu => görünen ad (panelden).
+            'categoryNames' => function () {
+                try {
+                    return collect(app(\App\Services\SectorService::class)->all())->map(fn ($s) => $s['name'])->all();
+                } catch (\Throwable $e) {
+                    return [];
+                }
+            },
             'settings' => function () {
                 try {
                     return \Illuminate\Support\Facades\Cache::remember('site_settings', 600, function () {

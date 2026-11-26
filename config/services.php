@@ -62,6 +62,8 @@ return [
     'panel_api' => [
         'key' => env('PANEL_API_KEY'),
         'employers_url' => env('PANEL_API_EMPLOYERS_URL', 'https://panel.saatlikis.tr/api/external/employers'),
+        // Sektör listesi (adminden yönetilir). Yerelde test için .env'de yerel panele çevrilebilir.
+        'categories_url' => env('PANEL_API_CATEGORIES_URL', 'https://panel.saatlikis.tr/api/categories'),
     ],
 
 ];

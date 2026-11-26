@@ -122,6 +122,19 @@ const JobDetailContent = ({ job, userLocation, locationError, isExpired = false,
                     </div>
                 </section>
 
+                {/* Yan haklar (işveren girdiyse) */}
+                {job.benefits && (
+                    <section className="mb-12">
+                        <div className="flex items-center gap-3 mb-6">
+                            <div className="w-1 h-8 bg-orange-600 rounded-full" />
+                            <h4 className="text-xl font-black text-slate-900 tracking-tight">Yan Haklar</h4>
+                        </div>
+                        <div className="text-slate-600 leading-relaxed text-[15px] font-medium whitespace-pre-line bg-white rounded-3xl border border-slate-50 p-6 shadow-sm shadow-slate-100/50">
+                            {job.benefits}
+                        </div>
+                    </section>
+                )}
+
                 {/* Map Section */}
                 <section className="mb-12">
                     <div className="flex items-center justify-between mb-6">

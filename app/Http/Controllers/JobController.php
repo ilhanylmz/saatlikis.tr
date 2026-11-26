@@ -50,25 +50,6 @@ class JobController extends Controller
     ];
 
     // SEO slug → kategori mapping
-    private const CATEGORY_SLUGS = [
-        'restoran' => 'restaurant', 'depo-lojistik' => 'warehouse', 'kurye-dagitim' => 'delivery',
-        'magaza-satis' => 'retail', 'etkinlik-fuar' => 'event', 'gida-mutfak' => 'food',
-        'konaklama-turizm' => 'hospitality', 'ofis-yonetim' => 'office', 'temizlik' => 'cleaning',
-        'insaat' => 'construction', 'egitim' => 'education', 'hizmet' => 'service',
-        'teknoloji' => 'tech', 'saglik' => 'healthcare', 'pazarlama' => 'marketing',
-    ];
-
-    // Slug → Türkçe kategori label
-    private const CATEGORY_LABELS = [
-        'restoran' => 'Restoran & Cafe', 'depo-lojistik' => 'Depo & Lojistik',
-        'kurye-dagitim' => 'Kurye & Dağıtım', 'magaza-satis' => 'Mağaza & Satış',
-        'etkinlik-fuar' => 'Etkinlik & Fuar', 'gida-mutfak' => 'Gıda & Mutfak',
-        'konaklama-turizm' => 'Konaklama & Turizm', 'ofis-yonetim' => 'Ofis & Yönetim',
-        'temizlik' => 'Temizlik', 'insaat' => 'İnşaat', 'egitim' => 'Eğitim',
-        'hizmet' => 'Hizmet', 'teknoloji' => 'Teknoloji', 'saglik' => 'Sağlık',
-        'pazarlama' => 'Pazarlama',
-    ];
-
     public static function getAllCitySlugs(): array
     {
         return self::CITY_SLUGS;
@@ -90,15 +71,32 @@ class JobController extends Controller
         return $flipped[$city] ?? \Illuminate\Support\Str::slug($city);
     }
 
+    /** Sektör adresi (yiyecek-ve-icecek) → sektör kodu. Liste panelden (SectorService). */
     public static function categoryFromSlug(string $slug): ?string
     {
-        return self::CATEGORY_SLUGS[$slug] ?? null;
+        return app(\App\Services\SectorService::class)->codeFromUrl($slug);
     }
 
     public static function categoryToSlug(string $category): ?string
     {
-        $flipped = array_flip(self::CATEGORY_SLUGS);
-        return $flipped[$category] ?? null;
+        return app(\App\Services\SectorService::class)->urlSlug($category);
+    }
+
+    /**
+     * Eski sektör adresi (restoran, konaklama-turizm…) için kalıcı yönlendirme
+     * hedefi; eski adres değilse null.
+     */
+    private static function legacyCategoryRedirect(string $slug, ?string $citySlug = null): ?string
+    {
+        if (!array_key_exists($slug, \App\Services\SectorService::LEGACY_URLS)) {
+            return null;
+        }
+        $code = \App\Services\SectorService::LEGACY_URLS[$slug];
+        $new = $code ? self::categoryToSlug($code) : null;
+        if ($citySlug) {
+            return $new ? "/{$citySlug}-is-ilanlari/{$new}" : "/{$citySlug}-is-ilanlari";
+        }
+        return $new ? "/{$new}-ilanlari" : '/ilanlar';
     }
 
     public static function districtToSlug(string $district): string
@@ -147,6 +145,10 @@ class JobController extends Controller
     {
         $category = self::categoryFromSlug($categorySlug);
         if (!$category) {
+            $to = self::legacyCategoryRedirect($categorySlug);
+            if ($to) {
+                return redirect($to, 301);
+            }
             abort(404);
         }
         $request->merge(['category' => $category]);
@@ -157,6 +159,9 @@ class JobController extends Controller
     {
         $city = self::cityFromSlug($citySlug);
         $category = self::categoryFromSlug($categorySlug);
+        if ($city && !$category && ($to = self::legacyCategoryRedirect($categorySlug, $citySlug))) {
+            return redirect($to, 301);
+        }
         if (!$city || !$category) {
             abort(404);
         }

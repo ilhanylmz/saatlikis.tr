@@ -123,16 +123,10 @@ class InjectSEOMeta
         }
 
         // SEO temiz URL: Şehir + Kategori bazlı iş ilanları (/istanbul-is-ilanlari/restoran)
-        $categorySeoMap = [
-            'restoran' => 'Restoran & Cafe', 'depo-lojistik' => 'Depo & Lojistik',
-            'kurye-dagitim' => 'Kurye & Dağıtım', 'magaza-satis' => 'Mağaza & Satış',
-            'etkinlik-fuar' => 'Etkinlik & Fuar', 'gida-mutfak' => 'Gıda & Mutfak',
-            'konaklama-turizm' => 'Konaklama & Turizm', 'ofis-yonetim' => 'Ofis & Yönetim',
-            'temizlik' => 'Temizlik', 'insaat' => 'İnşaat', 'egitim' => 'Eğitim',
-            'hizmet' => 'Hizmet', 'teknoloji' => 'Teknoloji', 'saglik' => 'Sağlık',
-            'pazarlama' => 'Pazarlama',
-        ];
-        if (preg_match('/^([a-z]+)-is-ilanlari\/([a-z-]+)$/', $path, $matches)) {
+        // Sektör adresi => ad, panelden (adminden yönetilir).
+        $categorySeoMap = collect(app(\App\Services\SectorService::class)->all())
+            ->mapWithKeys(fn ($sec) => [$sec['url'] => $sec['name']])->all();
+        if (preg_match('/^([a-z]+)-is-ilanlari\/([a-z0-9-]+)$/', $path, $matches)) {
             $citySlug = $matches[1];
             $catSlug = $matches[2];
             $city = \App\Http\Controllers\JobController::cityFromSlug($citySlug);
@@ -175,16 +169,10 @@ class InjectSEOMeta
         }
 
         // SEO temiz URL: Kategori bazlı iş ilanları (/restoran-ilanlari)
-        $categorySlugMap = [
-            'restoran' => 'Restoran & Cafe', 'depo-lojistik' => 'Depo & Lojistik',
-            'kurye-dagitim' => 'Kurye & Dağıtım', 'magaza-satis' => 'Mağaza & Satış',
-            'etkinlik-fuar' => 'Etkinlik & Fuar', 'gida-mutfak' => 'Gıda & Mutfak',
-            'konaklama-turizm' => 'Konaklama & Turizm', 'ofis-yonetim' => 'Ofis & Yönetim',
-            'temizlik' => 'Temizlik', 'insaat' => 'İnşaat', 'egitim' => 'Eğitim',
-            'hizmet' => 'Hizmet', 'teknoloji' => 'Teknoloji', 'saglik' => 'Sağlık',
-            'pazarlama' => 'Pazarlama',
-        ];
-        if (preg_match('/^([a-z-]+)-ilanlari$/', $path, $matches)) {
+        // Sektör adresi => ad, panelden (adminden yönetilir).
+        $categorySlugMap = collect(app(\App\Services\SectorService::class)->all())
+            ->mapWithKeys(fn ($sec) => [$sec['url'] => $sec['name']])->all();
+        if (preg_match('/^([a-z0-9-]+)-ilanlari$/', $path, $matches)) {
             $catSlug = $matches[1];
             if (isset($categorySlugMap[$catSlug])) {
                 $catLabel = $categorySlugMap[$catSlug];
@@ -347,13 +335,8 @@ class InjectSEOMeta
                 }
             }
 
-            $categoryTranslations = [
-                'warehouse' => 'Depo & Lojistik', 'restaurant' => 'Restoran & Cafe', 'delivery' => 'Kurye & Dağıtım',
-                'tech' => 'Teknoloji', 'retail' => 'Mağaza & Satış', 'event' => 'Etkinlik & Fuar', 'service' => 'Hizmet',
-                'cleaning' => 'Temizlik', 'construction' => 'İnşaat', 'food' => 'Gıda & Mutfak', 'office' => 'Ofis & Yönetim',
-                'hospitality' => 'Konaklama & Turizm', 'healthcare' => 'Sağlık', 'education' => 'Eğitim',
-                'marketing' => 'Pazarlama', 'sales' => 'Satış',
-            ];
+            // Sektör adları panelden (adminden yönetilir).
+            $categoryTranslations = collect(app(\App\Services\SectorService::class)->all())->map(fn ($sec) => $sec['name'])->all();
             $categoryLabel = $categoryTranslations[$category] ?? ucfirst($category);
 
             // Dinamik title oluştur
@@ -380,15 +363,10 @@ class InjectSEOMeta
                 $citySlug = \App\Http\Controllers\JobController::cityToSlug($city);
                 $canonical = self::SITE_URL . "/{$citySlug}-is-ilanlari";
             } elseif ($category && !$city && !$search) {
-                $categorySlugs = [
-                    'warehouse' => 'depo-lojistik', 'restaurant' => 'restoran', 'delivery' => 'kurye-dagitim',
-                    'tech' => 'teknoloji', 'retail' => 'magaza-satis', 'event' => 'etkinlik-fuar',
-                    'cleaning' => 'temizlik', 'construction' => 'insaat', 'food' => 'gida-mutfak',
-                    'office' => 'ofis-yonetim', 'hospitality' => 'konaklama-turizm', 'healthcare' => 'saglik',
-                    'education' => 'egitim', 'service' => 'hizmet', 'marketing' => 'pazarlama',
-                ];
-                if (isset($categorySlugs[$category])) {
-                    $canonical = self::SITE_URL . "/{$categorySlugs[$category]}-ilanlari";
+                // Sektör adresleri panelden (SectorService).
+                $catSlug = \App\Http\Controllers\JobController::categoryToSlug($category);
+                if ($catSlug) {
+                    $canonical = self::SITE_URL . "/{$catSlug}-ilanlari";
                 }
             } elseif ($search && !$city && !$category) {
                 $searchSlug = \Illuminate\Support\Str::slug($search);

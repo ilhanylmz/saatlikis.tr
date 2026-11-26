@@ -172,6 +172,13 @@ export default function JobShow({ job, similarJobs = [], isExpired = false, expi
                             </section>
                         )}
 
+                        {job.benefits && (
+                            <section className="pt-5">
+                                <h2 className="text-lg font-bold text-slate-900 mb-3">Yan Haklar</h2>
+                                <p className="text-slate-700 text-[15px] leading-relaxed whitespace-pre-line">{job.benefits}</p>
+                            </section>
+                        )}
+
                         {!isExpired && (
                             <div className="mt-6 pt-5 border-t border-slate-100">
                                 <a

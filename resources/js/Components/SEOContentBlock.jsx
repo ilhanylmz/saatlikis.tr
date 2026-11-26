@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Link } from '@inertiajs/react';
+import { useSectors } from '@/lib/sectors';
 
 // Top 17 şehir için zengin açıklama (programatik SEO + unique content)
 const CITY_DESCRIPTIONS = {
@@ -128,17 +129,9 @@ function buildFaqs({ city, category, categoryLabel, totalJobs }) {
 }
 
 // Şehir bazlı landing page'lerden kategori-cross-link üretir (internal linking boost)
-function buildRelatedLinks({ city, category, categoryLabel }) {
-    const allCategories = [
-        { label: 'Restoran & Cafe', slug: 'restoran' },
-        { label: 'Kurye & Dağıtım', slug: 'kurye-dagitim' },
-        { label: 'Mağaza & Satış', slug: 'magaza-satis' },
-        { label: 'Depo & Lojistik', slug: 'depo-lojistik' },
-        { label: 'Etkinlik & Fuar', slug: 'etkinlik-fuar' },
-        { label: 'Temizlik', slug: 'temizlik' },
-        { label: 'Ofis & Yönetim', slug: 'ofis-yonetim' },
-        { label: 'Eğitim', slug: 'egitim' },
-    ];
+function buildRelatedLinks({ city, category, categoryLabel, sectors = [] }) {
+    // Sektörler panelden (adminden yönetilir).
+    const allCategories = sectors.map((s) => ({ label: s.name, slug: s.url, code: s.code }));
     const topCities = [
         { name: 'İstanbul', slug: 'istanbul' },
         { name: 'Ankara', slug: 'ankara' },
@@ -165,7 +158,7 @@ function buildRelatedLinks({ city, category, categoryLabel }) {
         return { title: `${city}'de Diğer Kategorilerdeki İlanlar`, links };
     }
     if (categoryLabel && category) {
-        const catSlug = CATEGORY_SLUG_MAP[categoryLabel] || '';
+        const catSlug = allCategories.find((c) => c.code === category || c.label === categoryLabel)?.slug || '';
         const links = topCities.map(c => ({ label: `${c.name} ${categoryLabel} İş İlanları`, url: `/${c.slug}-is-ilanlari/${catSlug}` }));
         return { title: `Şehirlere Göre ${categoryLabel} İlanları`, links };
     }
@@ -176,19 +169,12 @@ function buildRelatedLinks({ city, category, categoryLabel }) {
     };
 }
 
-const CATEGORY_SLUG_MAP = {
-    'Restoran & Cafe': 'restoran', 'Restoran': 'restoran', 'Depo & Lojistik': 'depo-lojistik',
-    'Kurye & Dağıtım': 'kurye-dagitim', 'Mağaza & Satış': 'magaza-satis',
-    'Etkinlik & Fuar': 'etkinlik-fuar', 'Gıda & Mutfak': 'gida-mutfak',
-    'Konaklama & Turizm': 'konaklama-turizm', 'Ofis & Yönetim': 'ofis-yonetim',
-    'Temizlik': 'temizlik', 'İnşaat': 'insaat', 'Eğitim': 'egitim',
-    'Hizmet': 'hizmet', 'Teknoloji': 'teknoloji', 'Sağlık': 'saglik', 'Pazarlama': 'pazarlama',
-};
 
 export default function SEOContentBlock({ city, category, categoryLabel, totalJobs = 0 }) {
     const intro = useMemo(() => buildIntroText({ city, category, totalJobs, categoryLabel }), [city, category, totalJobs, categoryLabel]);
     const faqs = useMemo(() => buildFaqs({ city, category, categoryLabel, totalJobs }), [city, category, categoryLabel, totalJobs]);
-    const related = useMemo(() => buildRelatedLinks({ city, category, categoryLabel }), [city, category, categoryLabel]);
+    const sectors = useSectors();
+    const related = useMemo(() => buildRelatedLinks({ city, category, categoryLabel, sectors }), [city, category, categoryLabel, sectors]);
 
     return (
         <section className="max-w-[1200px] mx-auto px-4 md:px-8 py-10 md:py-14 border-t border-slate-200 mt-8">
