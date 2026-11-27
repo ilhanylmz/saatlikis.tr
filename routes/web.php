@@ -20,6 +20,27 @@ Route::get('/clear-cache-jobs', function () {
 Route::get('/', [JobController::class, 'home'])->name('home');
 Route::post('/api/track', [AdminController::class, 'trackEvent'])->middleware('throttle:track')->name('api.track');
 
+// Arkadaşını davet et bağlantıları: /davet/{KOD}/ios|android → mağaza.
+// Platform verilmezse cihaza göre seçilir; masaüstünde ana sayfaya gider.
+Route::get('/davet/{code}/{platform?}', function (string $code, ?string $platform = null) {
+    $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $code));
+    $ios = 'https://apps.apple.com/tr/app/saatlik-i-s/id6759008431?l=tr';
+    $android = 'https://play.google.com/store/apps/details?id=com.saatlikis.tr'
+        . '&referrer=' . rawurlencode("utm_source=referral&utm_content={$code}");
+
+    if (!$platform) {
+        $ua = strtolower((string) request()->userAgent());
+        $platform = str_contains($ua, 'iphone') || str_contains($ua, 'ipad') ? 'ios'
+            : (str_contains($ua, 'android') ? 'android' : null);
+    }
+
+    return match ($platform) {
+        'ios' => redirect()->away($ios),
+        'android' => redirect()->away($android),
+        default => redirect('/'),
+    };
+})->where(['code' => '[A-Za-z0-9]{4,12}', 'platform' => 'ios|android'])->name('referral.redirect');
+
 Route::get('/ilanlar', [JobController::class, 'index'])->name('jobs.index');
 
 // SEO-friendly ilan detay: /ilanlar/{brand}/{title-slug-ID}
