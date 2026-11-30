@@ -27,7 +27,7 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
 
             const map = L.map(mapContainerRef.current, {
                 zoomControl: false,
-                attributionControl: false,
+                attributionControl: true,
                 scrollWheelZoom: false,
                 dragging: !L.Browser.mobile,
                 touchZoom: L.Browser.mobile
@@ -35,7 +35,7 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
-                attribution: ''
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(map);
 
             const orangeIcon = L.divIcon({

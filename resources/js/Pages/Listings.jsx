@@ -561,7 +561,7 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
 
             const map = L.map(mapContainerRef.current, {
                 zoomControl: false,
-                attributionControl: false,
+                attributionControl: true,
                 scrollWheelZoom: false,
                 dragging: true,
                 touchZoom: true,
@@ -572,9 +572,10 @@ const MapComponent = React.memo(({ lat, lng, userLocation }) => {
             }).setView([lat, lng], 15);
 
             // Premium Voyager Tiles - More elegant and modern
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_API_KEY}`, {
                 maxZoom: 20,
-                subdomains: 'abcd'
+                subdomains: 'abcd',
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attributions">CARTO</a>'
             }).addTo(map);
 
             // Elegant Job Location Marker - Refined
